@@ -2,7 +2,7 @@
 
 ## Current state
 
-**26.11.2026:** stages A and B are finished and merged into `main` (B5 part 2 in 8ff4ae9, in session C0); session C0 (full cards, stable integration tests) is merged too. Stage C began with session C1: the measurements on Cloudflare before the launch (`docs/measurements/c1.md`) and the cleanup of the temp folders of the tests, merged into `main`. The rest of stage C follows its own brief. The paragraph below describes stage A.
+**26.11.2026:** stages A and B are finished and merged into `main` (B5 part 2 in 8ff4ae9, in session C0); session C0 (full cards, stable integration tests) is merged too. Stage C began with session C1: the measurements on Cloudflare before the launch (`docs/measurements/c1.md`) and the cleanup of the temp folders of the tests, merged into `main`; C2 (the fixes after C1) is merged too. Since C3 stage C runs by its own brief, `docs/brief-c.md` (on `main`); C3 (ALTCHA on the start, the pending state of the form, the visitor limits) is on the branch `c3-altcha`, not merged until Fedor has looked at the pending state. The paragraph below describes stage A.
 
 After stage A a review found 102 points (Fedor, 23.11.2026: the polishing by the review comes first, then B1). Session fix-a1 fixed the four most serious ones about the honesty of the report, session fix-a2 (24.11.2026) the findings 18 to 24, session fix-a3 (24.11.2026) the findings 5, 6, 7, 14, 15, 16 and 71 to 74 about the Impressum and the legal links, session fix-a4 (24.11.2026) the findings 4 and 8 to 13 about limits and heavy pages with the small findings 25, 51, 54 and 61, session fix-a5 (24.11.2026) the findings 31, 32, 42, 44, 46, 47, 49, 50, 80, 89 to 91, 93 and 100 about privacy, the browser budget and the queue; all five are merged into `main`; the others follow in the sixth and last polishing session. Stage A, sessions A1 to A5 are merged into `main` (A5 in five parts, merged after part 5 on 23.11.2026). A5 runs in three parts on branch `a5-api` (Fedor, 22.11.2026): part 1, the SSRF protection, and part 2, the report schema, D1, the API, the cache and the rate limit, are done and not merged; part 3 builds the queue in the Durable Object, the Impressum tab on Cloudflare, the quick check, the end-to-end check and the merge. A4 added the mandatory information (Impressum and Datenschutz links, the Impressum in a second tab, its fields by templates, the Erklärung zur Barrierefreiheit) and system detection, locally; the Cloudflare adapter gets the second tab in A5. Part 3 was not merged (Worker CPU above 8 ms on 3 of 50 API requests); part 4 (23.11.2026) split the API Worker from the scan Worker and measured again: still not merged, the start of a new scan costs up to 19 ms (section "A5 part 4" below); part 5 (23.11.2026) moved the whole start into the queue object (Fedor's answer (a)): every API request at most 5 ms, merged (section "A5 part 5" below). Before the first push the history of all branches was rewritten twice to remove personal details about the owner (21.11.2026 and 22.11.2026, sections "History cleanup before the first push" and "Second history cleanup" below); commit hashes changed, nothing else. Fedor chose the plan after A2 (21.11.2026): the checks run in a Durable Object in the EU jurisdiction with strategy (a), the Worker only accepts the job and passes it on. A3 added the accessibility checks (pinned axe-core) and the security checks. Session A2 (measurement on Cloudflare) ran on branch `a2-cloudflare` in three parts (Fedor's decisions of 21.11.2026):
 - Part 1 (done): the Cloudflare capture adapter in `worker/` with both strategies, and a check on three sites of whether consent tools behave the same with the Cloudflare browser as with the local run (banner, third-party requests before consent, browser location, Worker CPU and wall time).
@@ -1513,9 +1513,57 @@ Fedor's answers to the three questions of C1 are in `docs/decisions.md` (owner d
 
 - `docs/measurements/c2.md`; the raw data in `local/c2/` (summaries, reports, the tail of the queue object), the logs of the final run in `local/runs/c2-final-*`.
 
+## C3: bot protection with ALTCHA and the scan form (26.11.2026)
+
+Branch `c3-altcha`, **not merged** (Fedor looks at the pending state first; the brief of stage C, C3). Session time: about 1 hour 30 minutes (19:53 to about 21:25). No Cloudflare, no listed site opened, no deploy, nothing pushed. One helper (Sonnet, `web-fetch`: the Cloudflare docs of the Rate Limiting binding and of the free plan of Durable Objects), none during the measurements.
+
+Fedor's answers to the two questions of C2 and the rules of the session are in `docs/decisions.md` (owner decisions of 26.11.2026, C3).
+
+### Step 1: the brief of stage C on `main`
+
+- `docs/brief-c.md` committed on `main` (8616b08) with C1 and C2 marked done on 26.11.2026 in its status and log; `docs/brief.md` has a line in its log that stage C runs by it. Then the branch `c3-altcha` from `main`.
+
+### Step 3: the lower bound of the observation as a setting
+
+- `minObserveMsOf` (`scanner/src/capture/settings.ts`): production 3 s; `WC_MIN_OBSERVE_MS=0` in both integration configs lowers it for the local adapter and the test helpers of the Cloudflare adapter, and as `DEV_MIN_OBSERVE_MS` for the queue object in local `wrangler dev` (read only with the dev switch); only whole numbers from 0 to 3,000, so never longer. The tests of the bound in both adapters set 3 s themselves (seen with it, missed without it). Unit test of the setting.
+- `npm run test:integration`: 651 s on `main` (scanner 323.6 s, worker 325.5 s; 93 and 67 tests), 502 s after step 3 (216.8 s and 283.0 s; the same tests, all passed) and 506 s in the final run with ALTCHA (225.7 s and 278.9 s).
+
+### Step 4: ALTCHA on the start, the pending state, noscript, the visitor limits
+
+- altcha-lib 2.8.0 (24.10.2026; MIT in its `LICENSE.txt` and `package.json`; no dependencies), an exact version in worker, web and scanner (dev); the lockfile got only it (seven nested optional wasm entries changed only their flags; `tldts` still 7.5.5). The widget package `altcha` is not used (`docs/decisions.md`, C3).
+- The queue object makes the challenges (`GET /challenge`; deterministic mode, PBKDF2/SHA-256, 1,000 iterations, a counter from 750 to 1,500, five minutes) with the new Worker secret `ALTCHA_HMAC_KEY` and verifies a solution before anything else of the start: two HMACs (0.22 ms in Node), refused when missing, malformed, wrong, expired or replayed (403 `verification-failed`, no D1 query); accepted once (the nonce in memory and in the object's storage until it expires). Without the key 503 `not-configured`. The API Worker only checks the form (`worker/src/api/altcha-payload.ts`) and passes `/api/challenge` on; it still imports no package (api-bundle test). Why the object: the API Worker's starts measured up to 9 ms of CPU in C1 already.
+- The page (`web/lib/altcha.ts`, `altcha-worker.ts`): after "Website prüfen" it fetches the challenge, checks its form, solves it in up to four web workers of our build (Turbopack's worker loader under `/_next/static`, no `blob:`) and sends the solution. CSP: `worker-src 'self'`, still no `unsafe-inline`, no `unsafe-eval`.
+- The form: "Prüfung wird gestartet." in a status region of its own (there from the first paint), the button `aria-disabled`; a refused solution has its own message; `<noscript>` lines on the home page and the scan screen. Texts are drafts (`docs/content-drafts.md`, "Session C3"). Example pages `/beispiel/formular/gestartet` and `/beispiel/formular/sicherheitsaufgabe`.
+- Visitor limits: the start's budget unchanged (5/h and 15/day, 20/h and 60/day); status and report, cancel, and challenge with start get token buckets in the API Worker's memory (60 and 2 a second; 6 and one per 10 s; 20 and one per 3 s), checked before D1 or the queue object; off in local `wrangler dev`. Three tabs polling every 2 s for an hour: 5,400 requests, 0 refused (unit test); a flood gets 429 with `Retry-After` and costs no D1 read. The scan screen waits as a 429 says.
+- Local dev and tests: a random ALTCHA key per start; the tests that start from Node get easy challenges and solve them (`@website-check/scanner/altcha-client`); `dev:local` and `self-scan` use the production challenge.
+
+### The time of a solution (`node web/scripts/altcha-timing.ts`, the production build, the real form, 10 runs each)
+
+- Chrome's CPU throttling does not reach web workers (Chromium 159: "Operation is only supported for pages, not workers"), so the slow phone is the page throttled 4× plus 4 times the work of the workers: median 745 ms (577 to 948). The page throttled 4× only: 246 ms (164 to 277); no throttling: 226 ms. Every solution verified by the library, 0 CSP violations.
+
+### Numbers against the merge condition of C3 (final run 20:46 to 21:16, nothing else running)
+
+- `npm test`: 1,803 of 1,803 (1,771 on `main` plus 32: 12 of ALTCHA, 8 of the visitor limits, 5 through the queue object, 3 of the API Worker, 3 of the page, 1 of the setting of the bound).
+- `npm run test:integration`: scanner 93 of 93, worker 67 of 67; 506 s (651 s on `main`).
+- `npm run typecheck`: no errors. `npm run build:web`: passes (13 rules in `_headers`, the longest line 1,654 characters).
+- `npm run check:scan`: Problems 0 (110 pages of ours, all with the CSP of the production `_headers`, 0 CSP violations; the other console errors are the answers the script gives on purpose); new: the pending state at 1440 and 390 px (status "Prüfung wird gestartet.", button `aria-disabled`, one start for two presses, axe 0, contrast 4.89:1 against 4.5), a refused solution, a refused challenge and a challenge without answer. `npm run check:report`: Problems 0 (142 pages, all with that CSP, 0 CSP violations).
+- `npm run visual`: every page and width 0.000 %, as in the last full run (C0 part 2); 0 requests to other hosts, 0 CSP violations. `npm run motion`: the largest difference 0.000 %, 0 animations with reduced motion. `npm run a11y`: Problems 0 (the one 404 in the console is the one of C0 part 2).
+- Tests of the merge condition: a start without a solution, with a wrong one, with an expired one and with a replayed one is refused (403, no D1 query), a valid one accepted once (`worker/test/altcha.test.ts`, `queue-object.test.ts`, `scan-job.test.ts`).
+- `npm run self-scan`: Problems 0; third-party services 0, accessibility violations 0; 4 of 5 headers over http:// as before; the start solved a production challenge in Node.
+- Solving time: median 745 ms (577 to 948) on the emulated slow phone (above).
+- Leak search over the full list (275 strings: those of C2; the C2 shapes of lab values searched as before: 0 of 64 hex characters, 0 UUIDs, 0 token-shaped values) over `4f46b33..HEAD` (the brief commit on `main` and the branch, 7 commits at the time): 0 hits in the messages; the one hit in an added line is the address of our future site in `docs/brief-c.md`, as in `docs/brief.md`; the 37 matches in 23 of 519 tracked files are the false ones of C2 plus that line. Rule of finding 93: no "Site NN" in the added lines. `git ls-files local` is empty.
+
+### Noted, not changed (`docs/backlog.md`)
+
+- The limits are per isolate; the lab drivers of C9 need a solution and the lab scan Worker the key; a real slow phone is not measured; Fedor sets `ALTCHA_HMAC_KEY` on the scan Worker before the deploy.
+
+### How to look at it
+
+- The pending state: `npm run preview:examples`, then http://127.0.0.1:3000/beispiel/formular/gestartet (and `/beispiel/formular/sicherheitsaufgabe` for the refused solution); live: `npm run dev:local`, http://127.0.0.1:8787/, enter http://localhost:8791/ (the line shows for the fraction of a second the laptop needs). Screenshots of check:scan: `local/scan-check/form-pending-1440.png` and `-390.png`.
+
 ## Next
 
-- Stage C (launch readiness): Fedor sends its brief. It builds on `docs/backlog.md`, section "Before the launch", and on the list of the brief (`<later_stages>`): lead form, Impressum, Datenschutzerklärung and Erklärung zur Barrierefreiheit of our own site (the footer links lead to no page yet), "So prüfen wir" (with the draft of C2 about late requests), Turnstile, lead notifications, retention period, the quality check of the scanner on the 30 sites against WAVE and Lighthouse, the review of every German text by a native speaker (with the drafts of C2), the first public deploy by Fedor and then `npm run self-scan` against the public address.
-- Fedor: push `main` (the merges of `c0-findings`, `c0-stability`, `c1-measure` and `c2-fixes`).
+- Fedor: look at the pending state of the form ("How to look at it" of C3) and at the two messages of C3; the merge of `c3-altcha` (a real merge) is then the first step of the next session, C4 of `docs/brief-c.md` (legal pages and retention).
+- Fedor: push `main` (the commit of the stage C brief, 8616b08, after the merges of `c0-findings`, `c0-stability`, `c1-measure` and `c2-fixes`).
 - Fedor, as he decides (C1, answer 1): the dynamic port range back to the Windows default (`netsh int ipv4 set dynamicport tcp start=49152 num=16384` as administrator, also for udp and ipv6). The tests and checks no longer need it.
-- Fedor, before the launch (stage C): create the real D1 database (all five migrations) and put its id into both configs, set `RATE_LIMIT_SECRET` on the scan Worker; deploy the scan Worker first, then the API Worker. The measurements before the launch are in `docs/backlog.md`.
+- Fedor, before the launch (stage C): create the real D1 database (all five migrations) and put its id into both configs, set `RATE_LIMIT_SECRET` and (since C3) `ALTCHA_HMAC_KEY` on the scan Worker; deploy the scan Worker first, then the API Worker. The measurements before the launch are in `docs/backlog.md`.

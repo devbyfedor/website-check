@@ -1161,6 +1161,34 @@ Fedor's answer 3 after C1: what the scan cannot see of a page that calls a servi
 - Used when: the page "So prüfen wir" of stage C, in the part about the limits of the scan.
 - Status: Entwurf
 
+## Session C3 (26.11.2026)
+
+ALTCHA on the start of a scan (owner decision of 26.11.2026). States without design, in the style of the form's message (`web/lib/scan-texts.ts`, `SCAN_TEXTS.form` and `SCAN_TEXTS.noscript`). All of them for the native speaker of stage C.
+
+### `form.pending`: while the browser solves the challenge and the start is answered
+
+- Text: Prüfung wird gestartet.
+- Used when: after "Website prüfen", in a status region under the button, until the scan screen opens or a message comes (usually under a second; on a slow phone about one).
+- Status: Entwurf (the words of the brief of stage C)
+
+### `form.verification`: the security task did not work
+
+- Text: Die Prüfung ließ sich nicht starten. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.
+- Used when: the API refused the solution (403 `verification-failed`: missing, wrong, expired or used twice), or the browser found none (no web workers, no Web Crypto, more than 30 s).
+- Status: Entwurf
+
+### `form.noscript`: the home page without JavaScript
+
+- Text: Für die Prüfung braucht diese Seite JavaScript. Bitte schalten Sie JavaScript ein und laden Sie die Seite neu.
+- Used when: under the form, in a `<noscript>` element (backlog of B2 part 2).
+- Status: Entwurf
+
+### `noscript`: the scan screen without JavaScript
+
+- Text: Den Stand der Prüfung zeigt diese Seite nur mit JavaScript. Bitte schalten Sie JavaScript ein und laden Sie die Seite neu.
+- Used when: under the empty status line of the scan screen (`/pruefung?id=…`), in a `<noscript>` element.
+- Status: Entwurf
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lowerCaseHeaders, toInitiator } from '../src/capture/cdp.ts';
 import { SNAPSHOT_EXPRESSION } from '../src/capture/page-scripts.ts';
-import { CAPTURE_SETTINGS, chromeVersionOf, desktopChromeUserAgent, networkQuietNow } from '../src/capture/settings.ts';
+import { CAPTURE_SETTINGS, chromeVersionOf, desktopChromeUserAgent, minObserveMsOf, networkQuietNow } from '../src/capture/settings.ts';
 
 describe('capture settings', () => {
   it('are the settings of the local A1 run', () => {
@@ -15,6 +15,15 @@ describe('capture settings', () => {
       minObserveMs: 3_000,
       hardLimitMs: 20_000,
     });
+  });
+
+  // Session C3 (Fedor): the bound as a setting, 3 s in production; a test may lower it, never raise it.
+  it('the lower bound of the observation is 3 s unless a setting lowers it (only to whole numbers from 0 to 3,000 ms)', () => {
+    expect(minObserveMsOf(undefined)).toBe(3_000);
+    expect(minObserveMsOf('0')).toBe(0);
+    expect(minObserveMsOf(' 1500 ')).toBe(1_500);
+    expect(minObserveMsOf('3000')).toBe(3_000);
+    for (const bad of ['', '-1', '1.5', '3001', '60000', 'abc', '0x10', '1e3']) expect(minObserveMsOf(bad), bad).toBe(3_000);
   });
 
   // Session C2 (Fedor's answer 3 after C1): a quiet network ends the waiting 3 s after the start at the earliest.

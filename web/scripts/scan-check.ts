@@ -28,6 +28,8 @@ import { chromium, type Browser, type BrowserContext, type Page, type Route } fr
 import { buildReport, DEFAULT_RULES, RULES_FILE, SCANNER_VERSION } from '../../scanner/src/index.ts';
 import { SHOP_URL, shopCapture } from '../../scanner/test/report-helpers.ts';
 import { EXAMPLE_SCAN_STATES } from '../components/scan/example-states.ts';
+import { SCAN_TEXTS } from '../lib/scan-texts.ts';
+import { DEV_ALTCHA_SETTINGS, newAltchaChallenge } from '../../worker/src/queue/altcha.ts';
 import { axe, contrastByPixels, keyboard, printContrast, type AxeSummary, type TextContrast } from './a11y.ts';
 import { documentHeaderProblems, printConsoleLog, productionHeaderRules, ROOT, VIEWPORT_HEIGHT, routeHosts, settle, startCheckServer, watchDocuments } from './browser-setup.ts';
 
@@ -255,6 +257,11 @@ async function main(): Promise<void> {
       const form = await checkForm(browser, server.origin, width, axeSource, problems);
       result.form = form.result;
       blocked += form.blocked;
+      // Session C3.
+      console.log(`form of the home page, "Prüfung wird gestartet", ${width} px`);
+      const pending = await checkPending(browser, server.origin, width, axeSource, problems);
+      result.pending = pending.result;
+      blocked += pending.blocked;
       summary[`${width}`] = result;
     }
   } finally {
@@ -499,6 +506,8 @@ interface FormState {
   name: string;
   value: string;
   answer: Answer | 'abort' | null;
+  /** Session C3: the answer to the ALTCHA challenge; default a real (easy) challenge, which the page solves in its workers. */
+  challenge?: Answer | 'abort';
   /** The message, with {wann} for the time computed from Retry-After. */
   message: string;
   retryAfter?: number;
@@ -516,7 +525,15 @@ const FORM_STATES: FormState[] = [
   { name: 'daily-limit', value: 'roesterei-muster.de', answer: json(503, { error: 'daily-limit', retryAfterSeconds: 39400 }, { 'retry-after': '39400' }), retryAfter: 39400, message: 'Heute sind alle Prüfungen vergeben. Die nächste ist {wann} möglich.', invalid: false },
   { name: 'queue-unavailable', value: 'roesterei-muster.de', answer: json(503, { error: 'queue-unavailable' }, { 'retry-after': '60' }), retryAfter: 60, message: 'Bei uns ist gerade ein Fehler aufgetreten. Bitte versuchen Sie es {wann} noch einmal.', invalid: false },
   { name: 'no answer', value: 'roesterei-muster.de', answer: 'abort', message: 'Bei uns ist gerade ein Fehler aufgetreten. Bitte versuchen Sie es in einigen Minuten noch einmal.', invalid: false },
+  // Session C3: ALTCHA on the start (texts are drafts).
+  { name: 'verification-failed', value: 'roesterei-muster.de', answer: json(403, { error: 'verification-failed' }), message: SCAN_TEXTS.form.verification, invalid: false },
+  { name: 'challenge rate-limited', value: 'roesterei-muster.de', answer: null, challenge: json(429, { error: 'rate-limited', limit: 'starts', retryAfterSeconds: 180 }, { 'retry-after': '180' }), retryAfter: 180, message: 'Sie haben in kurzer Zeit sehr viele Prüfungen gestartet. Die nächste ist {wann} möglich.', invalid: false },
+  { name: 'challenge no answer', value: 'roesterei-muster.de', answer: null, challenge: 'abort', message: 'Bei uns ist gerade ein Fehler aufgetreten. Bitte versuchen Sie es in einigen Minuten noch einmal.', invalid: false },
 ];
+
+/** Session C3: a real ALTCHA challenge for the form (the easy settings: the page solves it in milliseconds). */
+const CHECK_ALTCHA_KEY = 'altcha-key-of-the-scan-check-only-0123456789';
+const challengeAnswer = async (): Promise<Answer> => json(200, (await newAltchaChallenge(CHECK_ALTCHA_KEY, Date.now(), DEV_ALTCHA_SETTINGS)) as unknown as Record<string, unknown>);
 
 /** "ab 14:25 Uhr", "morgen ab 01:00 Uhr" or "am 27.11. ab 14:04 Uhr" in Berlin (the context's zone), as the page writes it. */
 function berlinWhen(at: number, now: number): string {
@@ -542,6 +559,15 @@ async function checkForm(browser: Browser, origin: string, width: number, axeSou
       watchDocuments(context, origin);
       let answeredAt = 0;
       let starts = 0;
+      let challenges = 0;
+      // Session C3: the challenge first; a refused one is the answer of the start for the form.
+      await context.route(/\/api\/challenge$/, async (route) => {
+        challenges += 1;
+        answeredAt = Date.now();
+        const a = state.challenge ?? (await challengeAnswer());
+        if (a === 'abort') return route.abort();
+        return route.fulfill({ status: a.status, contentType: 'application/json; charset=utf-8', body: a.body, headers: a.headers ?? {} });
+      });
       await context.route(/\/api\/scans$/, async (route) => {
         starts += 1;
         answeredAt = Date.now();
@@ -588,7 +614,8 @@ async function checkForm(browser: Browser, origin: string, width: number, axeSou
       if ((seen.invalid === 'true') !== state.invalid) problems.push(`${label}: aria-invalid ${seen.invalid}, expected ${state.invalid}`);
       if (seen.focus !== 'objekt') problems.push(`${label}: focus on ${seen.focus}, not in the field`);
       if (!seen.alerts.includes(seen.text)) problems.push(`${label}: the alert region never got the message`);
-      if (state.answer === null && starts !== 0) problems.push(`${label}: an empty field sent a request`);
+      if (state.answer === null && starts !== 0) problems.push(`${label}: ${state.challenge === undefined ? 'an empty field' : 'a refused challenge'} sent a start`);
+      if (state.value === '' && challenges !== 0) problems.push(`${label}: an empty field asked for a challenge`);
       if (page.url() !== `${origin}/`) problems.push(`${label}: the page left the home page (${page.url()})`);
       let extra = '';
       if (reduced) {
@@ -629,6 +656,96 @@ async function checkForm(browser: Browser, origin: string, width: number, axeSou
     }
   }
   return { result, blocked };
+}
+
+/**
+ * Session C3: the pending state of the form ("Prüfung wird gestartet."), a state without design: while the page solves the
+ * ALTCHA challenge and the start is not answered yet. The status region is there from the first paint and empty, gets the
+ * line when the button is pressed (announced, polite), the button is aria-disabled, a second press sends nothing; axe,
+ * contrast by pixels and no animation with reduced motion in that state; then the answer (a refusal) empties the line and
+ * the message comes in the alert region.
+ */
+async function checkPending(browser: Browser, origin: string, width: number, axeSource: string, problems: string[]): Promise<{ result: Record<string, unknown>; blocked: number }> {
+  const label = `form pending ${width} px`;
+  const context = await browser.newContext({ viewport: { width, height: VIEWPORT_HEIGHT[width] ?? 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce', locale: 'de-DE', timezoneId: 'Europe/Berlin' });
+  const blocked = (await routeHosts(context, origin, 'none')).length;
+  watchDocuments(context, origin);
+  let starts = 0;
+  let startAt = 0;
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await context.route(/\/api\/challenge$/, async (route) => {
+    const a = await challengeAnswer();
+    return route.fulfill({ status: a.status, contentType: 'application/json; charset=utf-8', body: a.body });
+  });
+  await context.route(/\/api\/scans$/, async (route) => {
+    starts += 1;
+    if (starts === 1) startAt = Date.now();
+    await held;
+    return route.fulfill({ status: 429, contentType: 'application/json; charset=utf-8', headers: { 'retry-after': '600' }, body: '{"error":"rate-limited","limit":"starts","retryAfterSeconds":600}' });
+  });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { __status: string[] }).__status = seen;
+    new MutationObserver((records) => {
+      const region = document.getElementById('objekt-status');
+      if (region !== null && records.some((r) => region === r.target || region.contains(r.target))) seen.push(region.textContent ?? '');
+    }).observe(document, { subtree: true, childList: true, characterData: true });
+  });
+  await page.goto(`${origin}/`);
+  await settle(page);
+  const atLoad = await page.evaluate(() => ({ role: document.getElementById('objekt-status')?.getAttribute('role') ?? null, text: document.getElementById('objekt-status')?.textContent ?? null }));
+  if (atLoad.role !== 'status' || atLoad.text !== '') problems.push(`${label}: the status region at load is ${JSON.stringify(atLoad)} (expected role="status", empty)`);
+  await page.fill('#objekt', 'roesterei-muster.de');
+  await page.locator('button[type="submit"]').focus();
+  await page.keyboard.press('Enter');
+  try {
+    await page.waitForFunction(() => document.getElementById('objekt-status')?.textContent === 'Prüfung wird gestartet.', null, { timeout: 15_000 });
+    await page.waitForFunction(() => true, null, { timeout: 100 });
+  } catch {
+    problems.push(`${label}: no "Prüfung wird gestartet."`);
+  }
+  // Wait until the start is sent (the page solved the challenge) and still unanswered.
+  for (let i = 0; i < 100 && starts === 0; i += 1) await page.waitForTimeout(50);
+  await settle(page);
+  const during = await page.evaluate(() => ({
+    status: document.getElementById('objekt-status')?.textContent ?? '',
+    alert: document.querySelector('[role="alert"]')?.textContent ?? '',
+    disabled: document.querySelector('button[type="submit"]')?.getAttribute('aria-disabled') ?? null,
+  }));
+  if (during.status !== 'Prüfung wird gestartet.') problems.push(`${label}: status "${during.status}" while the start waits`);
+  if (during.alert !== '') problems.push(`${label}: a message while the start waits: "${during.alert}"`);
+  if (during.disabled !== 'true') problems.push(`${label}: the button is not aria-disabled while the start waits (${during.disabled})`);
+  // A second press by keyboard and by mouse (force: Playwright would wait for the aria-disabled button to be enabled).
+  await page.keyboard.press('Enter');
+  await page.locator('button[type="submit"]').click({ force: true });
+  await page.waitForTimeout(300);
+  if (starts !== 1) problems.push(`${label}: ${starts} starts sent (a second press must send nothing)`);
+  const moving = await animations(page);
+  if (moving.length > 0) problems.push(`${label}, reduced motion: ${moving.length} animations`);
+  const run = await axe(page, 'form pending', axeSource);
+  if (run.violations.length > 0) problems.push(`${label}: axe violations ${run.violations.map((v) => `${v.id} (${v.nodes})`).join(', ')}`);
+  const contrast = (await contrastByPixels(page)).filter((c) => c.text.startsWith('Prüfung wird gestartet'));
+  if (contrast.length === 0) problems.push(`${label}: the line was not measured by pixels`);
+  for (const c of contrast.filter((x) => x.typical < x.required)) problems.push(`${label}: "${c.text}" ${c.typical}:1, needs ${c.required}`);
+  await page.screenshot({ path: join(ROOT, 'local', 'scan-check', `form-pending-${width}.png`), fullPage: false });
+  // The page gives up a start after 10 s without an answer: everything above must have seen the pending state.
+  const still = await page.evaluate(() => document.getElementById('objekt-status')?.textContent ?? '');
+  if (still !== 'Prüfung wird gestartet.' || Date.now() - startAt > 9_000) problems.push(`${label}: the checks did not run in the pending state (status "${still}", the start held ${Date.now() - startAt} ms)`);
+  release();
+  try {
+    await page.waitForFunction(() => (document.querySelector('[role="alert"]')?.textContent ?? '') !== '', null, { timeout: 15_000 });
+  } catch {
+    problems.push(`${label}: no message after the answer`);
+  }
+  const after = await page.evaluate(() => ({ status: document.getElementById('objekt-status')?.textContent ?? '', disabled: document.querySelector('button[type="submit"]')?.getAttribute('aria-disabled') ?? null, seen: (window as unknown as { __status: string[] }).__status }));
+  if (after.status !== '' || after.disabled !== null) problems.push(`${label}: after the answer status "${after.status}", aria-disabled ${after.disabled}`);
+  console.log(`  pending: status "${during.status}", aria-disabled ${during.disabled}, ${starts} start for two presses, axe ${run.violations.length} violations, contrast ${contrast.map((c) => `${c.typical}:1 (needs ${c.required})`).join(', ')}; status changes ${JSON.stringify(after.seen)}`);
+  await context.close();
+  return { result: { during, after, starts, axe: run.violations.length, contrast }, blocked };
 }
 
 await main();

@@ -36,5 +36,7 @@ export function formMessage({ problem, at }: ShownProblem, timeZone?: string): s
       return T.busy(when(problem.retryAfter));
     case 'ours':
       return T.ours(problem.retryAfter === null ? null : when(problem.retryAfter));
+    case 'verification':
+      return T.verification;
   }
 }

@@ -74,7 +74,8 @@ export const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'no
  * The CSP of a page: scripts and styles only from our own host, the inline scripts of Next.js and the inline styles of
  * the prerendered HTML only by their SHA-256 (`'unsafe-hashes'` for style attributes, which CSP Level 3 allows by hash);
  * no `unsafe-inline`, no `unsafe-eval`. Styles that React sets after the load go through the CSSOM, which CSP does not
- * restrict. Images, fonts and requests (the API, the data of the next page) only from our own host.
+ * restrict. Images, fonts and requests (the API, the data of the next page) only from our own host. Session C3: web workers
+ * (the ALTCHA solver of the start, web/lib/altcha-worker.ts) only from our own host, never `blob:`.
  */
 export function pageCsp(hashes: { scripts: readonly string[]; styles: readonly string[]; attributes: readonly string[] }): string {
   const q = (h: string) => `'${h}'`;
@@ -88,6 +89,7 @@ export function pageCsp(hashes: { scripts: readonly string[]; styles: readonly s
     "font-src 'self'",
     "connect-src 'self'",
     "manifest-src 'self'",
+    "worker-src 'self'",
     "base-uri 'none'",
     "form-action 'self'",
     "frame-ancestors 'none'",

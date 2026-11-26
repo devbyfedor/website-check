@@ -4,6 +4,7 @@ import { START_LIMIT } from '../src/api/rate-limit.ts';
 import { MemoryKv, QUEUE_LIMITS, ScanQueue } from '../src/queue/core.ts';
 import { localApi } from './api-local.ts';
 import { D1_TEST_TIMEOUT_MS, countingD1, localD1, TABLES, type LocalD1 } from './d1.ts';
+import { ALTCHA_SHAPE } from './altcha-helpers.ts';
 
 // Tests against the local D1 measure no time; the timeout only stops one whose local D1 never answers (test/d1.ts).
 vi.setConfig({ testTimeout: D1_TEST_TIMEOUT_MS, hookTimeout: D1_TEST_TIMEOUT_MS });
@@ -31,7 +32,7 @@ function api(extra: Partial<Parameters<typeof localApi>[0]> = {}) {
 }
 
 async function post(handler: (r: Request) => Promise<Response>, url: string, ip: string): Promise<{ status: number; body: Record<string, unknown> }> {
-  const response = await handler(new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ url }) }));
+  const response = await handler(new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ url, altcha: ALTCHA_SHAPE }) }));
   return { status: response.status, body: (await response.json()) as Record<string, unknown> };
 }
 

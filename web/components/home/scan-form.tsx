@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { formMessage, isAddressProblem, type FormProblem, type ShownProblem } from '../../lib/form-view';
 import { cancelScan, startScan } from '../../lib/scan-api';
 import { recallScan, rememberScan } from '../../lib/scan-store';
+import { SCAN_TEXTS } from '../../lib/scan-texts';
 import s from './scan-form.module.css';
 
 /** How long the message stays empty before a new one, so the same message again is announced again. */
@@ -13,6 +14,8 @@ export interface ScanFormProps {
   /** The example pages of the states only (session B2 part 3): the address in the field and the problem shown. */
   initialValue?: string;
   initialProblem?: ShownProblem;
+  /** The example page of the pending state only (session C3): the form as while a start is answered. */
+  initialPending?: boolean;
   /** The example pages only: the time zone of the message, so building and running give the same text. */
   timeZone?: string;
 }
@@ -22,9 +25,12 @@ export interface ScanFormProps {
 // this tab's sessionStorage, never in the address. Session B2 part 3: a refused start shows its message under the
 // button, in a region with role="alert" that is there from the first paint, tied to the field by aria-describedby
 // (aria-invalid when the address is the problem); the focus goes back to the field. `noValidate`: a bare
-// "ihre-website.de" is a valid entry, which type="url" would reject; the API checks the address.
-export function ScanForm({ initialValue, initialProblem, timeZone }: ScanFormProps = {}) {
-  const [busy, setBusy] = useState(false);
+// "ihre-website.de" is a valid entry, which type="url" would reject; the API checks the address. Session C3: while the
+// browser solves the ALTCHA challenge and the start is answered, "Prüfung wird gestartet." in a status region of its own
+// (there from the first paint, empty otherwise; a state without design, in the style of the message), the button is
+// aria-disabled; without JavaScript a <noscript> line says that the check needs it.
+export function ScanForm({ initialValue, initialProblem, initialPending, timeZone }: ScanFormProps = {}) {
+  const [busy, setBusy] = useState(initialPending ?? false);
   const [shown, setShown] = useState<ShownProblem | null>(initialProblem ?? null);
   const field = useRef<HTMLInputElement>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -104,13 +110,19 @@ export function ScanForm({ initialValue, initialProblem, timeZone }: ScanFormPro
         <div className={s.tbl}>Dauer</div>
         <div className={s.tbv}>etwa 30 Sekunden, kostenlos</div>
       </div>
-      <button type="submit" className={s.btnb}>
+      <button type="submit" className={s.btnb} {...(busy ? { 'aria-disabled': true } : {})}>
         Website prüfen
       </button>
+      <p id="objekt-status" role="status" className={busy ? 'm-0 mt-4 text-[16px] leading-[1.5] text-pencil-light' : 'm-0'}>
+        {busy ? SCAN_TEXTS.form.pending : ''}
+      </p>
       {/* Empty (and without height) until a start is refused; there from the first paint, so its text is announced. */}
       <p id="objekt-fehler" role="alert" className={message === '' ? 'm-0' : 'm-0 mt-4 text-[16px] leading-[1.5] text-pencil-light'}>
         {message}
       </p>
+      <noscript>
+        <p className="m-0 mt-4 text-[16px] leading-[1.5] text-pencil-light">{SCAN_TEXTS.form.noscript}</p>
+      </noscript>
     </form>
   );
 }

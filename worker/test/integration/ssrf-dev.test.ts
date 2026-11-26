@@ -6,7 +6,8 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Report } from '@website-check/scanner';
+import { minObserveMsOf, type Report } from '@website-check/scanner';
+import { fetchAltchaPayload } from '@website-check/scanner/altcha-client';
 
 /**
  * The SSRF guard of the Cloudflare adapter on the production code path, on plain `wrangler dev` (local workerd and
@@ -255,7 +256,7 @@ const sleep = (ms: number): Promise<void> => new Promise((done) => setTimeout(do
 async function runScans(): Promise<void> {
   const started = new Map<CaseName, string>();
   for (const name of CASES) {
-    const answer = await api('/api/scans', { url: `${origin(name)}/` });
+    const answer = await api('/api/scans', { url: `${origin(name)}/`, altcha: await fetchAltchaPayload(base, { authorization: `Bearer ${token}` }) });
     const id = answer.json?.['id'];
     if (answer.status !== 202 || typeof id !== 'string') throw new Error(`${name}: the start answered HTTP ${answer.status} ${answer.text.slice(0, 300)}`);
     started.set(name, id);
@@ -294,7 +295,8 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${port}`;
   const devOrigins = CASES.map(origin).join(',');
   // The default queue settings of production (three scans at the same time, one browser for all of them).
-  writeScannerCopy({ DEV_MODE: '1', DEV_ORIGINS: devOrigins, DEV_TRACE_URL: `${origin('ok')}/trace`, RATE_LIMIT_SECRET: randomBytes(32).toString('hex') });
+  // Session C3: the lower bound of the observation from WC_MIN_OBSERVE_MS of the integration config (0).
+  writeScannerCopy({ DEV_MODE: '1', DEV_ORIGINS: devOrigins, DEV_TRACE_URL: `${origin('ok')}/trace`, RATE_LIMIT_SECRET: randomBytes(32).toString('hex'), DEV_MIN_OBSERVE_MS: String(minObserveMsOf(process.env['WC_MIN_OBSERVE_MS'])), ALTCHA_HMAC_KEY: randomBytes(32).toString('hex'), DEV_ALTCHA: 'easy' });
   const migrated = runWrangler(['d1', 'migrations', 'apply', DATABASE, '--local', '-c', API_CONFIG, '--persist-to', persistDir]);
   if (migrated.status !== 0) throw new Error(`the D1 migrations failed:\n${migrated.output.slice(-2000)}`);
   await startWrangler(port, devOrigins);
@@ -390,7 +392,7 @@ describe('SSRF guard of the Cloudflare adapter on the production path (wrangler 
     const unused = Math.max(...[...fixtures.values()].map((f) => f.port)) + 1;
     const before = hitsOf('ok').secret;
     for (const url of [`http://127.0.0.1:${port}/ssrf/secret`, `http://localhost:${unused}/`, 'http://[::1]/', 'http://169.254.169.254/latest/meta-data/']) {
-      const answer = await api('/api/scans', { url });
+      const answer = await api('/api/scans', { url, altcha: await fetchAltchaPayload(base, { authorization: `Bearer ${token}` }) });
       expect(answer.status, url).toBe(400);
       expect(answer.json, url).toMatchObject({ error: 'address-not-allowed' });
     }

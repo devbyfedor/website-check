@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUrlGuard, validateReport, type Resolver } from '@website-check/scanner';
 import { handleRequest, queueClient } from '../src/app.ts';
-import { createApi } from '../src/api/router.ts';
+import { API_HEADERS, createApi } from '../src/api/router.ts';
 import { parseStartInput, type DispatchResult } from '../src/api/start.ts';
 import { localApi } from './api-local.ts';
 import { endStuckScans, getReportText, getScan, STUCK_MS } from '../src/db/store.ts';
@@ -9,6 +9,7 @@ import type { QueueJob } from '../src/queue/core.ts';
 import { runScanJob } from '../src/queue/job.ts';
 import { shopCapture } from '../../scanner/test/report-helpers.ts';
 import { D1_TEST_TIMEOUT_MS, localD1, type LocalD1 } from './d1.ts';
+import { ALTCHA_SHAPE } from './altcha-helpers.ts';
 
 // Tests against the local D1 measure no time; the timeout only stops one whose local D1 never answers (test/d1.ts).
 vi.setConfig({ testTimeout: D1_TEST_TIMEOUT_MS, hookTimeout: D1_TEST_TIMEOUT_MS });
@@ -40,7 +41,7 @@ function api(options: { dispatch?: (scan: { id: string; url: string; createdAt: 
 }
 
 async function start(handler: (r: Request) => Promise<Response>, url: string, ip = '203.0.113.7'): Promise<{ status: number; body: Record<string, unknown>; headers: Headers }> {
-  const response = await handler(new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ url }) }));
+  const response = await handler(new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ url, altcha: ALTCHA_SHAPE }) }));
   return { status: response.status, body: (await response.json()) as Record<string, unknown>, headers: response.headers };
 }
 
@@ -227,19 +228,19 @@ describe('the API Worker only passes the start on (A5 part 5)', () => {
   });
 
   function startRequest(url: string, ip = '203.0.113.7'): Request {
-    return new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ url }) });
+    return new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ url, altcha: ALTCHA_SHAPE }) });
   }
 
-  it('sends the normalized address and the visitor key to the queue object, and nothing else', async () => {
+  it('sends the normalized address, the visitor key and the ALTCHA solution to the queue object, and nothing else', async () => {
     const s = stub(() => Response.json({ id: 'x', status: 'queued' }, { status: 202 }));
     const client = queueClient(s.stub);
     const handler = createApi({ db: noD1, start: (input) => client.start(input) });
     const response = await handler(startRequest('https://EXAMPLE.com/irgendwo?x=1'));
     expect(response.status).toBe(202);
-    expect(s.calls).toEqual([{ path: '/start', body: { url: 'https://example.com/', visitor: '4:3405803783' } }]);
+    expect(s.calls).toEqual([{ path: '/start', body: { url: 'https://example.com/', visitor: '4:3405803783', altcha: ALTCHA_SHAPE } }]);
     // The lab's switches only when set.
     await createApi({ db: noD1, start: (input) => client.start(input), ratePerHour: 40, force: 'quick' })(startRequest('example.com', '2001:db8:aa:bbcc::1'));
-    expect(s.calls[1]?.body).toEqual({ url: 'https://example.com/', visitor: '6:2001:db8:aa:bb00/56', ratePerHour: 40, force: 'quick' });
+    expect(s.calls[1]?.body).toEqual({ url: 'https://example.com/', visitor: '6:2001:db8:aa:bb00/56', altcha: ALTCHA_SHAPE, ratePerHour: 40, force: 'quick' });
   });
 
   it('refuses an address by the rules without DNS before anything leaves the Worker', async () => {
@@ -269,9 +270,55 @@ describe('the API Worker only passes the start on (A5 part 5)', () => {
     }
   });
 
+  // Session C3: ALTCHA on the start. The API Worker checks only the form of the solution and passes it on.
+  it('a start without a solution of the right form is refused (403) before anything leaves the Worker', async () => {
+    const s = stub(() => Response.json({}, { status: 202 }));
+    const handler = createApi({ db: noD1, start: (input) => queueClient(s.stub).start(input) });
+    const bodies: unknown[] = [{ url: 'example.com' }, { url: 'example.com', altcha: '' }, { url: 'example.com', altcha: 42 }, { url: 'example.com', altcha: 'kein base64!' }, { url: 'example.com', altcha: 'A'.repeat(1_504) }];
+    for (const body of bodies) {
+      const response = await handler(new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }));
+      expect(response.status, JSON.stringify(body).slice(0, 60)).toBe(403);
+      expect(await response.json()).toEqual({ error: 'verification-failed' });
+      expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow, noarchive');
+    }
+    expect(s.calls).toEqual([]);
+  });
+
+  it("the object's refusal of a solution (403) goes back to the visitor as it is", async () => {
+    const handler = createApi({ db: noD1, start: async () => new Response('{"error":"verification-failed"}', { status: 403 }) });
+    const response = await handler(startRequest('example.com'));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: 'verification-failed' });
+  });
+
+  it('GET /api/challenge: the challenge of the queue object with the API headers; nothing else is passed on', async () => {
+    const challenge = '{"parameters":{"algorithm":"PBKDF2/SHA-256"},"signature":"00"}';
+    const s = stub((path) => (path === '/challenge' ? new Response(challenge, { status: 200 }) : new Response('{}', { status: 404 })));
+    const client = queueClient(s.stub);
+    const handler = createApi({ db: noD1, start: (input) => client.start(input), challenge: () => client.challenge() });
+    const response = await handler(new Request('https://website-check.test/api/challenge'));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(challenge);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('content-security-policy')).toBe(API_HEADERS['content-security-policy']);
+    expect(s.calls).toEqual([{ path: '/challenge', body: null }]);
+    expect((await handler(new Request('https://website-check.test/api/challenge', { method: 'POST' }))).status).toBe(405);
+    // The object without its key: 503 not-configured as it said; any other failure: 503 queue-unavailable.
+    const notConfigured = await createApi({ db: noD1, start: client.start, challenge: async () => new Response('{"error":"not-configured"}', { status: 503 }) })(new Request('https://website-check.test/api/challenge'));
+    expect([notConfigured.status, await notConfigured.json()]).toEqual([503, { error: 'not-configured' }]);
+    for (const challengeFn of [async () => new Response('{"error":"failed"}', { status: 500 }), async () => Promise.reject(new Error('object reset'))]) {
+      const failed = await createApi({ db: noD1, start: client.start, challenge: challengeFn })(new Request('https://website-check.test/api/challenge'));
+      expect([failed.status, await failed.json(), failed.headers.get('retry-after')]).toEqual([503, { error: 'queue-unavailable' }, '60']);
+    }
+    // Without a queue binding (unit tests of other parts): 503 as for a start.
+    expect((await createApi({ db: noD1, start: client.start })(new Request('https://website-check.test/api/challenge'))).status).toBe(503);
+  });
+
   it('the object takes only the shape the API Worker sends', () => {
     expect(parseStartInput({ url: 'https://example.com/', visitor: '4:1' })).toEqual({ url: 'https://example.com/', visitor: '4:1' });
     expect(parseStartInput({ url: 'https://example.com/', visitor: '4:1', ratePerHour: 40, force: 'quick' })).toEqual({ url: 'https://example.com/', visitor: '4:1', ratePerHour: 40, force: 'quick' });
+    expect(parseStartInput({ url: 'https://example.com/', visitor: '4:1', altcha: ALTCHA_SHAPE })).toEqual({ url: 'https://example.com/', visitor: '4:1', altcha: ALTCHA_SHAPE });
+    expect(parseStartInput({ url: 'https://example.com/', visitor: '4:1', altcha: 'kein base64!' })).toBeNull();
     for (const bad of [null, [], 'x', { url: 'https://example.com/' }, { url: 'https://EXAMPLE.com/x', visitor: '4:1' }, { url: 'http://127.0.0.1/', visitor: '4:1' }, { url: 'https://example.com/', visitor: '' }, { url: 'https://example.com/', visitor: '4:1', ratePerHour: 0 }, { url: 'https://example.com/', visitor: '4:1', ratePerHour: 1.5 }, { url: 'https://example.com/', visitor: '4:1', force: 'full' }]) {
       expect(parseStartInput(bad), JSON.stringify(bad)).toBeNull();
     }

@@ -1,13 +1,15 @@
 import { DurableObject } from 'cloudflare:workers';
 import puppeteer, { type Browser, type BrowserWorker } from '@cloudflare/puppeteer';
-import { chromeVersionOf, createDohResolver, createFetchBudget, createUrlGuard, installPopupGuard, QUICK_CHECK_FETCHES, quickCapture, type CaptureVisit, type PopupGuardState, type UrlGuard } from '@website-check/scanner';
+import { chromeVersionOf, createDohResolver, createFetchBudget, createUrlGuard, installPopupGuard, minObserveMsOf, QUICK_CHECK_FETCHES, quickCapture, type CaptureVisit, type PopupGuardState, type UrlGuard } from '@website-check/scanner';
 import { isCancelToken, isScanId, newCancelToken } from '../api/ids.ts';
+import { errorAnswer } from '../api/answers.ts';
 import { answerResponse, parseStartInput, startScan } from '../api/start.ts';
 import { markError } from '../db/store.ts';
 import { AXE_SOURCE } from '../capture/axe-source.ts';
 import { captureWithCdpEvents } from '../capture/cdp-events.ts';
 import { cloudEnvironment, sleep } from '../capture/common.ts';
 import { traceBrowserVisit, traceObjectVisit, TRACE_URL } from '../capture/visit.ts';
+import { ALTCHA_SETTINGS, createReplayGuard, DEV_ALTCHA_SETTINGS, MIN_ALTCHA_KEY_LENGTH, newAltchaChallenge, verifyAltcha, type AltchaSettings, type AltchaVerdict, type ReplayGuard } from './altcha.ts';
 import { QUEUE_LIMITS, ScanQueue, type KvStore, type QueueJob, type QueueLimits, type ScanMode } from './core.ts';
 import { BrowserTimeExhausted, drain, type BrowserPort } from './drain.ts';
 import { runScanJob, type CaptureOutcome } from './job.ts';
@@ -21,8 +23,10 @@ import { BrowserLaunchRefused, launchBrowser, type BrowserRunReading, type Launc
  * it also runs the whole start of a scan (`worker/src/api/start.ts`: cache, day cap, DNS check, rate limit,
  * D1 writes); the API Worker only parses, normalizes and passes the start on (Fedor's answer (a)).
  *
- *   POST /start     {url, visitor, ratePerHour?, force?} → the API's answer to the start (status, JSON body,
- *                                                   Retry-After): 202 new and queued, 200 cached, 400, 429, 503
+ *   POST /start     {url, visitor, altcha, ratePerHour?, force?} → the API's answer to the start (status, JSON body,
+ *                                                   Retry-After): 202 new and queued, 200 cached, 400, 403 (the ALTCHA
+ *                                                   solution refused, session C3), 429, 503
+ *   GET  /challenge                               → a new ALTCHA challenge (session C3, `altcha.ts`); 503 without the key
  *   GET  /position?id=…                           → {position}: 0 running, 1 next, null unknown
  *   POST /cancel    {id, token}                   → {outcome}: "Prüfung abbrechen" of one visitor (session B2 part 2;
  *                                                   `CancelOutcome` in core.ts); the API Worker answers 204 whatever it is
@@ -39,6 +43,11 @@ export interface QueueEnv {
   BROWSER: BrowserWorker;
   /** Key of the visitor hash of the rate limit (the start runs here since A5 part 5), a secret of the scan Worker set by Fedor (locally in `.dev.vars`). */
   RATE_LIMIT_SECRET?: string;
+  /**
+   * Session C3: the HMAC key of the ALTCHA challenges (at least 32 characters), a secret of the scan Worker set by Fedor
+   * (locally in `.dev.vars`; random for each start of `npm run dev:local`). Without it no challenge and no start (503).
+   */
+  ALTCHA_HMAC_KEY?: string;
   /** Lab only: scans at the same time (default 3). */
   QUEUE_MAX_PARALLEL?: string;
   /** Lab only, "1": measure the cost of element positions for "Feld B2" (nothing is stored). */
@@ -49,6 +58,13 @@ export interface QueueEnv {
   DEV_ORIGINS?: string;
   /** Local `wrangler dev` only: the trace page of the fixture site. */
   DEV_TRACE_URL?: string;
+  /**
+   * Local `wrangler dev` only (session C3): the integration tests lower the lower bound of the observation (3 s) to 0;
+   * read only with `DEV_MODE`, and only down (`minObserveMsOf`).
+   */
+  DEV_MIN_OBSERVE_MS?: string;
+  /** Local `wrangler dev` only (session C3): "easy" gives the challenges of the integration tests (`DEV_ALTCHA_SETTINGS`). */
+  DEV_ALTCHA?: string;
 }
 
 /** Idle timeout of a queue browser: closed by Browser Run if the object loses it (the object closes it at once when the queue is empty). */
@@ -135,10 +151,30 @@ export class ScanQueueObject extends DurableObject<QueueEnv> {
   readonly #metrics: JobMetric[] = [];
   readonly #browsers: BrowserMetric[] = [];
   readonly #launchFailures: LaunchFailure[] = [];
+  /** Session C3: the nonces of accepted ALTCHA solutions (the object's storage), and how the solutions were judged (`/stats`). */
+  readonly #replay: ReplayGuard;
+  readonly #altcha: Record<AltchaVerdict, number> = { ok: 0, malformed: 0, expired: 0, invalid: 0, replayed: 0 };
 
   constructor(ctx: DurableObjectState, env: QueueEnv) {
     super(ctx, env);
     this.#queue = new ScanQueue(kvOf(ctx.storage), limitsOf(env));
+    this.#replay = createReplayGuard({
+      get: <T>(key: string) => ctx.storage.get<T>(key),
+      put: (key, value) => ctx.storage.put(key, value),
+      delete: (key) => ctx.storage.delete(key),
+      list: <T>(options: { prefix: string; limit?: number }) => ctx.storage.list<T>(options),
+    });
+  }
+
+  /** The ALTCHA key, or null when it is missing or too short (no challenge, no start). */
+  #altchaKey(): string | null {
+    const key = this.env.ALTCHA_HMAC_KEY;
+    return key !== undefined && key.length >= MIN_ALTCHA_KEY_LENGTH ? key : null;
+  }
+
+  /** The settings of new challenges: production, or the easy ones of the integration tests in local `wrangler dev`. */
+  #altchaSettings(): AltchaSettings {
+    return this.#devMode() && this.env.DEV_ALTCHA === 'easy' ? DEV_ALTCHA_SETTINGS : ALTCHA_SETTINGS;
   }
 
   #devMode(): boolean {
@@ -168,6 +204,12 @@ export class ScanQueueObject extends DurableObject<QueueEnv> {
         const input = parseStartInput(await request.json().catch(() => null), exempt);
         // Not the shape the API Worker sends: our own fault, so the API answers 503, never 400 to the visitor.
         if (input === null) return json({ error: 'bad-request' }, 500);
+        // Session C3: the ALTCHA solution first, before any read or write of the start (a refusal costs two HMACs).
+        const key = this.#altchaKey();
+        if (key === null) return answerResponse(errorAnswer(503, 'not-configured'));
+        const verdict = await verifyAltcha(input.altcha, key, Date.now(), this.#replay, this.#altchaSettings());
+        this.#altcha[verdict] += 1;
+        if (verdict !== 'ok') return answerResponse(errorAnswer(403, 'verification-failed'));
         // One guard per start: the address is resolved once (two DNS-over-HTTPS subrequests).
         const guard = this.#guard();
         const answer = await startScan(input, {
@@ -192,6 +234,11 @@ export class ScanQueueObject extends DurableObject<QueueEnv> {
           },
         });
         return answerResponse(answer);
+      }
+      if (pathname === '/challenge' && request.method === 'GET') {
+        const key = this.#altchaKey();
+        if (key === null) return answerResponse(errorAnswer(503, 'not-configured'));
+        return json(await newAltchaChallenge(key, Date.now(), this.#altchaSettings()));
       }
       if (pathname === '/cancel' && request.method === 'POST') {
         // Session B2 part 2 (Fedor's answer 2): "Prüfung abbrechen". The API Worker checked the form of id and token.
@@ -223,6 +270,7 @@ export class ScanQueueObject extends DurableObject<QueueEnv> {
           metrics: this.#metrics,
           browsers: this.#browsers,
           launchFailures: this.#launchFailures,
+          altcha: this.#altcha,
         });
       }
       if (pathname === '/limits' && request.method === 'GET') {
@@ -431,6 +479,7 @@ export class ScanQueueObject extends DurableObject<QueueEnv> {
       guard,
       impressum: true,
       measureFieldPositions: this.env.LAB_MEASURE_FIELD === '1',
+      ...(this.#devMode() ? { minObserveMs: minObserveMsOf(this.env.DEV_MIN_OBSERVE_MS) } : {}),
       visit: this.#visit,
       ...(this.#popupGuard !== null ? { popupGuard: this.#popupGuard } : {}),
     });

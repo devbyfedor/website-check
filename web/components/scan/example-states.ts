@@ -240,4 +240,9 @@ export const EXAMPLE_FORM_STATES: readonly ExampleFormState[] = [
   { slug: 'ausgelastet', what: '503 daily-limit, heute ausgelastet', value: 'roesterei-muster.de', problem: shown({ kind: 'busy', retryAfter: 39_400 }) },
   { slug: 'fehler', what: '503 queue-unavailable, Retry-After 60 s', value: 'roesterei-muster.de', problem: shown({ kind: 'ours', retryAfter: 60 }) },
   { slug: 'keine-antwort', what: 'keine Antwort des Servers', value: 'roesterei-muster.de', problem: shown({ kind: 'ours', retryAfter: null }) },
+  // Session C3: ALTCHA on the start.
+  { slug: 'sicherheitsaufgabe', what: '403 verification-failed, oder der Browser fand keine Lösung', value: 'roesterei-muster.de', problem: shown({ kind: 'verification' }) },
 ];
+
+/** Session C3: the form while the browser solves the ALTCHA challenge and the start is answered, at /beispiel/formular/gestartet. */
+export const EXAMPLE_FORM_PENDING = { slug: 'gestartet', what: 'Prüfung wird gestartet (Sicherheitsaufgabe und Start stehen aus)', value: 'roesterei-muster.de' } as const;

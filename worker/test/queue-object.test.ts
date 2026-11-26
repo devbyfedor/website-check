@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import type { Capture } from '@website-check/scanner';
 import { shopCapture } from '../../scanner/test/report-helpers.ts';
 import { MemoryKv, utcDayOf } from '../src/queue/core.ts';
+import { ALTCHA_KEY, solve, solvedPayload } from './altcha-helpers.ts';
 import { D1_TEST_TIMEOUT_MS, countingD1, localD1, TABLES, type LocalD1 } from './d1.ts';
 
 // Tests against the local D1 measure no time; the timeout only stops one whose local D1 never answers (test/d1.ts).
@@ -147,11 +148,13 @@ let d1: LocalD1;
 
 function objectWith(storage: FakeStorage, env: Record<string, unknown> = {}, db: D1Database = d1.db) {
   const ctx = { storage, id: { jurisdiction: 'eu' } } as unknown as DurableObjectState;
-  return new ScanQueueObject(ctx, { DB: db, BROWSER: {} as never, RATE_LIMIT_SECRET: SECRET, ...env });
+  return new ScanQueueObject(ctx, { DB: db, BROWSER: {} as never, RATE_LIMIT_SECRET: SECRET, ALTCHA_HMAC_KEY: ALTCHA_KEY, ...env });
 }
 
 async function start(object: InstanceType<typeof ScanQueueObject>, url: string, extra: Record<string, unknown> = {}): Promise<{ status: number; body: Record<string, unknown> }> {
-  const response = await object.fetch(new Request('https://queue/start', { method: 'POST', body: JSON.stringify({ url, visitor: '4:3405803853', ...extra }) }));
+  // Session C3: every start carries a solution of a challenge signed with the object's key, unless the test gives its own.
+  const altcha = 'altcha' in extra ? {} : { altcha: await solvedPayload() };
+  const response = await object.fetch(new Request('https://queue/start', { method: 'POST', body: JSON.stringify({ url, visitor: '4:3405803853', ...altcha, ...extra }) }));
   return { status: response.status, body: (await response.json()) as Record<string, unknown> };
 }
 
@@ -463,5 +466,74 @@ describe('session C2: a refused browser launch through the production queue obje
     expect(await scanRow(started.body.id)).toMatchObject({ status: 'done', mode: 'quick' });
     expect(fake.state.log).toEqual(['refused']);
     expect(await day(object)).toMatchObject({ exhausted: true, quick: 1 });
+  });
+});
+
+describe('session C3: ALTCHA on the start, through the production queue object', () => {
+  const rows = async (): Promise<Record<string, number>> => {
+    const out: Record<string, number> = {};
+    for (const table of TABLES) out[table] = (await d1.db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).all<{ n: number }>()).results[0]?.n ?? -1;
+    return out;
+  };
+  const empty = Object.fromEntries(TABLES.map((t) => [t, 0]));
+  const challengeOf = async (object: InstanceType<typeof ScanQueueObject>) => {
+    const response = await object.fetch(new Request('https://queue/challenge'));
+    return { status: response.status, body: (await response.json()) as Record<string, unknown> };
+  };
+
+  it('a start without a solution, with a wrong one and with an expired one is refused (403), before any D1 read or write', async () => {
+    const counting = countingD1(d1.db);
+    const counted = objectWith(new FakeStorage(), {}, counting.db);
+    const good = JSON.parse(atob(await solvedPayload())) as { solution: { derivedKey: string } };
+    const wrong = btoa(JSON.stringify({ ...good, solution: { ...good.solution, derivedKey: '0'.repeat(64) } }));
+    for (const [name, altcha] of [['without', undefined], ['not one', 'A'.repeat(64)], ['wrong', wrong], ['expired', await solvedPayload({ now: Date.now() - 301_000 })], ['another key', await solvedPayload({ key: `${'x'.repeat(40)}-another` })]] as const) {
+      const answer = await start(counted, 'https://kaffee-beispiel.de/', { altcha });
+      expect(answer, name).toEqual({ status: 403, body: { error: 'verification-failed' } });
+    }
+    expect(counting.queries()).toBe(0);
+    expect(await rows()).toEqual(empty);
+    expect((await stats(counted) as unknown as { altcha: Record<string, number> }).altcha).toEqual({ ok: 0, malformed: 2, expired: 1, invalid: 2, replayed: 0 });
+  });
+
+  it('a valid solution is accepted once; its replay is refused, also by the object after a restart', async () => {
+    const storage = new FakeStorage();
+    const altcha = await solvedPayload();
+    const first = await start(objectWith(storage), 'https://kaffee-beispiel.de/', { altcha });
+    expect(first.status).toBe(202);
+    const again = await start(objectWith(storage), 'https://kaffee-beispiel.de/', { altcha });
+    expect(again).toEqual({ status: 403, body: { error: 'verification-failed' } });
+    // The replay wrote nothing: one scan, one visitor row.
+    expect((await rows()).scans).toBe(1);
+    // Another solution of the same visitor is a start again (the cache answers it).
+    expect((await start(objectWith(storage), 'https://kaffee-beispiel.de/')).status).toBe(200);
+  });
+
+  it("the object's own challenge is the production one, and its solution (found as the page finds it) starts a scan", async () => {
+    const object = objectWith(new FakeStorage());
+    const now = Date.now();
+    const { status, body } = await challengeOf(object);
+    expect(status).toBe(200);
+    const parameters = body.parameters as Record<string, unknown>;
+    expect(parameters).toMatchObject({ algorithm: 'PBKDF2/SHA-256', cost: 1_000, keyLength: 32 });
+    expect(Number(parameters.expiresAt)).toBeGreaterThanOrEqual(Math.floor(now / 1000) + 299);
+    expect(Number(parameters.expiresAt)).toBeLessThanOrEqual(Math.floor(now / 1000) + 301);
+    const altcha = await solve(body as never);
+    expect((await start(object, 'https://kaffee-beispiel.de/', { altcha })).status).toBe(202);
+  }, 60_000);
+
+  it('without the key (or one too short) no challenge and no start: 503 not-configured, nothing written', async () => {
+    for (const ALTCHA_HMAC_KEY of [undefined, 'short']) {
+      const object = objectWith(new FakeStorage(), { ALTCHA_HMAC_KEY });
+      expect(await challengeOf(object)).toEqual({ status: 503, body: { error: 'not-configured' } });
+      expect(await start(object, 'https://kaffee-beispiel.de/')).toEqual({ status: 503, body: { error: 'not-configured' } });
+    }
+    expect(await rows()).toEqual(empty);
+  });
+
+  it('the easy challenges of the integration tests only in local wrangler dev', async () => {
+    const dev = await challengeOf(objectWith(new FakeStorage(), { DEV_MODE: '1', DEV_ALTCHA: 'easy' }));
+    expect((dev.body.parameters as Record<string, unknown>).cost).toBe(1);
+    const prod = await challengeOf(objectWith(new FakeStorage(), { DEV_ALTCHA: 'easy' }));
+    expect((prod.body.parameters as Record<string, unknown>).cost).toBe(1_000);
   });
 });

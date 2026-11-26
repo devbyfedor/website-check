@@ -1,6 +1,8 @@
 import { createServer } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
+import { minObserveMsOf } from '@website-check/scanner';
+import { fetchAltchaPayload } from '@website-check/scanner/altcha-client';
 import { startDevSite, type DevSite } from '../../../web/scripts/dev-local.ts';
 
 /**
@@ -83,7 +85,8 @@ async function until(check: () => Promise<boolean>, ms: number, what: string): P
 }
 
 beforeAll(async () => {
-  site = await startDevSite({ port: await freePort(), fixturePorts: [0, 0, 0], parallel: 1, build: true });
+  // Session C3: the lower bound of the observation from WC_MIN_OBSERVE_MS of the integration config (0).
+  site = await startDevSite({ port: await freePort(), fixturePorts: [0, 0, 0], parallel: 1, build: true, minObserveMs: minObserveMsOf(process.env['WC_MIN_OBSERVE_MS']), altcha: 'easy' });
   host = new URL(site.origin).host;
   browser = await chromium.launch({ channel: 'chromium', headless: true });
 }, 300_000);
@@ -183,7 +186,8 @@ describe('home → scan screen → ready → "Bericht öffnen" (local wrangler d
 
 describe('"Prüfung abbrechen" of a scan that waits in the queue', () => {
   it('the waiting scan leaves the queue (its site is never visited), the running one ends with its report', async () => {
-    const slow = await api('/api/scans', { url: `${site.fixtures.slow.origin}/` });
+    // Session C3: a start from Node solves the challenge itself, as the page does.
+    const slow = await api('/api/scans', { url: `${site.fixtures.slow.origin}/`, altcha: await fetchAltchaPayload(site.origin) });
     expect(slow.status).toBe(202);
     const slowId = String(slow.json?.['id']);
     await until(async () => (await statusOf(slowId)) === 'running', 60_000, 'the slow scan runs');

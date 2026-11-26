@@ -96,6 +96,9 @@ export function LiveScan() {
       const answer = await fetchStatus(id);
       if (stopped) return { next: 'stop' };
       if (!answer.ok) {
+        // Session C3: the visitor's limit of status requests (never reached by polling, even in several tabs): wait as
+        // the answer says, without counting it as a request without an answer.
+        if (answer.status === 429) return { next: 'poll', wait: Math.min(60_000, Math.max(POLL_MS, (answer.retryAfter ?? 2) * 1000)) };
         // 404: the id is unknown (or the scan was deleted); other answers may pass.
         if (answer.status === 404) {
           notFound += 1;

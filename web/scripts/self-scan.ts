@@ -9,6 +9,7 @@
 //   node web/scripts/self-scan.ts --no-build
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fetchAltchaPayload } from '@website-check/scanner/altcha-client';
 import type { Report } from '@website-check/scanner/report';
 import { ROOT } from './browser-setup.ts';
 import { startDevSite } from './dev-local.ts';
@@ -18,7 +19,9 @@ const site = await startDevSite({ build: !process.argv.includes('--no-build'), s
 const target = `http://localhost:${PORT}/`;
 const problems: string[] = [];
 try {
-  const started = await fetch(`${site.origin}/api/scans`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: target }) });
+  // Session C3: the start carries the solution of a production ALTCHA challenge, solved here as the page solves it.
+  const altcha = await fetchAltchaPayload(site.origin);
+  const started = await fetch(`${site.origin}/api/scans`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: target, altcha }) });
   const scan = (await started.json()) as { id?: string; error?: string };
   if (started.status !== 202 || typeof scan.id !== 'string') throw new Error(`the start answered ${started.status} ${JSON.stringify(scan)}`);
   console.log(`scan ${scan.id} of ${target} started`);

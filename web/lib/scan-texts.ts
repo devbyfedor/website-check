@@ -163,7 +163,14 @@ export const SCAN_TEXTS = {
     busy: (when: string) => `Heute sind alle Prüfungen vergeben. Die nächste ist ${when} möglich.`,
     ours: (when: string | null) => `Bei uns ist gerade ein Fehler aufgetreten. Bitte versuchen Sie es ${when ?? 'in einigen Minuten'} noch einmal.`,
     later: 'später',
+    // Session C3 (drafts): ALTCHA on the start. While the browser solves the challenge and the start is answered; a
+    // refused solution (403) or one the browser could not find; and the line for a browser without JavaScript.
+    pending: 'Prüfung wird gestartet.',
+    verification: 'Die Prüfung ließ sich nicht starten. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.',
+    noscript: 'Für die Prüfung braucht diese Seite JavaScript. Bitte schalten Sie JavaScript ein und laden Sie die Seite neu.',
   },
+  /** Session C3 (draft): the scan screen in a browser without JavaScript (under its empty status line). */
+  noscript: 'Den Stand der Prüfung zeigt diese Seite nur mit JavaScript. Bitte schalten Sie JavaScript ein und laden Sie die Seite neu.',
 } as const;
 
 /**

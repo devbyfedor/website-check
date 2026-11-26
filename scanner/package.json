@@ -9,7 +9,8 @@
     "./api": "./src/api.ts",
     "./report": "./src/report-entry.ts",
     "./local": "./src/local/index.ts",
-    "./ports": "./src/local/ports.ts"
+    "./ports": "./src/local/ports.ts",
+    "./altcha-client": "./src/local/altcha-client.ts"
   },
   "engines": {
     "node": ">=24.15.0 <25"
@@ -21,6 +22,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "ajv": "8.20.0",
+    "altcha-lib": "2.8.0",
     "playwright": "1.65.1"
   }
 }
