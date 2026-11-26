@@ -2,6 +2,7 @@ import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { analyzeCapture } from '../../src/analyzers/capture.ts';
 import { analyzeThirdParty } from '../../src/analyzers/third-party.ts';
+import { CAPTURE_SETTINGS } from '../../src/capture/settings.ts';
 import type { Capture } from '../../src/capture/types.ts';
 import { compileRules, parseRulesFile } from '../../src/rules/match.ts';
 import { captureWithPlaywright, launchLocalBrowser } from '../../src/local/playwright-capture.ts';
@@ -175,7 +176,8 @@ describe("session C2: a quiet page that loads a tracker 2.8 s after its script (
   const tracker = (capture: Capture) => capture.requests.filter((r) => r.url.includes('//tracker.thirdparty.test'));
 
   it('the waiting lasts at least 3 s after the start, so the tracker is seen', async () => {
-    const { capture } = await captureWithPlaywright(browser, server.url('www.late.test'), { guard: fixtureGuard, accessibility: false });
+    // Session C3: the other tests run with the bound at 0 (WC_MIN_OBSERVE_MS); this one sets the production value.
+    const { capture } = await captureWithPlaywright(browser, server.url('www.late.test'), { guard: fixtureGuard, accessibility: false, minObserveMs: CAPTURE_SETTINGS.minObserveMs });
     expect(capture).toMatchObject({ ok: true, failure: null, timings: { stopReason: 'network-quiet' } });
     expect(tracker(capture).length).toBeGreaterThanOrEqual(1);
     expect(tracker(capture)[0]?.startMs).toBeGreaterThanOrEqual(2_800);

@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import puppeteer, { type Browser, type BrowserWorker } from '@cloudflare/puppeteer';
-import { chromeVersionOf, createDohResolver, createFetchBudget, createUrlGuard, installPopupGuard, QUICK_CHECK_FETCHES, quickCapture, type CaptureVisit, type PopupGuardState, type UrlGuard } from '@website-check/scanner';
+import { chromeVersionOf, createDohResolver, createFetchBudget, createUrlGuard, installPopupGuard, minObserveMsOf, QUICK_CHECK_FETCHES, quickCapture, type CaptureVisit, type PopupGuardState, type UrlGuard } from '@website-check/scanner';
 import { isCancelToken, isScanId, newCancelToken } from '../api/ids.ts';
 import { answerResponse, parseStartInput, startScan } from '../api/start.ts';
 import { markError } from '../db/store.ts';
@@ -49,6 +49,11 @@ export interface QueueEnv {
   DEV_ORIGINS?: string;
   /** Local `wrangler dev` only: the trace page of the fixture site. */
   DEV_TRACE_URL?: string;
+  /**
+   * Local `wrangler dev` only (session C3): the integration tests lower the lower bound of the observation (3 s) to 0;
+   * read only with `DEV_MODE`, and only down (`minObserveMsOf`).
+   */
+  DEV_MIN_OBSERVE_MS?: string;
 }
 
 /** Idle timeout of a queue browser: closed by Browser Run if the object loses it (the object closes it at once when the queue is empty). */
@@ -431,6 +436,7 @@ export class ScanQueueObject extends DurableObject<QueueEnv> {
       guard,
       impressum: true,
       measureFieldPositions: this.env.LAB_MEASURE_FIELD === '1',
+      ...(this.#devMode() ? { minObserveMs: minObserveMsOf(this.env.DEV_MIN_OBSERVE_MS) } : {}),
       visit: this.#visit,
       ...(this.#popupGuard !== null ? { popupGuard: this.#popupGuard } : {}),
     });

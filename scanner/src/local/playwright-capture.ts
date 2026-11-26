@@ -34,7 +34,7 @@ import {
 import { toInitiator, type CdpInitiator } from '../capture/cdp.ts';
 import { CAPTURE_LIMITS, limitCapture, limitPageSnapshot, limitRequest, limitSnapshot, pageLimitFailure, RequestBudget } from '../capture/limits.ts';
 import { IMPRESSUM_SNAPSHOT_EXPRESSION, SNAPSHOT_EXPRESSION, TEXT_PROGRESS_EXPRESSION, type SnapshotResult, type TextProgress } from '../capture/page-scripts.ts';
-import { CAPTURE_SETTINGS, desktopChromeUserAgent, LONG_LIVED_RESOURCE_TYPES, networkQuietNow } from '../capture/settings.ts';
+import { CAPTURE_SETTINGS, desktopChromeUserAgent, LONG_LIVED_RESOURCE_TYPES, minObserveMsOf, networkQuietNow } from '../capture/settings.ts';
 import { buildBannerProbeScript } from '../consent/probe-script.ts';
 import type { ConsentTool } from '../consent/tools.ts';
 import { DEFAULT_CONSENT_TOOLS } from '../data.ts';
@@ -176,7 +176,8 @@ export async function captureWithPlaywright(browser: Browser, url: string, optio
   const settings = {
     maxWaitMs: options.maxWaitMs ?? LOCAL_CAPTURE_DEFAULTS.maxWaitMs,
     quietWindowMs: options.quietWindowMs ?? LOCAL_CAPTURE_DEFAULTS.quietWindowMs,
-    minObserveMs: options.minObserveMs ?? LOCAL_CAPTURE_DEFAULTS.minObserveMs,
+    // Session C3: the integration tests lower the bound through WC_MIN_OBSERVE_MS (only down, `minObserveMsOf`).
+    minObserveMs: options.minObserveMs ?? minObserveMsOf(process.env['WC_MIN_OBSERVE_MS']),
     hardLimitMs: options.hardLimitMs ?? LOCAL_CAPTURE_DEFAULTS.hardLimitMs,
     artifacts: options.artifacts ?? false,
     tools: options.consentTools ?? DEFAULT_CONSENT_TOOLS,

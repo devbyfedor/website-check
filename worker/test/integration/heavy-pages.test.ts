@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser } from '@cloudflare/puppeteer';
-import { buildReport, CAPTURE_LIMITS, compileRules, createUrlGuard, installPopupGuard, parseRulesFile, validateReport, type Capture, type Report } from '@website-check/scanner';
+import { buildReport, CAPTURE_LIMITS, compileRules, createUrlGuard, installPopupGuard, minObserveMsOf, parseRulesFile, validateReport, type Capture, type Report } from '@website-check/scanner';
 import { captureWithCdpEvents } from '../../src/capture/cdp-events.ts';
 import type { CloudCaptureOptions } from '../../src/capture/common.ts';
 import { loadAxeSource } from '../../../scanner/src/local/axe-source.ts';
@@ -36,7 +36,8 @@ const guard = () =>
     },
     exempt: (url) => url.hostname.endsWith('.test'),
   });
-const options = (extra: CloudCaptureOptions = {}): CloudCaptureOptions => ({ guard: guard(), axeSource: null, httpProbe: false, impressum: false, ...extra });
+// Session C3: the lower bound of the observation from WC_MIN_OBSERVE_MS of the integration config (0).
+const options = (extra: CloudCaptureOptions = {}): CloudCaptureOptions => ({ guard: guard(), axeSource: null, httpProbe: false, impressum: false, minObserveMs: minObserveMsOf(process.env['WC_MIN_OBSERVE_MS']), ...extra });
 const page = (path: string): string => fixture.url('www.shop.test', path);
 
 /** Captures a page and builds its report; checks the two bounds that hold for every page. */

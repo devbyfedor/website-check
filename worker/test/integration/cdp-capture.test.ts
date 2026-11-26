@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser } from '@cloudflare/puppeteer';
-import { analyzeThirdParty, AXE_RULES, AXE_VERSION, buildReport, compileRules, createUrlGuard, parseRulesFile, validateReport, type Capture, type Report } from '@website-check/scanner';
+import { analyzeThirdParty, AXE_RULES, AXE_VERSION, buildReport, CAPTURE_SETTINGS, compileRules, createUrlGuard, minObserveMsOf, parseRulesFile, validateReport, type Capture, type Report } from '@website-check/scanner';
 import { BROWSER_LOST, captureWithCdpEvents } from '../../src/capture/cdp-events.ts';
 import type { CloudCaptureOptions } from '../../src/capture/common.ts';
 import { loadAxeSource } from '../../../scanner/src/local/axe-source.ts';
@@ -39,7 +39,8 @@ const guard = () =>
     },
     exempt: (url) => url.hostname.endsWith('.test'),
   });
-const options = (extra: CloudCaptureOptions = {}): CloudCaptureOptions => ({ guard: guard(), axeSource: null, httpProbe: false, impressum: false, ...extra });
+// Session C3: the lower bound of the observation from WC_MIN_OBSERVE_MS of the integration config (0), unless a test sets it.
+const options = (extra: CloudCaptureOptions = {}): CloudCaptureOptions => ({ guard: guard(), axeSource: null, httpProbe: false, impressum: false, minObserveMs: minObserveMsOf(process.env['WC_MIN_OBSERVE_MS']), ...extra });
 
 function reportOf(capture: Capture): Report {
   const { report } = buildReport({ id: 'abcdefghijklmnopqrstuvwxyz', createdAt: '2026-11-23T10:00:00.000Z', siteUrl: 'http://www.shop.test/', mode: 'full', capture, rules, scannerVersion: '0.0.0', rulesUpdated: '2026-11-23' });
@@ -313,7 +314,7 @@ describe("session C2: a quiet page that loads a tracker 2.8 s after its script (
   const late = (): string => fixture.url('www.shop.test', '/late');
 
   it('the waiting lasts at least 3 s after the start, so the tracker is seen', async () => {
-    const { capture } = await captureWithCdpEvents(browser, late(), options());
+    const { capture } = await captureWithCdpEvents(browser, late(), options({ minObserveMs: CAPTURE_SETTINGS.minObserveMs }));
     expect(capture).toMatchObject({ ok: true, failure: null, timings: { stopReason: 'network-quiet' } });
     expect(to(capture, 'px.trackco.test')).toHaveLength(1);
     expect(to(capture, 'px.trackco.test')[0]?.startMs).toBeGreaterThanOrEqual(2_800);

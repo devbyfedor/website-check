@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Report } from '@website-check/scanner';
+import { minObserveMsOf, type Report } from '@website-check/scanner';
 
 /**
  * The SSRF guard of the Cloudflare adapter on the production code path, on plain `wrangler dev` (local workerd and
@@ -294,7 +294,8 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${port}`;
   const devOrigins = CASES.map(origin).join(',');
   // The default queue settings of production (three scans at the same time, one browser for all of them).
-  writeScannerCopy({ DEV_MODE: '1', DEV_ORIGINS: devOrigins, DEV_TRACE_URL: `${origin('ok')}/trace`, RATE_LIMIT_SECRET: randomBytes(32).toString('hex') });
+  // Session C3: the lower bound of the observation from WC_MIN_OBSERVE_MS of the integration config (0).
+  writeScannerCopy({ DEV_MODE: '1', DEV_ORIGINS: devOrigins, DEV_TRACE_URL: `${origin('ok')}/trace`, RATE_LIMIT_SECRET: randomBytes(32).toString('hex'), DEV_MIN_OBSERVE_MS: String(minObserveMsOf(process.env['WC_MIN_OBSERVE_MS'])) });
   const migrated = runWrangler(['d1', 'migrations', 'apply', DATABASE, '--local', '-c', API_CONFIG, '--persist-to', persistDir]);
   if (migrated.status !== 0) throw new Error(`the D1 migrations failed:\n${migrated.output.slice(-2000)}`);
   await startWrangler(port, devOrigins);

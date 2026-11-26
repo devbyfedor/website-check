@@ -27,6 +27,19 @@ export const CAPTURE_SETTINGS = {
   hardLimitMs: 20_000,
 } as const;
 
+/**
+ * Session C3 (Fedor): the lower bound of the observation as a setting. Production always waits `CAPTURE_SETTINGS.minObserveMs`
+ * (3 s); a test that does not check the bound may lower it, down to 0, through one variable: `WC_MIN_OBSERVE_MS` of the
+ * integration configs (the local adapter and the test helpers of the Cloudflare adapter read it), and `DEV_MIN_OBSERVE_MS`
+ * of the queue object, which the object reads only in local `wrangler dev` (`DEV_MODE`). Anything but a whole number from
+ * 0 to the production value gives the production value: the setting can only shorten the waiting, never lengthen it.
+ */
+export function minObserveMsOf(setting: string | undefined): number {
+  if (setting === undefined || !/^\d{1,5}$/.test(setting.trim())) return CAPTURE_SETTINGS.minObserveMs;
+  const value = Number(setting.trim());
+  return value <= CAPTURE_SETTINGS.minObserveMs ? value : CAPTURE_SETTINGS.minObserveMs;
+}
+
 /** What the waiting of a capture knows at one moment (milliseconds from the start of the navigation). */
 export interface WaitState {
   nowMs: number;

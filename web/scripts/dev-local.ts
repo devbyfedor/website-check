@@ -54,6 +54,8 @@ export interface DevOptions {
    * scanner can check our own site (web/scripts/self-scan.ts). Local only, like the fixture origins.
    */
   self?: boolean;
+  /** Session C3: the lower bound of the observation of the queue object (3 s); the integration tests set 0. */
+  minObserveMs?: number;
 }
 
 const page = (title: string, body: string): string =>
@@ -145,6 +147,7 @@ export async function startDevSite(options: DevOptions = {}): Promise<DevSite> {
     DEV_TRACE_URL: `${fixtures.plain.origin}/trace`,
     RATE_LIMIT_SECRET: randomBytes(32).toString('hex'),
     QUEUE_MAX_PARALLEL: String(options.parallel ?? 1),
+    ...(options.minObserveMs !== undefined ? { DEV_MIN_OBSERVE_MS: String(options.minObserveMs) } : {}),
   };
   const text = readFileSync(resolve(ROOT, SCANNER_CONFIG), 'utf8');
   writeFileSync(resolve(ROOT, copy), text.replace(/\}\s*$/, `,\n  "vars": ${JSON.stringify(vars)}\n}\n`));
