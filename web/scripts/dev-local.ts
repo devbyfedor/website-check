@@ -56,6 +56,8 @@ export interface DevOptions {
   self?: boolean;
   /** Session C3: the lower bound of the observation of the queue object (3 s); the integration tests set 0. */
   minObserveMs?: number;
+  /** Session C3: "easy" gives the ALTCHA challenges of the integration tests (one iteration, a few counters); default production. */
+  altcha?: 'easy';
 }
 
 const page = (title: string, body: string): string =>
@@ -139,13 +141,16 @@ export async function startDevSite(options: DevOptions = {}): Promise<DevSite> {
   run(['d1', 'migrations', 'apply', 'website-check', '--local', '-c', API_CONFIG, '--persist-to', persist]);
 
   // With several `-c` configs `--var` reaches only the first Worker: the scan Worker gets its variables from a
-  // git-ignored copy of its config. The secret of the rate limit is random for each start and never printed.
+  // git-ignored copy of its config. The secrets of the rate limit and of ALTCHA are random for each start and never printed.
   const copy = `worker/wrangler.scanner.dev-${process.pid}.local.jsonc`;
   const vars = {
     DEV_MODE: '1',
     DEV_ORIGINS: origins,
     DEV_TRACE_URL: `${fixtures.plain.origin}/trace`,
     RATE_LIMIT_SECRET: randomBytes(32).toString('hex'),
+    // Session C3: the key of the ALTCHA challenges, random for each start and never printed (as the secret above).
+    ALTCHA_HMAC_KEY: randomBytes(32).toString('hex'),
+    ...(options.altcha === 'easy' ? { DEV_ALTCHA: 'easy' } : {}),
     QUEUE_MAX_PARALLEL: String(options.parallel ?? 1),
     ...(options.minObserveMs !== undefined ? { DEV_MIN_OBSERVE_MS: String(options.minObserveMs) } : {}),
   };

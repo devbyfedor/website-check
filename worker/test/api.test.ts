@@ -9,6 +9,7 @@ import { HSTS, PERMISSIONS_POLICY, SITE_HEADERS } from '../src/api/site-headers.
 import { purgeBefore, saveResult } from '../src/db/store.ts';
 import worker from '../src/app.ts';
 import { localApi } from './api-local.ts';
+import { ALTCHA_SHAPE } from './altcha-helpers.ts';
 import { D1_TEST_TIMEOUT_MS, localD1, TABLES, WORKER_ROOT, type LocalD1 } from './d1.ts';
 
 // Tests against the local D1 measure no time; the timeout only stops one whose local D1 never answers (test/d1.ts).
@@ -44,7 +45,7 @@ function api(dispatch?: (scan: { id: string; url: string }) => Promise<void>): (
 function post(url: unknown, ip: string | null = '203.0.113.7', init: { contentType?: string; body?: BodyInit } = {}): Request {
   const headers: Record<string, string> = { 'content-type': init.contentType ?? 'application/json' };
   if (ip !== null) headers['cf-connecting-ip'] = ip;
-  return new Request('https://website-check.test/api/scans', { method: 'POST', headers, body: init.body ?? JSON.stringify({ url }) });
+  return new Request('https://website-check.test/api/scans', { method: 'POST', headers, body: init.body ?? JSON.stringify({ url, altcha: ALTCHA_SHAPE }) });
 }
 
 async function start(url: string, ip?: string | null): Promise<{ status: number; body: Record<string, unknown> }> {

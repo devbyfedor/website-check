@@ -120,6 +120,9 @@ describe('API Worker import graph (A5 part 4)', () => {
     expect(graph.packages).toContain('@cloudflare/puppeteer');
     expect(graph.packages).toContain('cloudflare:workers');
     expect(graph.packages).toContain('axe-core/axe.min.js');
+    // Session C3: ALTCHA (altcha-lib) only in the scan Worker; the API Worker checks the form of a solution without it.
+    expect(graph.packages).toContain('altcha-lib');
+    expect(graph.packages).toContain('altcha-lib/algorithms/web/pbkdf2');
     expect(graph.files.has('scanner/src/data.ts')).toBe(true);
     expect(graph.files.has('worker/src/queue/object.ts')).toBe(true);
     expect(readFileSync(resolve(WORKER_ROOT, 'src/scan-worker.ts'), 'utf8')).toMatch(/export \{ ScanQueueObject \} from '\.\/queue\/object\.ts';/);

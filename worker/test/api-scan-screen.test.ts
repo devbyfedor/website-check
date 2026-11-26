@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUrlGuard, type Resolver } from '@website-check/scanner';
 import { newScanId } from '../src/api/ids.ts';
+import { MAX_BODY_BYTES } from '../src/api/router.ts';
 import { markError, saveResult } from '../src/db/store.ts';
 import { localApi } from './api-local.ts';
 import { D1_TEST_TIMEOUT_MS, countingD1, localD1, type LocalD1 } from './d1.ts';
+import { ALTCHA_SHAPE } from './altcha-helpers.ts';
 
 // Tests against the local D1 measure no time; the timeout only stops one whose local D1 never answers (test/d1.ts).
 vi.setConfig({ testTimeout: D1_TEST_TIMEOUT_MS, hookTimeout: D1_TEST_TIMEOUT_MS });
@@ -25,7 +27,7 @@ function api(db: D1Database = d1.db, cancel?: (id: string, token: string) => Pro
 }
 
 async function start(url: string): Promise<Record<string, unknown>> {
-  const response = await api()(new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.7' }, body: JSON.stringify({ url }) }));
+  const response = await api()(new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.7' }, body: JSON.stringify({ url, altcha: ALTCHA_SHAPE }) }));
   return (await response.json()) as Record<string, unknown>;
 }
 
@@ -130,7 +132,7 @@ describe('POST /api/scans/{id}/cancel', () => {
     expect((await handler(cancelRequest(id, JSON.stringify([token])))).status).toBe(400);
     expect((await handler(cancelRequest(id, '{"token":'))).status).toBe(400);
     expect((await handler(cancelRequest(id, JSON.stringify({ token }), { contentType: 'text/plain' }))).status).toBe(415);
-    expect((await handler(cancelRequest(id, JSON.stringify({ token, pad: 'x'.repeat(3000) })))).status).toBe(413);
+    expect((await handler(cancelRequest(id, JSON.stringify({ token, pad: 'x'.repeat(MAX_BODY_BYTES) })))).status).toBe(413);
     expect(calls).toEqual([]);
   });
 

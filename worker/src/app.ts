@@ -1,6 +1,7 @@
 import { cleanupRateLimit } from './api/rate-limit.ts';
 import { API_HEADERS, createApi } from './api/router.ts';
 import type { StartInput } from './api/start.ts';
+import { VisitorLimiter } from './api/visitor-limits.ts';
 import { endStuckScans } from './db/store.ts';
 
 /**
@@ -52,12 +53,17 @@ export interface QueueClient {
   position(id: string): Promise<number | null>;
   /** Session B2 part 2: "Prüfung abbrechen" (`POST /cancel`); throws when the object did not answer. */
   cancel(id: string, token: string): Promise<void>;
+  /** Session C3: a new ALTCHA challenge (`GET /challenge`); its answer unparsed. */
+  challenge(): Promise<Response>;
 }
 
 export function queueClient(stub: { fetch(input: string, init?: RequestInit): Promise<Response> }): QueueClient {
   return {
     start(input) {
       return stub.fetch(`${QUEUE_ORIGIN}/start`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
+    },
+    challenge() {
+      return stub.fetch(`${QUEUE_ORIGIN}/challenge`);
     },
     async cancel(id, token) {
       const response = await stub.fetch(`${QUEUE_ORIGIN}/cancel`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, token }) });
@@ -73,6 +79,13 @@ export function queueClient(stub: { fetch(input: string, init?: RequestInit): Pr
   };
 }
 
+/**
+ * Session C3: the visitor's limits of status, report, cancel, challenge and start, in the memory of this isolate (one
+ * limiter per isolate, `visitor-limits.ts`). Off in local `wrangler dev` (the dev switch), where the tests poll from one
+ * address; the unit tests check them.
+ */
+const LIMITER = new VisitorLimiter();
+
 export async function handleRequest(request: Request, env: Env, options: { ratePerHour?: number; force?: 'quick' } = {}): Promise<Response> {
   // The dev switch belongs to local `wrangler dev` only: on any other host the Worker refuses to work with it,
   // so the queue object's dev settings (exempt fixture origins, a fixture trace page) can never act on Cloudflare.
@@ -85,7 +98,8 @@ export async function handleRequest(request: Request, env: Env, options: { rateP
   const api = createApi({
     db: env.DB,
     start: queue !== null ? (input) => queue.start(input) : () => Promise.reject(new Error('no queue binding')),
-    ...(queue !== null ? { position: (id: string) => queue.position(id), cancel: (id: string, token: string) => queue.cancel(id, token) } : {}),
+    ...(queue !== null ? { position: (id: string) => queue.position(id), cancel: (id: string, token: string) => queue.cancel(id, token), challenge: () => queue.challenge() } : {}),
+    ...(env.DEV_MODE === '1' ? {} : { limiter: LIMITER }),
     ...(options.ratePerHour !== undefined ? { ratePerHour: options.ratePerHour } : {}),
     ...(options.force !== undefined ? { force: options.force } : {}),
     ...(exempt !== undefined ? { exempt } : {}),

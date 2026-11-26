@@ -1,5 +1,6 @@
 import { normalizeSiteAddress, type UrlVerdict } from '@website-check/scanner/api';
 import { createScan, findCachedScan, markError } from '../db/store.ts';
+import { isAltchaPayloadShape } from './altcha-payload.ts';
 import { answer, errorAnswer, refusal, scanBody, type Answer } from './answers.ts';
 import { cryptoRandomBytes, newScanId } from './ids.ts';
 import { checkStart, MIN_SECRET_LENGTH, RATE_LIMIT, RATE_LIMIT_DAY, rateVisitor, recordStart, releaseSlot, saltOfDay, START_LIMIT, takeSlot, utcDay, type LoadedState, type StartLimits } from './rate-limit.ts';
@@ -24,6 +25,8 @@ export interface StartInput {
   url: string;
   /** The visitor key of the connection (`visitorKeyOf`): an IPv4 address or an IPv6 /56, never stored; hashed here. */
   visitor: string;
+  /** Session C3: the visitor's ALTCHA solution, verified by the queue object before `startScan` (`worker/src/queue/altcha.ts`). */
+  altcha?: string;
   /** Lab only: scans per hour per visitor (the API's default is 5); the daily limit is 24 times this (the API's default is 15). */
   ratePerHour?: number;
   /** Lab only: run the quick check even when browser time is left. */
@@ -77,6 +80,10 @@ export function parseStartInput(value: unknown, exempt?: (url: URL) => boolean):
   const again = normalizeSiteAddress(v.url, exempt);
   if (!again.ok || again.url !== v.url) return null;
   const input: StartInput = { url: v.url, visitor: v.visitor };
+  if (v.altcha !== undefined) {
+    if (!isAltchaPayloadShape(v.altcha)) return null;
+    input.altcha = v.altcha;
+  }
   if (v.ratePerHour !== undefined) {
     if (typeof v.ratePerHour !== 'number' || !Number.isInteger(v.ratePerHour) || v.ratePerHour < 1 || v.ratePerHour > MAX_LAB_RATE) return null;
     input.ratePerHour = v.ratePerHour;

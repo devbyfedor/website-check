@@ -6,6 +6,7 @@ import { drain } from '../src/queue/drain.ts';
 import { runScanJob } from '../src/queue/job.ts';
 import { localApi } from './api-local.ts';
 import { D1_TEST_TIMEOUT_MS, localD1, type LocalD1 } from './d1.ts';
+import { ALTCHA_SHAPE } from './altcha-helpers.ts';
 
 // Tests against the local D1 measure no time; the timeout only stops one whose local D1 never answers (test/d1.ts).
 vi.setConfig({ testTimeout: D1_TEST_TIMEOUT_MS, hookTimeout: D1_TEST_TIMEOUT_MS });
@@ -34,7 +35,7 @@ beforeEach(async () => {
 });
 
 function post(url: string, ip: string): Request {
-  return new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ url }) });
+  return new Request('https://website-check.test/api/scans', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ url, altcha: ALTCHA_SHAPE }) });
 }
 
 interface Site {
