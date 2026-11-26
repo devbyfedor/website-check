@@ -2,7 +2,7 @@ import { cleanupRateLimit } from './api/rate-limit.ts';
 import { API_HEADERS, createApi } from './api/router.ts';
 import type { StartInput } from './api/start.ts';
 import { VisitorLimiter } from './api/visitor-limits.ts';
-import { endStuckScans } from './db/store.ts';
+import { endStuckScans, purgeExpired } from './db/store.ts';
 
 /**
  * The API Worker of Website-Check DE (sessions A5 part 3 to 5): the API with D1, the hand-over of new
@@ -107,10 +107,32 @@ export async function handleRequest(request: Request, env: Env, options: { rateP
   return api(request);
 }
 
+/** The hourly cron (`wrangler.jsonc`): the salts and visitor rows of earlier days, and scans stuck for half an hour. */
+export const HOURLY_CRON = '0 * * * *';
+/** Session C4: the daily cron of the retention, 02:30 UTC (03:30 in Berlin in winter): reports and leads older than 30 days. */
+export const DAILY_CRON = '30 2 * * *';
+
 export async function scheduled(controller: ScheduledController, env: Env): Promise<void> {
-  await cleanupRateLimit(env.DB, controller.scheduledTime);
-  // Backstop of the queue's own recovery: a scan that waits or runs for half an hour will not finish.
-  await endStuckScans(env.DB, controller.scheduledTime);
+  const now = controller.scheduledTime;
+  const tasks: (() => Promise<unknown>)[] =
+    controller.cron === DAILY_CRON
+      ? [() => purgeExpired(env.DB, now)]
+      : [
+          () => cleanupRateLimit(env.DB, now),
+          // Backstop of the queue's own recovery: a scan that waits or runs for half an hour will not finish.
+          () => endStuckScans(env.DB, now),
+        ];
+  // Session C4 (review of stage A, finding 41): every task runs even when the one before it failed; the run fails
+  // afterwards with the first error, so that Cloudflare records it (the error names no visitor and no address).
+  let first: unknown = null;
+  for (const task of tasks) {
+    try {
+      await task();
+    } catch (error) {
+      first ??= error;
+    }
+  }
+  if (first !== null) throw first;
 }
 
 export default {

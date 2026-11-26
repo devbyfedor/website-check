@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { DAILY_CRON, HOURLY_CRON } from '../src/app.ts';
 
 /**
  * Session A5 part 4: the API Worker and the scan Worker are separate. The API Worker must stay small (10 ms
@@ -169,8 +170,9 @@ describe('wrangler configs of the two Workers (A5 part 4)', () => {
     expect((parseJsonc(resolve(WORKER_ROOT, 'wrangler.scanner.jsonc')) as Record<string, any>)['assets']).toBeUndefined();
   });
 
-  it('only the production API Worker has the hourly cleanup', () => {
-    expect((parseJsonc(resolve(WORKER_ROOT, 'wrangler.jsonc')) as Record<string, any>)['triggers']).toEqual({ crons: ['0 * * * *'] });
+  it('only the production API Worker has the crons: the hourly cleanup and, since session C4, the daily retention', () => {
+    expect((parseJsonc(resolve(WORKER_ROOT, 'wrangler.jsonc')) as Record<string, any>)['triggers']).toEqual({ crons: [HOURLY_CRON, DAILY_CRON] });
+    expect([HOURLY_CRON, DAILY_CRON]).toEqual(['0 * * * *', '30 2 * * *']);
     expect((parseJsonc(resolve(WORKER_ROOT, 'wrangler.scanner.jsonc')) as Record<string, any>)['triggers']).toBeUndefined();
   });
 });

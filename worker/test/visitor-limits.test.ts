@@ -177,4 +177,58 @@ describe('the limits of the visitor in the API Worker', () => {
     for (const v of ['e', 'f', 'g']) limiter.take('read', v, 60_000);
     expect(limiter.size).toBe(3);
   });
+
+  it('session C4: drops a bucket at the next call once it is full again for sure, a minute after its last use, also below the cap', () => {
+    const limiter = new VisitorLimiter();
+    limiter.take('cancel', '4:1', 0);
+    limiter.take('read', '4:2', 30_000);
+    expect(limiter.size).toBe(2);
+    limiter.take('start', '4:3', 59_999); // the first bucket is 59.999 s old: kept
+    expect(limiter.size).toBe(3);
+    limiter.take('start', '4:3', 60_000); // now it is 60 s old and full: dropped
+    expect(limiter.size).toBe(2);
+    limiter.take('read', '4:4', 90_000); // the second is 60 s old: dropped; 4:3 stays
+    expect(limiter.size).toBe(2);
+    limiter.take('read', '4:4', 160_000); // only its own, new again
+    expect(limiter.size).toBe(1);
+  });
+
+  it('session C4: dropping full buckets changes no answer (against plain token buckets that are never dropped)', () => {
+    // The reference: the same token buckets, every one kept for ever.
+    const kept = new Map<string, { tokens: number; at: number }>();
+    const reference = (kind: keyof typeof VISITOR_LIMITS, visitor: string, now: number): string => {
+      const limit = VISITOR_LIMITS[kind];
+      const last = kept.get(`${kind}|${visitor}`);
+      const tokens = last === undefined ? limit.capacity : Math.min(limit.capacity, last.tokens + ((now - last.at) / 1000) * limit.perSecond);
+      if (tokens < 1) {
+        kept.set(`${kind}|${visitor}`, { tokens, at: now });
+        return JSON.stringify({ allowed: false, retryAfterSeconds: Math.max(1, Math.ceil((1 - tokens) / limit.perSecond)) });
+      }
+      kept.set(`${kind}|${visitor}`, { tokens: tokens - 1, at: now });
+      return JSON.stringify({ allowed: true });
+    };
+    const limiter = new VisitorLimiter();
+    const kinds = ['read', 'cancel', 'start'] as const;
+    let now = 0;
+    let refused = 0;
+    let largest = 0;
+    // 300 bursts of one visitor and one kind (three visitors, every kind), 1 to 70 calls 0 to 600 ms apart, with
+    // pauses of 0 to 2 minutes between them: around the refill times of 30 and 60 s.
+    for (let burst = 0; burst < 300; burst += 1) {
+      now += [0, 400, 3_000, 10_000, 29_999, 30_000, 59_999, 60_000, 61_000, 120_000][(burst * 7) % 10]!;
+      const kind = kinds[burst % 3]!;
+      const visitor = `4:${Math.floor(burst / 3) % 3}`;
+      const calls = [1, 7, 21, 70, 5, 61][burst % 6]!;
+      for (let i = 0; i < calls; i += 1) {
+        now += [0, 0, 100, 600][(burst + i) % 4]!;
+        const expected = reference(kind, visitor, now);
+        expect(JSON.stringify(limiter.take(kind, visitor, now)), `burst ${burst}, call ${i}`).toBe(expected);
+        if (expected.includes('false')) refused += 1;
+        largest = Math.max(largest, limiter.size);
+      }
+    }
+    expect(refused).toBeGreaterThan(500);
+    expect(kept.size).toBe(9);
+    expect(largest).toBeLessThan(9);
+  });
 });
