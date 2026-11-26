@@ -18,7 +18,7 @@ import type { LimitKind, VisitorLimiter } from './visitor-limits.ts';
  *   GET  /api/challenge           an ALTCHA challenge of the queue object for the next start (session C3)
  *
  * Since A5 part 5 (Fedor's answer (a), docs/decisions.md) the API Worker only accepts a start and passes it
- * on: it parses the small request body (at most 2 KB), normalizes the address (the address rules without
+ * on: it parses the small request body (at most 4 KB since C3), normalizes the address (the address rules without
  * DNS: a refused address gets HTTP 400 here, before anything leaves the Worker), takes the visitor key of
  * the connection and hands the start to the queue object (`start.ts`: cache, day cap, DNS check, rate limit
  * and the D1 writes run there). The object's answer goes back to the visitor unparsed, with the API's
