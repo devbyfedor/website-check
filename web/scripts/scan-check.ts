@@ -671,6 +671,7 @@ async function checkPending(browser: Browser, origin: string, width: number, axe
   const blocked = (await routeHosts(context, origin, 'none')).length;
   watchDocuments(context, origin);
   let starts = 0;
+  let startAt = 0;
   let release: () => void = () => undefined;
   const held = new Promise<void>((resolve) => {
     release = resolve;
@@ -681,6 +682,7 @@ async function checkPending(browser: Browser, origin: string, width: number, axe
   });
   await context.route(/\/api\/scans$/, async (route) => {
     starts += 1;
+    if (starts === 1) startAt = Date.now();
     await held;
     return route.fulfill({ status: 429, contentType: 'application/json; charset=utf-8', headers: { 'retry-after': '600' }, body: '{"error":"rate-limited","limit":"starts","retryAfterSeconds":600}' });
   });
@@ -717,8 +719,9 @@ async function checkPending(browser: Browser, origin: string, width: number, axe
   if (during.status !== 'Prüfung wird gestartet.') problems.push(`${label}: status "${during.status}" while the start waits`);
   if (during.alert !== '') problems.push(`${label}: a message while the start waits: "${during.alert}"`);
   if (during.disabled !== 'true') problems.push(`${label}: the button is not aria-disabled while the start waits (${during.disabled})`);
+  // A second press by keyboard and by mouse (force: Playwright would wait for the aria-disabled button to be enabled).
   await page.keyboard.press('Enter');
-  await page.locator('button[type="submit"]').click();
+  await page.locator('button[type="submit"]').click({ force: true });
   await page.waitForTimeout(300);
   if (starts !== 1) problems.push(`${label}: ${starts} starts sent (a second press must send nothing)`);
   const moving = await animations(page);
@@ -729,6 +732,9 @@ async function checkPending(browser: Browser, origin: string, width: number, axe
   if (contrast.length === 0) problems.push(`${label}: the line was not measured by pixels`);
   for (const c of contrast.filter((x) => x.typical < x.required)) problems.push(`${label}: "${c.text}" ${c.typical}:1, needs ${c.required}`);
   await page.screenshot({ path: join(ROOT, 'local', 'scan-check', `form-pending-${width}.png`), fullPage: false });
+  // The page gives up a start after 10 s without an answer: everything above must have seen the pending state.
+  const still = await page.evaluate(() => document.getElementById('objekt-status')?.textContent ?? '');
+  if (still !== 'Prüfung wird gestartet.' || Date.now() - startAt > 9_000) problems.push(`${label}: the checks did not run in the pending state (status "${still}", the start held ${Date.now() - startAt} ms)`);
   release();
   try {
     await page.waitForFunction(() => (document.querySelector('[role="alert"]')?.textContent ?? '') !== '', null, { timeout: 15_000 });
