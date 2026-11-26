@@ -31,7 +31,7 @@ export interface AltchaSettings {
  * Production. Solving takes the browser `counter` derivations of `cost` iterations; calibrated in session C3 to 0.3 to
  * 1.5 s on the laptop with the CPU throttled 4× in Chrome (a slow phone), median of 10 runs (`docs/decisions.md`, C3).
  */
-export const ALTCHA_SETTINGS: AltchaSettings = { algorithm: 'PBKDF2/SHA-256', cost: 1_000, counterMin: 500, counterMax: 1_000, ttlSeconds: 300 };
+export const ALTCHA_SETTINGS: AltchaSettings = { algorithm: 'PBKDF2/SHA-256', cost: 1_000, counterMin: 750, counterMax: 1_500, ttlSeconds: 300 };
 
 /**
  * Local `wrangler dev` only (the dev switch), for the integration tests that start scans from Node: a challenge of a

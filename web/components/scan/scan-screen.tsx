@@ -53,6 +53,12 @@ export function ScanScreen({ scan, onCancel }: { scan: ScanScreenData; onCancel?
               {scan.status}
             </p>
           ) : null}
+          {/* Session C3 (backlog of B2 part 2): without JavaScript the status line stays empty; this line says why. */}
+          {scan.status !== undefined ? (
+            <noscript>
+              <p className="m-0 font-head text-[19px] leading-[1.55] text-cyan">{SCAN_TEXTS.noscript}</p>
+            </noscript>
+          ) : null}
         </section>
         <section className={`${AUTO_GRID_520} items-start`}>
           <Plotter label={scan.drawingLabel} marks={scan.marks} scale={scan.motionScale ?? 1} />

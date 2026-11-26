@@ -219,6 +219,7 @@ describe('the form: refusals of the API and when to try again', () => {
       ['ausgelastet', 'Heute sind alle Prüfungen vergeben. Die nächste ist morgen ab 01:00 Uhr möglich.', false],
       ['fehler', 'Bei uns ist gerade ein Fehler aufgetreten. Bitte versuchen Sie es ab 14:05 Uhr noch einmal.', false],
       ['keine-antwort', 'Bei uns ist gerade ein Fehler aufgetreten. Bitte versuchen Sie es in einigen Minuten noch einmal.', false],
+      ['sicherheitsaufgabe', SCAN_TEXTS.form.verification, false],
     ]);
   });
 

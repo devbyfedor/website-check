@@ -26,8 +26,8 @@ const decode = (payload: string): { challenge: { parameters: Record<string, unkn
 const encode = (value: unknown): string => btoa(JSON.stringify(value));
 
 describe('the challenge of the queue object (altcha-lib 2.8.0, deterministic mode, PBKDF2/SHA-256)', () => {
-  it('production: 1,000 iterations per counter, a counter from 500 to 1,000, five minutes, signed parameters and key', async () => {
-    expect(ALTCHA_SETTINGS).toEqual({ algorithm: 'PBKDF2/SHA-256', cost: 1_000, counterMin: 500, counterMax: 1_000, ttlSeconds: 300 });
+  it('production: 1,000 iterations per counter, a counter from 750 to 1,500, five minutes, signed parameters and key', async () => {
+    expect(ALTCHA_SETTINGS).toEqual({ algorithm: 'PBKDF2/SHA-256', cost: 1_000, counterMin: 750, counterMax: 1_500, ttlSeconds: 300 });
     const now = Date.UTC(2026, 10, 26, 12, 0, 0);
     const challenge = await newAltchaChallenge(ALTCHA_KEY, now);
     expect(Object.keys(challenge.parameters).sort()).toEqual(['algorithm', 'cost', 'expiresAt', 'keyLength', 'keyPrefix', 'keySignature', 'nonce', 'salt']);
@@ -59,7 +59,7 @@ describe('the form of a payload (checked by the API Worker without the library)'
     expect(parseAltchaPayload(payload)?.solution.counter).toBe(3);
     // The production challenge is as long as an easy one: only numbers differ.
     const production = await newAltchaChallenge(ALTCHA_KEY, Date.now());
-    expect(encodeAltchaPayload(production, { counter: 1_000, derivedKey: 'ab'.repeat(32) }).length).toBeLessThan(MAX_ALTCHA_PAYLOAD);
+    expect(encodeAltchaPayload(production, { counter: 1_500, derivedKey: 'ab'.repeat(32) }).length).toBeLessThan(MAX_ALTCHA_PAYLOAD);
   });
 
   it('anything else is refused: not a string, not base64, too long, not JSON, other or missing fields', async () => {
@@ -95,8 +95,8 @@ describe('verifyAltcha: a start without a solution, with a wrong one, with an ex
   });
 
   it('a production challenge solved in Node is accepted (the settings of a challenge are inside its signature)', async () => {
-    const payload = await solve(await newAltchaChallenge(ALTCHA_KEY, Date.now(), ALTCHA_SETTINGS, 501));
-    expect(decode(payload).solution.counter).toBe(501);
+    const payload = await solve(await newAltchaChallenge(ALTCHA_KEY, Date.now(), ALTCHA_SETTINGS, 751));
+    expect(decode(payload).solution.counter).toBe(751);
     expect(await verifyAltcha(payload, ALTCHA_KEY, Date.now(), guard())).toBe('ok');
   });
 

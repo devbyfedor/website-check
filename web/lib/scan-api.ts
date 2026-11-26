@@ -1,4 +1,5 @@
 import { REPORT_SCHEMA_VERSION, validateReport, type Report } from '@website-check/scanner/report';
+import { solveStartChallenge } from './altcha';
 
 // The API of the scan as the pages use it (session B2 part 2): start, status, report and "Prüfung abbrechen", all on
 // our own host (`/api/...` of the API Worker). Every answer is checked before the page uses it: the status by its
@@ -52,7 +53,9 @@ export type Refusal =
   | { kind: 'not-allowed'; reason: AddressRule | null }
   | { kind: 'rate'; limit: 'hour' | 'day' | 'starts'; retryAfter: number | null }
   | { kind: 'busy'; retryAfter: number | null }
-  | { kind: 'ours'; retryAfter: number | null };
+  | { kind: 'ours'; retryAfter: number | null }
+  /** Session C3: the ALTCHA solution was refused (403 `verification-failed`), or the browser could not find one. */
+  | { kind: 'verification' };
 
 /** The rules of an address the API names with `address-not-allowed` (`UrlRejection` of the scanner, without the ones it answers otherwise). */
 export type AddressRule = 'scheme' | 'credentials' | 'port' | 'host-name' | 'address';
@@ -82,10 +85,14 @@ export function refusalOf(status: number, retryAfterHeader: string | null, body:
   }
   if (status === 429 && code === 'rate-limited') return { kind: 'rate', limit: LIMITS.find((l) => l === b?.limit) ?? 'hour', retryAfter };
   if (status === 503 && code === 'daily-limit') return { kind: 'busy', retryAfter };
+  if (status === 403 && code === 'verification-failed') return { kind: 'verification' };
   return { kind: 'ours', retryAfter };
 }
 
-export type ApiResult<T> = { ok: true; value: T } | { ok: false; status: number };
+/** `retryAfter`: session C3, the seconds of a 429 of the visitor's limits (status and report). */
+export type ApiResult<T> = { ok: true; value: T } | { ok: false; status: number; retryAfter?: number | null };
+
+const limitedBy = (response: Response): { ok: false; status: number; retryAfter: number | null } => ({ ok: false, status: 429, retryAfter: retryAfterOf(response.headers.get('retry-after'), null) });
 
 const STATUSES: readonly ScanStatusName[] = ['queued', 'running', 'done', 'error'];
 
@@ -112,11 +119,20 @@ async function json(response: Response): Promise<unknown> {
   }
 }
 
-/** `POST /api/scans`: 202 a new scan, 200 a scan from the cache; anything else is a refusal (session B2 part 3). */
+/**
+ * `POST /api/scans`: 202 a new scan, 200 a scan from the cache; anything else is a refusal (session B2 part 3). Session C3:
+ * first the ALTCHA challenge (`altcha.ts`), solved in the browser; a refused challenge is a refusal of the start.
+ */
 export async function startScan(url: string): Promise<{ ok: true; value: ApiScan } | { ok: false; refusal: Refusal }> {
+  const solved = await solveStartChallenge();
+  if (!solved.ok) {
+    if (solved.reason === 'no-answer') return { ok: false, refusal: { kind: 'ours', retryAfter: null } };
+    if (solved.reason === 'unsolved') return { ok: false, refusal: { kind: 'verification' } };
+    return { ok: false, refusal: refusalOf(solved.response.status, solved.response.headers.get('retry-after'), await json(solved.response)) };
+  }
   let response: Response;
   try {
-    response = await fetch('/api/scans', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }), ...timeout(TIMEOUT_MS) });
+    response = await fetch('/api/scans', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, altcha: solved.payload }), ...timeout(TIMEOUT_MS) });
   } catch {
     return { ok: false, refusal: { kind: 'ours', retryAfter: null } };
   }
@@ -133,6 +149,7 @@ export async function fetchStatus(id: string): Promise<ApiResult<ApiScan>> {
   } catch {
     return { ok: false, status: 0 };
   }
+  if (response.status === 429) return limitedBy(response);
   if (response.status !== 200) return { ok: false, status: response.status };
   const scan = parseScan(await json(response));
   return scan === null || scan.id !== id ? { ok: false, status: 0 } : { ok: true, value: scan };
@@ -146,6 +163,7 @@ export async function fetchReport(id: string): Promise<ApiResult<Report>> {
   } catch {
     return { ok: false, status: 0 };
   }
+  if (response.status === 429) return limitedBy(response);
   if (response.status !== 200) return { ok: false, status: response.status };
   const report = await json(response);
   if (typeof report !== 'object' || report === null || (report as { schemaVersion?: unknown }).schemaVersion !== REPORT_SCHEMA_VERSION) return { ok: false, status: 0 };
