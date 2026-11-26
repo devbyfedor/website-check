@@ -1189,6 +1189,253 @@ ALTCHA on the start of a scan (owner decision of 26.11.2026). States without des
 - Used when: under the empty status line of the scan screen (`/pruefung?id=…`), in a `<noscript>` element.
 - Status: Entwurf
 
+## Session C4 (27.11.2026): the legal pages of our own site
+
+The Impressum (`/impressum`), the Datenschutzerklärung (`/datenschutz`) and the Erklärung zur Barrierefreiheit (`/barrierefreiheit`), linked from the footer of every page. **Every text of the three pages is a draft written by the agent. It is not legal advice and not a reviewed legal text.** Fedor reads it first, the native speaker of stage C reviews the German, and the open legal points below are Fedor's to decide (a lawyer's look is his choice). Pages without design, built from the components of the reference (header and main navigation, the heading, lead, box headings and lists of `bfsg.html`, the footer); Fedor looks at them before the merge.
+
+The texts live in `web/lib/legal-texts.ts`; a unit test (`web/test/legal.test.tsx`) checks that every text of the pages stands below word for word. Values in braces come from the owner file `web/content/owner.json`, which Fedor fills in and commits himself; until then it holds placeholders (`[PLATZHALTER: …]`, shown on the pages as they are), and the production build fails while one is left in it or in the legal pages. A line or section with an optional field (phone, USt-IdNr.) is left out when Fedor leaves that field empty.
+
+### Placeholders left (the production build fails until each is filled)
+
+- `web/content/owner.json` (Fedor): `name`, `street`, `postalCode` (five digits), `city`, `email` (the address for enquiries, also the contact of the Datenschutzerklärung and of the Erklärung zur Barrierefreiheit), `phone` (a number, or "" to leave the line out), `vatId` (DE and nine digits, or "" to leave the section out), `supervisoryAuthority.name`, `supervisoryAuthority.address` (one line), `supervisoryAuthority.website` (https://).
+- `web/lib/legal-texts.ts` (session C5): the paragraph on the notification of new leads in "Anfragen über das Formular" (channel, provider, which data it gets, legal basis).
+
+### Open points for Fedor and the review (the drafts take the choice named first)
+
+- Telefon in the Impressum: optional field. § 5 Abs. 1 Nr. 2 DDG asks for a quick electronic contact and direct communication including the e-mail address; the CJEU (C-298/07, 16.10.2008) accepted a second channel other than the phone, such as an electronic enquiry form. Fedor answers only by e-mail (owner decision of 19.11.2026); whether the lead form of C5 is enough as the second channel is for the review.
+- Not in the Impressum: a person responsible under § 18 Abs. 2 MStV (only for journalistic-editorial offers; "So prüfen wir" and the BFSG page are taken as information about the service, not as such an offer); a note on consumer dispute resolution under § 36 VSBG (the duty starts above ten employees); a link to the EU ODR platform (the platform was closed on 20.07.2025, Regulation (EU) 2024/3228); a Handelsregister entry (none for a freelancer). Each to confirm in the review.
+- Legal bases: the check of a website Art. 6 Abs. 1 lit. b DSGVO (the service the visitor asks for), the data of the checked sites, the visitor hash, ALTCHA and the delivery of the pages lit. f, the lead form lit. b or f. To confirm in the review.
+- Data of the checked sites (Fedor's addition): the sentence "diese Erklärung ist die Information nach Art. 14 DSGVO" relies on publishing the information instead of telling each person (Art. 14 Abs. 5 lit. b DSGVO). To confirm in the review.
+- No data protection officer is named (none is appointed; the thresholds of Art. 37 DSGVO and § 38 BDSG are not reached by one person). The text says nothing about it; to confirm.
+- Cloudflare: the address (101 Townsend St., San Francisco), that its Data Processing Addendum covers the free self-serve plans, its certification under the EU-U.S. Data Privacy Framework and the standard contractual clauses of the addendum are taken from Cloudflare's public documents as the agent knows them; check them on Cloudflare's current pages and in the list of the Data Privacy Framework before the launch.
+- "Datenbank von Cloudflare (D1), die auf die EU beschränkt ist" holds only when Fedor creates the real database with the EU jurisdiction (`npx wrangler d1 create website-check --jurisdiction=eu`; a jurisdiction can only be set when the database is created, https://developers.cloudflare.com/d1/configuration/data-location/). `docs/backlog.md` (C9) carries this into the runbook.
+- The country of the browser: "bei unseren Messungen lagen sie in verschiedenen Ländern der EU" is what the measurements saw (Netherlands, Italy, Austria, Sweden; A2, A3, A5, C1), not a promise of Cloudflare.
+- Time Travel: deleted rows of D1 can be restored for 7 days on the free plan (https://developers.cloudflare.com/d1/reference/time-travel/); the text says so and promises to use it only after an error. Fedor decides whether he wants to promise that.
+- E-mail correspondence: "solange er für Ihre Anfrage und einen möglichen Auftrag nötig ist und gesetzliche Aufbewahrungspflichten es verlangen" is deliberately general (retention duties of tax and commercial law depend on Fedor's business); Fedor decides.
+- Erklärung zur Barrierefreiheit: voluntary, so it names no conciliation body and no market surveillance authority. Whether the BFSG applies to the service is not claimed either way. "Stand: November 2026" on all three pages: update it when a text changes.
+- Words to look at for the native speaker: "Programm" for a Worker and the Durable Object, "Rechtsraum „EU“" for the jurisdiction, "Hashwert", "pseudonymes Datum", "Sicherheitsaufgabe".
+
+### Where each statement of the Datenschutzerklärung comes from
+
+- No cookies, no analytics, no third-party requests: the CSP of every page (`worker/src/api/site-headers.ts`, `default-src 'none'`, every source `'self'`), the self-hosted fonts (`web/app/fonts.ts`), `npm run self-scan` (0 third-party services) and the checks (0 requests to other hosts).
+- Workers Logs off: `observability` of `worker/wrangler.jsonc` and `worker/wrangler.scanner.jsonc` (enabled false, logs false, invocation logs false, traces false); no `console.*` in `worker/src` and in `scanner/src` outside `local/`.
+- The check: the homepage and the Impressum only, no click, no consent (`scanner/src/capture/*`, brief product rule 1); the checked site sees the browser's address, not the visitor's (the browser runs on Cloudflare); the quick check without a browser (`scanner/src/quick/`).
+- The Durable Object in the EU jurisdiction: `queueStub` in `worker/src/app.ts` (`namespace.jurisdiction('eu')`).
+- The report: random id of 128 bits (`worker/src/api/ids.ts`); readable by anyone with the id, no list of reports (`worker/src/api/router.ts`); `noindex` (the header `X-Robots-Tag` of `/bericht`, `/pruefung` and the API, and the robots meta of both pages); the 24-hour cache reuses only full checks (`CACHE_CONDITION`, `worker/src/db/store.ts`); deleted after 30 days by the daily cron (`purgeExpired`, `DAILY_CRON`, this session).
+- Data of the checked sites: `legal.fields.*.quote` (address, e-mail, Handelsregister, USt-IdNr.), `legal.*.text` and `.href`, `services[].hosts`, `evidence.html` (at most 200 characters), `security.headers[].value` (`scanner/schema/report.v1.schema.json`, `docs/report-schema.md`).
+- The visitor hash: HMAC-SHA-256 with `RATE_LIMIT_SECRET` over the salt of the UTC day and the address (IPv6: its /56), the state encrypted (AES-GCM), the salt and the rows of earlier days deleted by the first start of a new day and by the hourly cron (`worker/src/api/rate-limit.ts`, migrations 0003 and 0004, `docs/d1.md`).
+- The counters in memory: `worker/src/api/visitor-limits.ts` (by the visitor key of the connection; since this session a bucket is dropped at the next call once it is a minute old, the longest refill time).
+- ALTCHA: `worker/src/queue/altcha.ts` (challenge signed with `ALTCHA_HMAC_KEY`, five minutes, the nonce of an accepted solution kept until it expired and deleted by a later accepted solution), `web/lib/altcha.ts` (no cookie, web workers of our own build).
+- The browser's storage: `web/lib/scan-store.ts` (`sessionStorage`, key `wc-scan:<id>`, the display host and the cancel token, removed when the scan ends or is cancelled).
+- The lead form: brief of stage C, C5 (fields Name, E-Mail, Website, Nachricht; the report link; 30 days in D1); the table `leads` of migration 0001; deleted after 30 days by the daily cron (this session).
+
+### The texts of the three pages
+
+#### Page /impressum
+
+- Titel des Tabs: Impressum, Website-Check DE
+- Überschrift: Impressum (mit weichem Trennstrich: Impressum)
+- Vorspann: Angaben zum Anbieter dieser Website nach § 5 Digitale-Dienste-Gesetz (DDG).
+
+##### Anbieter
+
+{Name}  
+{Straße und Hausnummer}  
+{PLZ} {Ort}
+
+##### Kontakt
+
+E-Mail: {E-Mail}  
+Telefon: {Telefon, optional}
+
+Anfragen beantworten wir per E-Mail.
+
+##### Umsatzsteuer
+
+Umsatzsteuer-Identifikationsnummer nach § 27a Umsatzsteuergesetz: {USt-IdNr., optional}
+
+##### Über dieses Angebot
+
+Website-Check DE ist eine kostenlose automatische Schnellprüfung von Websites. Ein Bericht beschreibt technische Befunde und allgemeine Risiken. Er ist keine Rechtsberatung und kein vollständiges Audit.
+
+Wie wir mit Daten umgehen, steht in der Datenschutzerklärung (Link zu /datenschutz).
+
+Letzte Zeile: Stand: November 2026
+
+#### Page /datenschutz
+
+- Titel des Tabs: Datenschutzerklärung, Website-Check DE
+- Überschrift: Datenschutzerklärung (mit weichem Trennstrich: Datenschutz|erklärung)
+- Vorspann: Hier steht, welche Daten Website-Check DE verarbeitet, wozu, auf welcher Rechtsgrundlage und wie lange.
+
+##### Verantwortlicher
+
+Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website ist:
+
+{Name}  
+{Straße und Hausnummer}  
+{PLZ} {Ort}  
+E-Mail: {E-Mail}
+
+Für Fragen zum Datenschutz und für Ihre Rechte genügt eine E-Mail an diese Adresse.
+
+##### Das Wichtigste in Kürze
+
+- Unsere Seiten setzen keine Cookies und nutzen keine Dienste für Analyse oder Werbung.
+- Unsere Seiten laden keine Schriften, Skripte oder Bilder von anderen Anbietern.
+- Ihre IP-Adresse speichern wir nicht. Gegen Missbrauch speichern wir nur einen pseudonymen Wert, der nach einem Tag gelöscht wird.
+- Berichte und Anfragen löschen wir nach 30 Tagen automatisch.
+- Alle Programme und Daten liegen bei einem Anbieter, Cloudflare. Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt.
+
+##### Aufruf der Website
+
+Die Website und ihre Programme laufen bei Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA („Cloudflare“). Wenn Sie eine Seite aufrufen, verarbeitet Cloudflare die technisch nötigen Daten Ihrer Anfrage, darunter Ihre IP-Adresse, die aufgerufene Adresse, die Uhrzeit und Angaben Ihres Browsers, um Ihnen die Seite auszuliefern und das Netz vor Angriffen zu schützen.
+
+Die Protokolle unserer Programme bei Cloudflare (Workers Logs) haben wir abgeschaltet. Bei einem Seitenaufruf sehen wir selbst keine Daten über Sie.
+
+Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO) nach seinem Vertrag zur Auftragsverarbeitung. Cloudflare, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert; für eine Übermittlung in die USA gilt daher der Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO), ergänzend die Standardvertragsklauseln des Vertrags.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist eine sichere und schnelle Auslieferung der Website.
+
+##### Prüfung einer Website
+
+Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie es verlinkt, das Impressum der Website. Er klickt nichts an und stimmt keinem Cookie-Banner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare.
+
+Die Prüfungen steuert ein Programm bei Cloudflare, das auf Rechenzentren in der EU beschränkt ist (ein Durable Object im Rechtsraum „EU“). Der Browser läuft in Rechenzentren von Cloudflare; bei unseren Messungen lagen sie in verschiedenen Ländern der EU. Das Land wechselt von Prüfung zu Prüfung, und der Bericht nennt es. Ist der Browser für den Tag ausgelastet, lädt eine Schnellprüfung ohne Browser nur den Quelltext und die Kopfzeilen dieser Seiten.
+
+Das Ergebnis speichern wir als Bericht in einer Datenbank von Cloudflare (D1), die auf die EU beschränkt ist: die geprüfte Adresse, die Zeiten der Prüfung, Land und Rechenzentrum des Browsers und die Befunde mit ihren Belegen.
+
+Jeder Bericht hat eine zufällige Adresse, die sich nicht erraten lässt. Wer diesen Link hat, kann den Bericht lesen. Wir veröffentlichen Berichte nicht und verlinken sie nirgends, und Suchmaschinen sollen sie nicht aufnehmen. Wer dieselbe Website innerhalb von 24 Stunden noch einmal prüft, bekommt den vorhandenen Bericht einer vollständigen Prüfung und sieht, wann er erstellt wurde; wer die erste Prüfung gestartet hat, steht nirgends.
+
+Jeder Bericht wird 30 Tage nach der Prüfung automatisch gelöscht; die Löschung läuft einmal am Tag.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO: Die Prüfung ist die Leistung, die Sie mit dem Start anfordern.
+
+##### Angaben aus geprüften Websites
+
+Ein Bericht enthält Angaben, die auf der geprüften Website öffentlich stehen: wörtliche Zitate aus ihrem Impressum (Anschrift, E-Mail-Adresse, Handelsregister und Umsatzsteuer-Identifikationsnummer), die Texte und Adressen der Links zu Impressum, Datenschutzerklärung und Erklärung zur Barrierefreiheit, die Adressen der Dienste, die die Seite lädt, und kurze Auszüge aus ihrem Quelltext. Das können personenbezogene Daten der Menschen hinter der Website sein, etwa Namen, Anschriften und E-Mail-Adressen von Selbstständigen und kleinen Unternehmen.
+
+Quelle sind die öffentlich erreichbare Startseite und das Impressum der geprüften Website (Art. 14 Abs. 2 lit. f DSGVO).
+
+Zweck: Der Bericht zeigt genau, was die Prüfung gefunden hat und wo, damit es sich nachprüfen lässt.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist die Prüfung von Pflichtangaben, die eine geschäftliche Website nach § 5 DDG für alle lesbar veröffentlichen muss. Wir übernehmen nur, was dort öffentlich steht, und sammeln keine weiteren Daten über die genannten Menschen.
+
+Die Angaben stehen nur im Bericht und werden mit ihm nach 30 Tagen gelöscht. Wer den Link zum Bericht hat, kann sie lesen, und der Link kann weitergegeben werden.
+
+Wir benachrichtigen die Menschen hinter einer geprüften Website nicht einzeln; diese Erklärung ist die Information nach Art. 14 DSGVO. Wenn Sie nicht möchten, dass ein Bericht über Ihre Website weiter abrufbar ist, schreiben Sie uns eine E-Mail mit der Adresse Ihrer Website. Wir löschen ihn dann vorzeitig.
+
+##### Schutz vor Missbrauch
+
+Damit der kostenlose Dienst für alle erreichbar bleibt, begrenzen wir, wie viele Prüfungen ein Besucher je Stunde und je Tag starten kann.
+
+Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert mit einem geheimen Schlüssel und einem Zufallswert, der jeden Tag um 0 Uhr Weltzeit (UTC) wechselt (HMAC-SHA-256). In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts der letzten Stunde und ihrer Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.
+
+Der Hashwert ist ein pseudonymes Datum: Wer den Schlüssel und den Zufallswert des Tages kennt, könnte prüfen, ob eine bestimmte IP-Adresse an diesem Tag den Dienst genutzt hat. Den Zufallswert und alle Hashwerte eines Tages löschen wir in der ersten Stunde des nächsten Tages.
+
+Außerdem zählt das Programm, das Ihre Anfragen entgegennimmt, in seinem Arbeitsspeicher die Anfragen je IP-Adresse (bei IPv6 je ersten 56 Bit), damit eine Flut von Anfragen den Dienst nicht lahmlegt. Dieser Zähler wird nie gespeichert und verworfen, sobald er nicht mehr gebraucht wird, in der Regel eine Minute nach Ihrer letzten Anfrage.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz des Dienstes vor Überlastung und Missbrauch.
+
+##### Sicherheitsaufgabe beim Start
+
+Bevor eine Prüfung startet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Sie sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz vor automatisierten Massenanfragen.
+
+##### Speicher im Browser
+
+Während eine Prüfung läuft, merkt sich der Prüfbildschirm im Speicher Ihres Browsers für diesen Tab (sessionStorage) den Namen der geprüften Website und einen zufälligen Schlüssel, mit dem Sie die Prüfung abbrechen können. Der Eintrag wird gelöscht, wenn die Prüfung endet, spätestens wenn Sie den Tab schließen. Er ist für die Prüfung nötig, die Sie gestartet haben (§ 25 Abs. 2 Nr. 2 TDDDG). Andere Daten legen unsere Seiten in Ihrem Browser nicht ab.
+
+##### Anfragen über das Formular
+
+Über das Formular „Hilfe bei der Umsetzung anfragen“ können Sie uns schreiben. Wir verarbeiten dabei Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website, Ihre Nachricht und, wenn Sie von einem Bericht kommen, den Link zu diesem Bericht, um Ihre Anfrage zu beantworten. Die Antwort kommt per E-Mail. Auch das Formular schützt die Sicherheitsaufgabe.
+
+[PLATZHALTER: Benachrichtigung über neue Anfragen, festgelegt in Sitzung C5: Kanal, Anbieter, welche Daten er erhält, Rechtsgrundlage]
+
+Die Anfrage speichern wir in unserer Datenbank bei Cloudflare und löschen sie dort nach 30 Tagen automatisch. Den E-Mail-Verlauf mit Ihnen bewahren wir auf, solange er für Ihre Anfrage und einen möglichen Auftrag nötig ist und gesetzliche Aufbewahrungspflichten es verlangen.
+
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage einen Auftrag vorbereitet, sonst Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist dann, Ihre Anfrage zu beantworten.
+
+##### Empfänger
+
+Alle hier genannten Daten verarbeitet Cloudflare in unserem Auftrag. Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.
+
+##### Wie lange wir Daten speichern
+
+- Bericht mit der geprüften Adresse und den Angaben aus der geprüften Website: 30 Tage.
+- Anfrage über das Formular: 30 Tage in unserer Datenbank.
+- Pseudonymer Hashwert gegen Missbrauch: bis zur ersten Stunde des nächsten Tages.
+- Zähler im Arbeitsspeicher: in der Regel eine Minute nach Ihrer letzten Anfrage.
+- Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung nach ihrem Ablauf (fünf Minuten).
+- Eintrag im Speicher Ihres Browsers: bis die Prüfung endet, spätestens bis Sie den Tab schließen.
+
+Gelöschte Daten kann Cloudflare noch bis zu 7 Tage lang aus der Sicherung der Datenbank wiederherstellen (Time Travel). Wir nutzen das nur, um die Datenbank nach einem Fehler wiederherzustellen.
+
+##### Keine automatisierten Entscheidungen
+
+Die Prüfung läuft automatisch, bewertet aber eine Website, keine Person. Entscheidungen im Sinne von Art. 22 DSGVO treffen wir nicht.
+
+##### Ihre Rechte
+
+Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Einer Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, widersprechen (Art. 21). Eine E-Mail an {E-Mail} genügt.
+
+Einen Bericht finden wir über die geprüfte Adresse oder seinen Link. Den pseudonymen Hashwert können wir keiner Person zuordnen.
+
+Sie müssen uns keine Daten geben. Ohne Adresse können wir aber keine Website prüfen und ohne E-Mail-Adresse keine Anfrage beantworten.
+
+##### Beschwerde bei einer Aufsichtsbehörde
+
+Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Zuständig für uns ist:
+
+{Name der Aufsichtsbehörde}  
+{Anschrift der Aufsichtsbehörde}  
+{Internetadresse der Aufsichtsbehörde}
+
+##### Änderungen
+
+Wenn sich der Dienst ändert, passen wir diese Erklärung an.
+
+Letzte Zeile: Stand: November 2026
+
+#### Page /barrierefreiheit
+
+- Titel des Tabs: Erklärung zur Barrierefreiheit, Website-Check DE
+- Überschrift: Erklärung zur Barrierefreiheit (mit weichem Trennstrich: Erklärung zur Barriere|freiheit)
+- Vorspann: Website-Check DE soll für alle Menschen nutzbar sein. Diese Erklärung geben wir freiwillig ab.
+
+##### Unser Ziel
+
+Die Website soll die Web Content Accessibility Guidelines (WCAG) 2.1 auf Stufe AA erfüllen. Daran richten wir Gestaltung, Texte und Programmierung aus.
+
+##### Wie wir prüfen
+
+Vor jeder Änderung, die wir veröffentlichen, prüfen wir die Seiten in ihren Zuständen (etwa eine laufende Prüfung, ein fertiger Bericht, eine Fehlermeldung) automatisch, bei 1440 und bei 390 Pixeln Breite:
+
+- mit axe-core und allen seinen Regeln;
+- mit der Tastatur: Jedes Bedienelement ist in einer sinnvollen Reihenfolge erreichbar, und sein Fokus ist deutlich sichtbar;
+- den Kontrast der Schrift, auch an den Pixeln des Bildschirms gemessen: mindestens 4,5 : 1;
+- mit der Einstellung „Bewegung reduzieren“: Alle Animationen zeigen sofort ihren Endzustand.
+
+Dazu kommen Messungen mit Lighthouse (Kategorie Barrierefreiheit) und die Prüfung der Website mit unserem eigenen Website-Check.
+
+Eine Prüfung durch Fachleute für Barrierefreiheit und ein Test mit Menschen, die Screenreader oder andere Hilfsmittel nutzen, stehen noch aus.
+
+##### Bekannte Einschränkungen
+
+- Berichte zeigen Texte der geprüften Website wörtlich, etwa Zitate aus ihrem Impressum und Auszüge aus ihrem Quelltext. Ihre Sprache ist nicht eigens ausgezeichnet, und wie verständlich sie sind, liegt nicht bei uns.
+- Ohne JavaScript lässt sich keine Prüfung starten, weil Ihr Browser vor dem Start eine Sicherheitsaufgabe löst. Die Startseite und der Prüfbildschirm sagen das in einem Hinweis.
+- Die Sicherheitsaufgabe braucht auf langsamen Geräten einen Moment. Währenddessen steht „Prüfung wird gestartet.“ unter dem Formular, und Screenreader sagen es an.
+- „Als PDF speichern“ nutzt die Druckfunktion Ihres Browsers. Ob das PDF für Screenreader ausgezeichnet ist, hängt vom Browser ab.
+- Es gibt keine Texte in Leichter Sprache und keine Videos in Gebärdensprache.
+
+##### Barrieren melden
+
+Wenn Sie auf eine Barriere stoßen, schreiben Sie uns bitte eine E-Mail an {E-Mail}: welche Seite, was nicht funktioniert und, wenn Sie mögen, welches Hilfsmittel Sie nutzen. Wir antworten per E-Mail und beheben, was wir können.
+
+Letzte Zeile: Stand: November 2026
+
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/

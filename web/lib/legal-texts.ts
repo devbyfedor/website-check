@@ -1,0 +1,353 @@
+import type { OwnerField } from './owner-check';
+
+// Session C4: the texts of the three legal pages of our own site (Impressum, Datenschutzerklärung, Erklärung zur
+// Barrierefreiheit). Every text here is a DRAFT (docs/content-drafts.md, "Session C4"), not legal advice; the native
+// speaker and Fedor review it before the launch. What the Datenschutzerklärung says is taken from the code and the docs
+// (the sources of each statement are listed in docs/content-drafts.md).
+//
+// The owner's values come from web/content/owner.json (`{ owner: … }`); a line, paragraph or list item that names an
+// optional field left empty (phone, USt-IdNr.) is left out, and a section without anything left is left out. A
+// placeholder (the word PLATZHALTER in square brackets) marks what is still open; the production build fails while
+// one is left (web/scripts/placeholder-gate.ts).
+
+/** Text, a value of the owner file (as a mailto or https link where it is one), or a link of our own site. */
+export type Inline = string | { owner: OwnerField; as?: 'mailto' | 'link' } | { href: string; text: string };
+/** A paragraph, a list, or lines of an address (one paragraph with line breaks). */
+export type Block = { p: Inline[] } | { ul: Inline[][] } | { lines: Inline[][] };
+
+export interface LegalSection {
+  heading: string;
+  blocks: Block[];
+}
+
+export type LegalKey = 'impressum' | 'datenschutz' | 'barrierefreiheit';
+
+export interface LegalPage {
+  key: LegalKey;
+  path: `/${LegalKey}`;
+  /** The title of the document (the tab), as the other pages: "…, Website-Check DE". */
+  title: string;
+  /** The heading of the page; a soft hyphen where a long word must break at 390 px. */
+  heading: string;
+  lead: string;
+  sections: LegalSection[];
+  /** The last line of the page. */
+  updated: string;
+}
+
+const UPDATED = 'Stand: November 2026';
+
+export const IMPRESSUM: LegalPage = {
+  key: 'impressum',
+  path: '/impressum',
+  title: 'Impressum, Website-Check DE',
+  heading: 'Impressum',
+  lead: 'Angaben zum Anbieter dieser Website nach § 5 Digitale-Dienste-Gesetz (DDG).',
+  sections: [
+    {
+      heading: 'Anbieter',
+      blocks: [{ lines: [[{ owner: 'name' }], [{ owner: 'street' }], [{ owner: 'postalCode' }, ' ', { owner: 'city' }]] }],
+    },
+    {
+      heading: 'Kontakt',
+      blocks: [
+        { lines: [['E-Mail: ', { owner: 'email', as: 'mailto' }], ['Telefon: ', { owner: 'phone' }]] },
+        { p: ['Anfragen beantworten wir per E-Mail.'] },
+      ],
+    },
+    {
+      heading: 'Umsatzsteuer',
+      blocks: [{ p: ['Umsatzsteuer-Identifikationsnummer nach § 27a Umsatzsteuergesetz: ', { owner: 'vatId' }] }],
+    },
+    {
+      heading: 'Über dieses Angebot',
+      blocks: [
+        {
+          p: [
+            'Website-Check DE ist eine kostenlose automatische Schnellprüfung von Websites. Ein Bericht beschreibt technische Befunde und allgemeine Risiken. Er ist keine Rechtsberatung und kein vollständiges Audit.',
+          ],
+        },
+        { p: ['Wie wir mit Daten umgehen, steht in der ', { href: '/datenschutz', text: 'Datenschutzerklärung' }, '.'] },
+      ],
+    },
+  ],
+  updated: UPDATED,
+};
+
+export const DATENSCHUTZ: LegalPage = {
+  key: 'datenschutz',
+  path: '/datenschutz',
+  title: 'Datenschutzerklärung, Website-Check DE',
+  heading: 'Datenschutz­erklärung',
+  lead: 'Hier steht, welche Daten Website-Check DE verarbeitet, wozu, auf welcher Rechtsgrundlage und wie lange.',
+  sections: [
+    {
+      heading: 'Verantwortlicher',
+      blocks: [
+        { p: ['Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website ist:'] },
+        { lines: [[{ owner: 'name' }], [{ owner: 'street' }], [{ owner: 'postalCode' }, ' ', { owner: 'city' }], ['E-Mail: ', { owner: 'email', as: 'mailto' }]] },
+        { p: ['Für Fragen zum Datenschutz und für Ihre Rechte genügt eine E-Mail an diese Adresse.'] },
+      ],
+    },
+    {
+      heading: 'Das Wichtigste in Kürze',
+      blocks: [
+        {
+          ul: [
+            ['Unsere Seiten setzen keine Cookies und nutzen keine Dienste für Analyse oder Werbung.'],
+            ['Unsere Seiten laden keine Schriften, Skripte oder Bilder von anderen Anbietern.'],
+            ['Ihre IP-Adresse speichern wir nicht. Gegen Missbrauch speichern wir nur einen pseudonymen Wert, der nach einem Tag gelöscht wird.'],
+            ['Berichte und Anfragen löschen wir nach 30 Tagen automatisch.'],
+            ['Alle Programme und Daten liegen bei einem Anbieter, Cloudflare. Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt.'],
+          ],
+        },
+      ],
+    },
+    {
+      heading: 'Aufruf der Website',
+      blocks: [
+        {
+          p: [
+            'Die Website und ihre Programme laufen bei Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA („Cloudflare“). Wenn Sie eine Seite aufrufen, verarbeitet Cloudflare die technisch nötigen Daten Ihrer Anfrage, darunter Ihre IP-Adresse, die aufgerufene Adresse, die Uhrzeit und Angaben Ihres Browsers, um Ihnen die Seite auszuliefern und das Netz vor Angriffen zu schützen.',
+          ],
+        },
+        { p: ['Die Protokolle unserer Programme bei Cloudflare (Workers Logs) haben wir abgeschaltet. Bei einem Seitenaufruf sehen wir selbst keine Daten über Sie.'] },
+        {
+          p: [
+            'Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO) nach seinem Vertrag zur Auftragsverarbeitung. Cloudflare, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert; für eine Übermittlung in die USA gilt daher der Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO), ergänzend die Standardvertragsklauseln des Vertrags.',
+          ],
+        },
+        { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist eine sichere und schnelle Auslieferung der Website.'] },
+      ],
+    },
+    {
+      heading: 'Prüfung einer Website',
+      blocks: [
+        {
+          p: [
+            'Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie es verlinkt, das Impressum der Website. Er klickt nichts an und stimmt keinem Cookie-Banner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare.',
+          ],
+        },
+        {
+          p: [
+            'Die Prüfungen steuert ein Programm bei Cloudflare, das auf Rechenzentren in der EU beschränkt ist (ein Durable Object im Rechtsraum „EU“). Der Browser läuft in Rechenzentren von Cloudflare; bei unseren Messungen lagen sie in verschiedenen Ländern der EU. Das Land wechselt von Prüfung zu Prüfung, und der Bericht nennt es. Ist der Browser für den Tag ausgelastet, lädt eine Schnellprüfung ohne Browser nur den Quelltext und die Kopfzeilen dieser Seiten.',
+          ],
+        },
+        {
+          p: [
+            'Das Ergebnis speichern wir als Bericht in einer Datenbank von Cloudflare (D1), die auf die EU beschränkt ist: die geprüfte Adresse, die Zeiten der Prüfung, Land und Rechenzentrum des Browsers und die Befunde mit ihren Belegen.',
+          ],
+        },
+        {
+          p: [
+            'Jeder Bericht hat eine zufällige Adresse, die sich nicht erraten lässt. Wer diesen Link hat, kann den Bericht lesen. Wir veröffentlichen Berichte nicht und verlinken sie nirgends, und Suchmaschinen sollen sie nicht aufnehmen. Wer dieselbe Website innerhalb von 24 Stunden noch einmal prüft, bekommt den vorhandenen Bericht einer vollständigen Prüfung und sieht, wann er erstellt wurde; wer die erste Prüfung gestartet hat, steht nirgends.',
+          ],
+        },
+        { p: ['Jeder Bericht wird 30 Tage nach der Prüfung automatisch gelöscht; die Löschung läuft einmal am Tag.'] },
+        { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO: Die Prüfung ist die Leistung, die Sie mit dem Start anfordern.'] },
+      ],
+    },
+    {
+      heading: 'Angaben aus geprüften Websites',
+      blocks: [
+        {
+          p: [
+            'Ein Bericht enthält Angaben, die auf der geprüften Website öffentlich stehen: wörtliche Zitate aus ihrem Impressum (Anschrift, E-Mail-Adresse, Handelsregister und Umsatzsteuer-Identifikationsnummer), die Texte und Adressen der Links zu Impressum, Datenschutzerklärung und Erklärung zur Barrierefreiheit, die Adressen der Dienste, die die Seite lädt, und kurze Auszüge aus ihrem Quelltext. Das können personenbezogene Daten der Menschen hinter der Website sein, etwa Namen, Anschriften und E-Mail-Adressen von Selbstständigen und kleinen Unternehmen.',
+          ],
+        },
+        { p: ['Quelle sind die öffentlich erreichbare Startseite und das Impressum der geprüften Website (Art. 14 Abs. 2 lit. f DSGVO).'] },
+        { p: ['Zweck: Der Bericht zeigt genau, was die Prüfung gefunden hat und wo, damit es sich nachprüfen lässt.'] },
+        {
+          p: [
+            'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist die Prüfung von Pflichtangaben, die eine geschäftliche Website nach § 5 DDG für alle lesbar veröffentlichen muss. Wir übernehmen nur, was dort öffentlich steht, und sammeln keine weiteren Daten über die genannten Menschen.',
+          ],
+        },
+        { p: ['Die Angaben stehen nur im Bericht und werden mit ihm nach 30 Tagen gelöscht. Wer den Link zum Bericht hat, kann sie lesen, und der Link kann weitergegeben werden.'] },
+        {
+          p: [
+            'Wir benachrichtigen die Menschen hinter einer geprüften Website nicht einzeln; diese Erklärung ist die Information nach Art. 14 DSGVO. Wenn Sie nicht möchten, dass ein Bericht über Ihre Website weiter abrufbar ist, schreiben Sie uns eine E-Mail mit der Adresse Ihrer Website. Wir löschen ihn dann vorzeitig.',
+          ],
+        },
+      ],
+    },
+    {
+      heading: 'Schutz vor Missbrauch',
+      blocks: [
+        { p: ['Damit der kostenlose Dienst für alle erreichbar bleibt, begrenzen wir, wie viele Prüfungen ein Besucher je Stunde und je Tag starten kann.'] },
+        {
+          p: [
+            'Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert mit einem geheimen Schlüssel und einem Zufallswert, der jeden Tag um 0 Uhr Weltzeit (UTC) wechselt (HMAC-SHA-256). In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts der letzten Stunde und ihrer Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.',
+          ],
+        },
+        {
+          p: [
+            'Der Hashwert ist ein pseudonymes Datum: Wer den Schlüssel und den Zufallswert des Tages kennt, könnte prüfen, ob eine bestimmte IP-Adresse an diesem Tag den Dienst genutzt hat. Den Zufallswert und alle Hashwerte eines Tages löschen wir in der ersten Stunde des nächsten Tages.',
+          ],
+        },
+        {
+          p: [
+            'Außerdem zählt das Programm, das Ihre Anfragen entgegennimmt, in seinem Arbeitsspeicher die Anfragen je IP-Adresse (bei IPv6 je ersten 56 Bit), damit eine Flut von Anfragen den Dienst nicht lahmlegt. Dieser Zähler wird nie gespeichert und verworfen, sobald er nicht mehr gebraucht wird, in der Regel eine Minute nach Ihrer letzten Anfrage.',
+          ],
+        },
+        { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz des Dienstes vor Überlastung und Missbrauch.'] },
+      ],
+    },
+    {
+      heading: 'Sicherheitsaufgabe beim Start',
+      blocks: [
+        {
+          p: [
+            'Bevor eine Prüfung startet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Sie sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet.',
+          ],
+        },
+        { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz vor automatisierten Massenanfragen.'] },
+      ],
+    },
+    {
+      heading: 'Speicher im Browser',
+      blocks: [
+        {
+          p: [
+            'Während eine Prüfung läuft, merkt sich der Prüfbildschirm im Speicher Ihres Browsers für diesen Tab (sessionStorage) den Namen der geprüften Website und einen zufälligen Schlüssel, mit dem Sie die Prüfung abbrechen können. Der Eintrag wird gelöscht, wenn die Prüfung endet, spätestens wenn Sie den Tab schließen. Er ist für die Prüfung nötig, die Sie gestartet haben (§ 25 Abs. 2 Nr. 2 TDDDG). Andere Daten legen unsere Seiten in Ihrem Browser nicht ab.',
+          ],
+        },
+      ],
+    },
+    {
+      heading: 'Anfragen über das Formular',
+      blocks: [
+        {
+          p: [
+            'Über das Formular „Hilfe bei der Umsetzung anfragen“ können Sie uns schreiben. Wir verarbeiten dabei Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website, Ihre Nachricht und, wenn Sie von einem Bericht kommen, den Link zu diesem Bericht, um Ihre Anfrage zu beantworten. Die Antwort kommt per E-Mail. Auch das Formular schützt die Sicherheitsaufgabe.',
+          ],
+        },
+        { p: ['[PLATZHALTER: Benachrichtigung über neue Anfragen, festgelegt in Sitzung C5: Kanal, Anbieter, welche Daten er erhält, Rechtsgrundlage]'] },
+        {
+          p: [
+            'Die Anfrage speichern wir in unserer Datenbank bei Cloudflare und löschen sie dort nach 30 Tagen automatisch. Den E-Mail-Verlauf mit Ihnen bewahren wir auf, solange er für Ihre Anfrage und einen möglichen Auftrag nötig ist und gesetzliche Aufbewahrungspflichten es verlangen.',
+          ],
+        },
+        { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage einen Auftrag vorbereitet, sonst Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist dann, Ihre Anfrage zu beantworten.'] },
+      ],
+    },
+    {
+      heading: 'Empfänger',
+      blocks: [
+        {
+          p: [
+            'Alle hier genannten Daten verarbeitet Cloudflare in unserem Auftrag. Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.',
+          ],
+        },
+      ],
+    },
+    {
+      heading: 'Wie lange wir Daten speichern',
+      blocks: [
+        {
+          ul: [
+            ['Bericht mit der geprüften Adresse und den Angaben aus der geprüften Website: 30 Tage.'],
+            ['Anfrage über das Formular: 30 Tage in unserer Datenbank.'],
+            ['Pseudonymer Hashwert gegen Missbrauch: bis zur ersten Stunde des nächsten Tages.'],
+            ['Zähler im Arbeitsspeicher: in der Regel eine Minute nach Ihrer letzten Anfrage.'],
+            ['Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung nach ihrem Ablauf (fünf Minuten).'],
+            ['Eintrag im Speicher Ihres Browsers: bis die Prüfung endet, spätestens bis Sie den Tab schließen.'],
+          ],
+        },
+        {
+          p: [
+            'Gelöschte Daten kann Cloudflare noch bis zu 7 Tage lang aus der Sicherung der Datenbank wiederherstellen (Time Travel). Wir nutzen das nur, um die Datenbank nach einem Fehler wiederherzustellen.',
+          ],
+        },
+      ],
+    },
+    {
+      heading: 'Keine automatisierten Entscheidungen',
+      blocks: [{ p: ['Die Prüfung läuft automatisch, bewertet aber eine Website, keine Person. Entscheidungen im Sinne von Art. 22 DSGVO treffen wir nicht.'] }],
+    },
+    {
+      heading: 'Ihre Rechte',
+      blocks: [
+        {
+          p: [
+            'Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Einer Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, widersprechen (Art. 21). Eine E-Mail an ',
+            { owner: 'email', as: 'mailto' },
+            ' genügt.',
+          ],
+        },
+        { p: ['Einen Bericht finden wir über die geprüfte Adresse oder seinen Link. Den pseudonymen Hashwert können wir keiner Person zuordnen.'] },
+        { p: ['Sie müssen uns keine Daten geben. Ohne Adresse können wir aber keine Website prüfen und ohne E-Mail-Adresse keine Anfrage beantworten.'] },
+      ],
+    },
+    {
+      heading: 'Beschwerde bei einer Aufsichtsbehörde',
+      blocks: [
+        { p: ['Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Zuständig für uns ist:'] },
+        { lines: [[{ owner: 'authorityName' }], [{ owner: 'authorityAddress' }], [{ owner: 'authorityWebsite', as: 'link' }]] },
+      ],
+    },
+    {
+      heading: 'Änderungen',
+      blocks: [{ p: ['Wenn sich der Dienst ändert, passen wir diese Erklärung an.'] }],
+    },
+  ],
+  updated: UPDATED,
+};
+
+export const BARRIEREFREIHEIT: LegalPage = {
+  key: 'barrierefreiheit',
+  path: '/barrierefreiheit',
+  title: 'Erklärung zur Barrierefreiheit, Website-Check DE',
+  heading: 'Erklärung zur Barriere­freiheit',
+  lead: 'Website-Check DE soll für alle Menschen nutzbar sein. Diese Erklärung geben wir freiwillig ab.',
+  sections: [
+    {
+      heading: 'Unser Ziel',
+      blocks: [{ p: ['Die Website soll die Web Content Accessibility Guidelines (WCAG) 2.1 auf Stufe AA erfüllen. Daran richten wir Gestaltung, Texte und Programmierung aus.'] }],
+    },
+    {
+      heading: 'Wie wir prüfen',
+      blocks: [
+        { p: ['Vor jeder Änderung, die wir veröffentlichen, prüfen wir die Seiten in ihren Zuständen (etwa eine laufende Prüfung, ein fertiger Bericht, eine Fehlermeldung) automatisch, bei 1440 und bei 390 Pixeln Breite:'] },
+        {
+          ul: [
+            ['mit axe-core und allen seinen Regeln;'],
+            ['mit der Tastatur: Jedes Bedienelement ist in einer sinnvollen Reihenfolge erreichbar, und sein Fokus ist deutlich sichtbar;'],
+            ['den Kontrast der Schrift, auch an den Pixeln des Bildschirms gemessen: mindestens 4,5 : 1;'],
+            ['mit der Einstellung „Bewegung reduzieren“: Alle Animationen zeigen sofort ihren Endzustand.'],
+          ],
+        },
+        { p: ['Dazu kommen Messungen mit Lighthouse (Kategorie Barrierefreiheit) und die Prüfung der Website mit unserem eigenen Website-Check.'] },
+        { p: ['Eine Prüfung durch Fachleute für Barrierefreiheit und ein Test mit Menschen, die Screenreader oder andere Hilfsmittel nutzen, stehen noch aus.'] },
+      ],
+    },
+    {
+      heading: 'Bekannte Einschränkungen',
+      blocks: [
+        {
+          ul: [
+            ['Berichte zeigen Texte der geprüften Website wörtlich, etwa Zitate aus ihrem Impressum und Auszüge aus ihrem Quelltext. Ihre Sprache ist nicht eigens ausgezeichnet, und wie verständlich sie sind, liegt nicht bei uns.'],
+            ['Ohne JavaScript lässt sich keine Prüfung starten, weil Ihr Browser vor dem Start eine Sicherheitsaufgabe löst. Die Startseite und der Prüfbildschirm sagen das in einem Hinweis.'],
+            ['Die Sicherheitsaufgabe braucht auf langsamen Geräten einen Moment. Währenddessen steht „Prüfung wird gestartet.“ unter dem Formular, und Screenreader sagen es an.'],
+            ['„Als PDF speichern“ nutzt die Druckfunktion Ihres Browsers. Ob das PDF für Screenreader ausgezeichnet ist, hängt vom Browser ab.'],
+            ['Es gibt keine Texte in Leichter Sprache und keine Videos in Gebärdensprache.'],
+          ],
+        },
+      ],
+    },
+    {
+      heading: 'Barrieren melden',
+      blocks: [
+        {
+          p: [
+            'Wenn Sie auf eine Barriere stoßen, schreiben Sie uns bitte eine E-Mail an ',
+            { owner: 'email', as: 'mailto' },
+            ': welche Seite, was nicht funktioniert und, wenn Sie mögen, welches Hilfsmittel Sie nutzen. Wir antworten per E-Mail und beheben, was wir können.',
+          ],
+        },
+      ],
+    },
+  ],
+  updated: UPDATED,
+};
+
+export const LEGAL_PAGES: readonly LegalPage[] = [IMPRESSUM, DATENSCHUTZ, BARRIEREFREIHEIT];
