@@ -26,7 +26,7 @@ const FILLED: Owner = {
   email: 'kontakt@website-check.example',
   phone: '+49 30 1234567',
   vatId: 'DE123456789',
-  emailProvider: 'Postfach-Dienst Nord GmbH, Hafenstraße 3, 20457 Hamburg',
+  emailProvider: 'Postfach-Dienst Nord GmbH, Hafenweg 3, 12345 Kleinhausen',
   supervisoryAuthority: { name: 'Landesamt für Datenschutz Musterland', address: 'Amtsweg 1, 12345 Musterstadt', website: 'https://datenschutz.example/' },
 };
 
@@ -72,7 +72,7 @@ describe('the three pages', () => {
     expect(textOf(privacy)).toContain('Erika Beispiel\nPlanstraße 12\n12345 Musterstadt\nE-Mail: kontakt@website-check.example\n');
     expect(textOf(privacy)).toContain('Landesamt für Datenschutz Musterland\nAmtsweg 1, 12345 Musterstadt\nhttps://datenschutz.example/\n');
     expect(privacy).toContain('<a href="https://datenschutz.example/">https://datenschutz.example/</a>');
-    expect(textOf(privacy)).toContain('Unsere E-Mails liegen bei unserem E-Mail-Anbieter: Postfach-Dienst Nord GmbH, Hafenstraße 3, 20457 Hamburg.');
+    expect(textOf(privacy)).toContain('Unsere E-Mails liegen bei unserem E-Mail-Anbieter: Postfach-Dienst Nord GmbH, Hafenweg 3, 12345 Kleinhausen.');
     expect(html(BARRIEREFREIHEIT, FILLED)).toContain('<a href="mailto:kontakt@website-check.example">kontakt@website-check.example</a>');
   });
 
