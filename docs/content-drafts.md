@@ -1414,7 +1414,7 @@ Vor jeder Änderung, die wir veröffentlichen, prüfen wir die Seiten in ihren Z
 
 - mit axe-core und allen seinen Regeln;
 - mit der Tastatur: Jedes Bedienelement ist in einer sinnvollen Reihenfolge erreichbar, und sein Fokus ist deutlich sichtbar;
-- den Kontrast der Schrift, auch an den Pixeln des Bildschirms gemessen: mindestens 4,5 : 1;
+- den Kontrast der Schrift, auch an den Pixeln des Bildschirms gemessen: mindestens 4,5 : 1; (mit geschützten Leerzeichen)
 - mit der Einstellung „Bewegung reduzieren“: Alle Animationen zeigen sofort ihren Endzustand.
 
 Dazu kommen Messungen mit Lighthouse (Kategorie Barrierefreiheit) und die Prüfung der Website mit unserem eigenen Website-Check.

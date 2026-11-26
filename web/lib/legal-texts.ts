@@ -312,7 +312,8 @@ export const BARRIEREFREIHEIT: LegalPage = {
           ul: [
             ['mit axe-core und allen seinen Regeln;'],
             ['mit der Tastatur: Jedes Bedienelement ist in einer sinnvollen Reihenfolge erreichbar, und sein Fokus ist deutlich sichtbar;'],
-            ['den Kontrast der Schrift, auch an den Pixeln des Bildschirms gemessen: mindestens 4,5 : 1;'],
+            // No break inside the ratio (non-breaking spaces).
+            ['den Kontrast der Schrift, auch an den Pixeln des Bildschirms gemessen: mindestens 4,5 : 1;'],
             ['mit der Einstellung „Bewegung reduzieren“: Alle Animationen zeigen sofort ihren Endzustand.'],
           ],
         },

@@ -3,7 +3,8 @@
 // D1, no Cloudflare account), a scan of the site's own address through the API, as the form starts it, and the report
 // read back. Checked: every security header but HSTS counts (HSTS and HTTPS only after the deploy: a browser and our
 // scanner ignore HSTS over http://), 0 third-party services, 0 violations of the accessibility checks, no system
-// detected falsely. The report goes to local/self-scan/report.json.
+// detected falsely, and since session C4 the three legal links found with no manual check left for them. The report
+// goes to local/self-scan/report.json.
 //
 //   npm run self-scan            builds web/ first
 //   node web/scripts/self-scan.ts --no-build
@@ -56,6 +57,24 @@ try {
   console.log(`Accessibility: section ${a11y.status}; findings ${a11yFindings.map((f) => `${f.kind} ${f.textId}`).join(', ') || 'none'}; ${rows.map((m) => `${m.id} ${m.result}`).join(', ')}`);
   if (a11y.status !== 'checked') problems.push(`accessibility ${a11y.status}`);
   for (const f of a11yFindings) if (f.kind === 'finding') problems.push(`accessibility: ${f.textId}`);
+  // Session C4 (merge condition): the three legal links of the footer are found, and no manual check is left for them.
+  // The fields of the Impressum are printed: they are "nicht gefunden" while the owner file holds its placeholders.
+  const legal = report.legal;
+  if (legal === null) problems.push('no legal block in the report');
+  else {
+    const statement = legal.accessibilityStatement;
+    console.log(
+      `Legal links: Impressum ${legal.impressumLink?.href ?? 'not found'}, Datenschutz ${legal.datenschutzLink?.href ?? 'not found'}, ` +
+        `Erklärung zur Barrierefreiheit ${statement === null ? 'not found' : `${statement.href ?? '(no address)'}, certain ${statement.certain}`}; ` +
+        `the Impressum page ${legal.impressum.state}; its fields ${Object.entries(legal.fields).map(([k, f]) => `${k} ${f.status}`).join(', ')}`,
+    );
+    if (legal.impressumLink === null) problems.push('the Impressum link was not found');
+    if (legal.datenschutzLink === null) problems.push('the Datenschutz link was not found');
+    if (statement === null || !statement.certain) problems.push('the link to the Erklärung zur Barrierefreiheit was not found as certain');
+    if (legal.impressum.state !== 'analyzed') problems.push(`the Impressum page: ${legal.impressum.state}`);
+  }
+  const LINK_TEXTS = /^legal-(impressum|datenschutz|accessibility-statement)-/;
+  for (const f of report.findings) if (f.area === 'mandatory-information' && LINK_TEXTS.test(f.textId)) problems.push(`legal: ${f.kind} ${f.textId}`);
   const system = report.platform?.system ?? null;
   console.log(`System: ${system ?? 'not detected'} (section ${report.sections.platform.status})`);
   if (system !== null && system !== 'unknown') problems.push(`system detected falsely: ${system}`);
