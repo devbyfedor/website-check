@@ -75,9 +75,9 @@ export class VisitorLimiter {
 
   /**
    * Session C4 (the Datenschutzerklärung): the buckets unused for the longest refill time (60 s with the limits of
-   * production) are full again, so they are dropped at the next call of any visitor, and a visitor key stays in memory
-   * about a minute after the visitor's last call, not until the isolate ends. The Map is in the order of the last use,
-   * so only its oldest entries are looked at.
+   * production) are full again, so they are dropped at the next call of any visitor (before, only above 10,000 buckets):
+   * a minute after a visitor's last call the key has no effect any more and goes with the next call to this isolate, at
+   * the latest with the isolate. The Map is in the order of the last use, so only its oldest entries are looked at.
    */
   #dropFull(now: number): void {
     for (const [key, bucket] of this.#buckets) {

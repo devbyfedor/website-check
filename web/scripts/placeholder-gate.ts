@@ -5,7 +5,7 @@
 // same production build that only lists them: the checks run on it until the file is filled in; it is never deployed.
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
-import { findPlaceholders, ownerProblems } from '../lib/owner-check.ts';
+import { findPlaceholders, ownerProblems, ownerWarnings } from '../lib/owner-check.ts';
 
 export const OWNER_FILE = 'web/content/owner.json';
 
@@ -28,6 +28,8 @@ async function filesOf(path: string): Promise<string[]> {
 export interface PlaceholderReport {
   /** One line each: where and what. Empty when nothing is open. */
   problems: string[];
+  /** Values of the owner file that look like example data (printed, not a failure). */
+  warnings: string[];
   /** The files of web/out that show a placeholder (relative to web/out). */
   outFiles: string[];
 }
@@ -35,9 +37,12 @@ export interface PlaceholderReport {
 /** What keeps a build from a deploy: the problems of the owner file, the placeholders of the sources and of web/out. */
 export async function placeholderReport(root: string, outDir: string): Promise<PlaceholderReport> {
   const problems: string[] = [];
+  const warnings: string[] = [];
   const owner = join(root, OWNER_FILE);
   try {
-    for (const p of ownerProblems(JSON.parse(await readFile(owner, 'utf8')))) problems.push(`${OWNER_FILE}: ${p}`);
+    const data: unknown = JSON.parse(await readFile(owner, 'utf8'));
+    for (const p of ownerProblems(data)) problems.push(`${OWNER_FILE}: ${p}`);
+    for (const w of ownerWarnings(data)) warnings.push(`${OWNER_FILE}: ${w}`);
   } catch (error) {
     problems.push(`${OWNER_FILE}: ${(error as Error).message}`);
   }
@@ -54,7 +59,7 @@ export async function placeholderReport(root: string, outDir: string): Promise<P
     if (found.length > 0) outFiles.push(`${relative(outDir, file).replaceAll('\\', '/')} (${found.length})`);
   }
   if (outFiles.length > 0) problems.push(`web/out: placeholders in ${outFiles.length} files: ${outFiles.join(', ')}`);
-  return { problems, outFiles };
+  return { problems, warnings, outFiles };
 }
 
 /** The exit code of a build after the placeholders: only the production build fails on them. */

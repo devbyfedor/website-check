@@ -6,6 +6,7 @@
   "email": "[PLATZHALTER: E-Mail-Adresse für Anfragen]",
   "phone": "[PLATZHALTER: Telefonnummer, oder leer lassen]",
   "vatId": "[PLATZHALTER: USt-IdNr. (DE und 9 Ziffern), oder leer lassen]",
+  "emailProvider": "[PLATZHALTER: Anbieter des E-Mail-Postfachs mit Sitz, in einer Zeile]",
   "supervisoryAuthority": {
     "name": "[PLATZHALTER: Name der zuständigen Datenschutz-Aufsichtsbehörde]",
     "address": "[PLATZHALTER: Anschrift der Behörde in einer Zeile]",

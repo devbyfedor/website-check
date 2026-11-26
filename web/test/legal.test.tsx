@@ -9,7 +9,7 @@ import { LegalScreen } from '../components/legal/legal-screen';
 import { FOOTER_LINKS, SiteFooter } from '../components/site-footer';
 import { BARRIEREFREIHEIT, DATENSCHUTZ, IMPRESSUM, LEGAL_PAGES, type Inline, type LegalPage } from '../lib/legal-texts';
 import { OWNER } from '../lib/owner';
-import { findPlaceholders, ownerProblems, type Owner } from '../lib/owner-check';
+import { findPlaceholders, ownerProblems, ownerWarnings, type Owner } from '../lib/owner-check';
 import { LEGAL_SOURCES, OWNER_FILE, placeholderExit, placeholderReport } from '../scripts/placeholder-gate';
 
 // Session C4: the three legal pages of our own site, the owner file and its placeholders, and the rule that the
@@ -26,6 +26,7 @@ const FILLED: Owner = {
   email: 'kontakt@website-check.example',
   phone: '+49 30 1234567',
   vatId: 'DE123456789',
+  emailProvider: 'Postfach-Dienst Nord GmbH, Hafenstraße 3, 20457 Hamburg',
   supervisoryAuthority: { name: 'Landesamt für Datenschutz Musterland', address: 'Amtsweg 1, 12345 Musterstadt', website: 'https://datenschutz.example/' },
 };
 
@@ -71,6 +72,7 @@ describe('the three pages', () => {
     expect(textOf(privacy)).toContain('Erika Beispiel\nPlanstraße 12\n12345 Musterstadt\nE-Mail: kontakt@website-check.example\n');
     expect(textOf(privacy)).toContain('Landesamt für Datenschutz Musterland\nAmtsweg 1, 12345 Musterstadt\nhttps://datenschutz.example/\n');
     expect(privacy).toContain('<a href="https://datenschutz.example/">https://datenschutz.example/</a>');
+    expect(textOf(privacy)).toContain('Unsere E-Mails liegen bei unserem E-Mail-Anbieter: Postfach-Dienst Nord GmbH, Hafenstraße 3, 20457 Hamburg.');
     expect(html(BARRIEREFREIHEIT, FILLED)).toContain('<a href="mailto:kontakt@website-check.example">kontakt@website-check.example</a>');
   });
 
@@ -106,6 +108,7 @@ describe('the three pages', () => {
 
 describe('the owner file', () => {
   it('holds placeholders until Fedor fills it in: every field, the two optional ones too', () => {
+    expect(ownerWarnings(OWNER)).toEqual([]);
     expect(ownerProblems(OWNER)).toEqual([
       'name: placeholder [PLATZHALTER: Vor- und Nachname]',
       'street: placeholder [PLATZHALTER: Straße und Hausnummer]',
@@ -114,6 +117,7 @@ describe('the owner file', () => {
       'email: placeholder [PLATZHALTER: E-Mail-Adresse für Anfragen]',
       'phone: placeholder [PLATZHALTER: Telefonnummer, oder leer lassen]',
       'vatId: placeholder [PLATZHALTER: USt-IdNr. (DE und 9 Ziffern), oder leer lassen]',
+      'emailProvider: placeholder [PLATZHALTER: Anbieter des E-Mail-Postfachs mit Sitz, in einer Zeile]',
       'supervisoryAuthority.name: placeholder [PLATZHALTER: Name der zuständigen Datenschutz-Aufsichtsbehörde]',
       'supervisoryAuthority.address: placeholder [PLATZHALTER: Anschrift der Behörde in einer Zeile]',
       'supervisoryAuthority.website: placeholder [PLATZHALTER: Internetadresse der Behörde, mit https://]',
@@ -131,6 +135,14 @@ describe('the owner file', () => {
     ]);
     expect(ownerProblems({ ...FILLED, supervisoryAuthority: { ...FILLED.supervisoryAuthority, website: 'http://datenschutz.example/' } })).toEqual(['supervisoryAuthority.website: not an https:// address']);
     expect(ownerProblems({ ...FILLED, phone: undefined })).toEqual(['the owner file is not of the expected shape (every field a string, see web/lib/owner-check.ts)']);
+    expect(ownerProblems({ ...FILLED, emailProvider: '' })).toEqual(['emailProvider: empty']);
+  });
+
+  it('warns, without failing, about values that look like example data', () => {
+    const copied = { ...FILLED, name: 'Max Mustermann', email: 'info@example.com', street: 'TODO' };
+    expect(ownerWarnings(copied)).toEqual(expect.arrayContaining(['name: "Max Mustermann" looks like an example value', 'email: "info@example.com" looks like an example value', 'street: "TODO" looks like an example value']));
+    expect(ownerProblems(copied)).toEqual([]);
+    expect(ownerWarnings({ ...FILLED, name: 'Erika Nordwind' }).filter((w) => w.startsWith('name:'))).toEqual([]);
   });
 });
 
@@ -188,9 +200,9 @@ describe('the production build fails while a placeholder is left (web/scripts/ne
     expect(rc.problems[0]).toMatch(/^web\/content\/owner\.json: /);
   });
 
-  it('in the repository today: the ten fields of the owner file and the channel of the lead notifications (C5)', async () => {
+  it('in the repository today: the eleven fields of the owner file and the channel of the lead notifications (C5)', async () => {
     const report = await placeholderReport(ROOT, join(ROOT, 'web', 'test', 'no-such-out-folder'));
-    expect(report.problems.filter((p) => p.startsWith(`${OWNER_FILE}: `))).toHaveLength(10);
+    expect(report.problems.filter((p) => p.startsWith(`${OWNER_FILE}: `))).toHaveLength(11);
     expect(report.problems.filter((p) => !p.startsWith(`${OWNER_FILE}: `))).toEqual([
       'web/lib/legal-texts.ts: [PLATZHALTER: Benachrichtigung über neue Anfragen, festgelegt in Sitzung C5: Kanal, Anbieter, welche Daten er erhält, Rechtsgrundlage]',
     ]);

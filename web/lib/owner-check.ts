@@ -28,11 +28,13 @@ export interface Owner {
   phone: string;
   /** May be empty: then the Impressum has no section for it. */
   vatId: string;
+  /** The provider of the mailbox of `email`, with its seat, in one line (the Datenschutzerklärung names it as a recipient). */
+  emailProvider: string;
   supervisoryAuthority: { name: string; address: string; website: string };
 }
 
 /** The fields of the owner file, flat, as the legal texts name them. */
-export type OwnerField = 'name' | 'street' | 'postalCode' | 'city' | 'email' | 'phone' | 'vatId' | 'authorityName' | 'authorityAddress' | 'authorityWebsite';
+export type OwnerField = 'name' | 'street' | 'postalCode' | 'city' | 'email' | 'phone' | 'vatId' | 'emailProvider' | 'authorityName' | 'authorityAddress' | 'authorityWebsite';
 
 export const OPTIONAL_FIELDS: readonly OwnerField[] = ['phone', 'vatId'];
 
@@ -57,6 +59,7 @@ const FIELDS: readonly { field: OwnerField; path: string }[] = [
   { field: 'email', path: 'email' },
   { field: 'phone', path: 'phone' },
   { field: 'vatId', path: 'vatId' },
+  { field: 'emailProvider', path: 'emailProvider' },
   { field: 'authorityName', path: 'supervisoryAuthority.name' },
   { field: 'authorityAddress', path: 'supervisoryAuthority.address' },
   { field: 'authorityWebsite', path: 'supervisoryAuthority.website' },
@@ -68,11 +71,26 @@ export function isOwner(value: unknown): value is Owner {
   const o = value as Record<string, unknown>;
   const a = o['supervisoryAuthority'] as Record<string, unknown> | undefined;
   return (
-    ['name', 'street', 'postalCode', 'city', 'email', 'phone', 'vatId'].every((k) => typeof o[k] === 'string') &&
+    ['name', 'street', 'postalCode', 'city', 'email', 'phone', 'vatId', 'emailProvider'].every((k) => typeof o[k] === 'string') &&
     typeof a === 'object' &&
     a !== null &&
     ['name', 'address', 'website'].every((k) => typeof a[k] === 'string')
   );
+}
+
+/** Words of example data ("Max Mustermann", "info@example.com", "TODO"): a value with one is probably not filled in. */
+const EXAMPLE_WORDS = /(muster|beispiel|example|lorem|todo|xxx|platzhalter|\.test$|\.invalid$|\.localhost$)/i;
+
+/**
+ * Values of the owner file that look like example data, one line each. Not a failure (a real name or place may hold
+ * such a word): the production build prints them, so that a value copied from an example is not deployed unseen.
+ */
+export function ownerWarnings(value: unknown): string[] {
+  if (!isOwner(value)) return [];
+  return FIELDS.flatMap(({ field, path }) => {
+    const v = ownerValue(value, field);
+    return findPlaceholders(v).length === 0 && EXAMPLE_WORDS.test(v) ? [`${path}: "${v}" looks like an example value`] : [];
+  });
 }
 
 /**

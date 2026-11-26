@@ -84,6 +84,7 @@ child.on('exit', async (code, signal) => {
   if (code === 0 && nextArgs[0] === 'build') {
     const mode = examples ? 'examples' : draft ? 'draft' : 'production';
     const report = await placeholderReport(resolve(WEB_DIR, '..'), OUT_DIR);
+    if (report.warnings.length > 0) console.warn(`Check these values of the owner file, they look like example data:\n  ${report.warnings.join('\n  ')}`);
     if (report.problems.length === 0) {
       console.log('Placeholders: none left in web/content/owner.json, the legal pages and web/out.');
     } else if (placeholderExit(report, mode) === 1) {
