@@ -24,6 +24,7 @@
     "lab:e2e:dev": "node scanner/src/local/lab-e2e-dev.ts",
     "lab:cpu": "node scanner/src/local/cpu-lab.ts",
     "build:web": "npm run build --workspace web",
+    "build:web:draft": "npm run build:draft --workspace web",
     "visual": "npm run build:examples --workspace web && node web/scripts/visual.ts",
     "motion": "npm run build:examples --workspace web && node web/scripts/motion.ts",
     "a11y": "npm run build:examples --workspace web && node web/scripts/a11y.ts",
@@ -31,8 +32,8 @@
     "preview:examples": "npm run build:examples --workspace web && node web/scripts/serve.ts",
     "dev:local": "node web/scripts/dev-local.ts",
     "self-scan": "node web/scripts/self-scan.ts",
-    "check:scan": "npm run build:web && node web/scripts/scan-check.ts",
-    "check:report": "npm run build:web && node web/scripts/report-check.ts",
+    "check:scan": "npm run build:web:draft && node web/scripts/scan-check.ts",
+    "check:report": "npm run build:web:draft && node web/scripts/report-check.ts",
     "lighthouse": "node web/scripts/lighthouse.ts"
   },
   "devDependencies": {

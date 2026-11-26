@@ -1,0 +1,14 @@
+{
+  "name": "[PLATZHALTER: Vor- und Nachname]",
+  "street": "[PLATZHALTER: Straße und Hausnummer]",
+  "postalCode": "[PLATZHALTER: Postleitzahl, fünf Ziffern]",
+  "city": "[PLATZHALTER: Ort]",
+  "email": "[PLATZHALTER: E-Mail-Adresse für Anfragen]",
+  "phone": "[PLATZHALTER: Telefonnummer, oder leer lassen]",
+  "vatId": "[PLATZHALTER: USt-IdNr. (DE und 9 Ziffern), oder leer lassen]",
+  "supervisoryAuthority": {
+    "name": "[PLATZHALTER: Name der zuständigen Datenschutz-Aufsichtsbehörde]",
+    "address": "[PLATZHALTER: Anschrift der Behörde in einer Zeile]",
+    "website": "[PLATZHALTER: Internetadresse der Behörde, mit https://]"
+  }
+}
