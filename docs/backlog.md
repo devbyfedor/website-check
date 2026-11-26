@@ -23,12 +23,19 @@ Postponed work, split for the brief of stage C ("launch readiness") into three s
   - Why before the launch: a later change of the queue must not rely on the reading for the spacing.
 ### Turnstile and visitor limits
 
+- Done in C3 (26.11.2026; bot protection is ALTCHA, not Turnstile, owner decision of 26.11.2026): the start budget (20 per hour, 60 per UTC day) and the scan limits (5 per hour, 15 per day) stay as they were, and so does the rule of the day cap; status, report, cancel and challenge got limits of their own in the API Worker (`docs/decisions.md`, C3). The three items below are kept for the record.
 - (Review of fix-a5) The start budget (20 per hour, 60 per UTC day) and the rule that after the queue's day cap even an address with a cached report gets 503 are looked at again with Turnstile in stage C. B2: the answer 429 `rate-limited` has the new value `limit: starts`; after the day cap the scan screen shows "heute ausgelastet" also for an address someone checked today.
   - Why before the launch: Fedor asked to look at the start budget and at the day-cap rule again together with Turnstile in stage C, and real traffic will meet both.
 - (Review of fix-a6) Stage C, with Turnstile (Fedor's answers before fix-a6): the start budget of 20 per hour and 60 per UTC day per visitor (cached answers included), and the rule that after the queue's daily limit "heute ausgelastet" is also the answer for an address with a cached report.
   - Why before the launch: Fedor's answers before fix-a6 put the review of the start budget and of the day-cap rule into stage C with Turnstile.
 - (B2 part 2) `POST /api/scans/{id}/cancel` has no visitor limit of its own: each call is one Worker request and one request to the queue object. Look at it with Turnstile in stage C, together with the status requests.
   - Why before the launch: A public call without a limit of its own costs one Worker request and one queue-object request each, and the item itself names Turnstile in stage C.
+- (C3) The limits of status, report, cancel and challenge are token buckets in the memory of each isolate of the API Worker: they brake one client that floods, but Cloudflare may run several isolates in several places, so a client can get more. Look at the real traffic after the launch (how many isolates, how many 429); a strict count would need the queue object (a request each) or D1 (a write each, beyond the budget).
+  - Why before the launch: the limits are a new defence of the free requests of the queue object, measured only in unit tests so far.
+- (C3) The lab drivers that start scans on Cloudflare (`scanner/src/local/e2e-lab.ts`, `c1-lab.ts`, `cpu-lab.ts`) do not send an ALTCHA solution yet, and the lab scan Worker needs `ALTCHA_HMAC_KEY` (from `worker/.dev.vars`, never printed): C9 adds `fetchAltchaPayload` of `@website-check/scanner/altcha-client` to their starts (the integration tests and `self-scan` already use it) and measures the API Worker's CPU of the start with a solution and of `/api/challenge` (at most 8 ms).
+  - Why before the launch: the lab measurements of C9 need starts with a solution, and the brief asks for the CPU of the start with ALTCHA.
+- (C3) The time of a solution on a real slow phone is not measured: Chrome's throttling does not reach web workers, so the slow phone is emulated (the page 4×, the workers' work 4×; median 745 ms). Look at it once on a real phone after the launch (the form says nothing about the time; a visitor sees "Prüfung wird gestartet.").
+  - Why before the launch: the difficulty is calibrated on an emulation; a phone much slower than four times the laptop would wait longer than 1.5 s.
 
 ### Deploy and configuration
 
@@ -36,6 +43,8 @@ Postponed work, split for the brief of stage C ("launch readiness") into three s
   - Why before the launch: The first deploy needs the real D1 database, which only Fedor can create.
 - C: Fedor sets the secret `RATE_LIMIT_SECRET` (at least 32 random characters) on the scan Worker, which runs the start of a scan since A5 part 5 (`npx wrangler secret put RATE_LIMIT_SECRET -c worker/wrangler.scanner.jsonc`), before the first deploy; without it no scan starts. Locally it is in `worker/.dev.vars`.
   - Why before the launch: Without RATE_LIMIT_SECRET on the scan Worker no scan starts, so the live service would not work.
+- (C3) Fedor sets the secret `ALTCHA_HMAC_KEY` (at least 32 random characters, another value than `RATE_LIMIT_SECRET`) on the scan Worker before the first deploy (`npx wrangler secret put ALTCHA_HMAC_KEY -c worker/wrangler.scanner.jsonc`); without it no challenge and no start (503). Locally `dev:local` and the tests make a random one; `worker/.dev.vars` needs it for the lab of C9.
+  - Why before the launch: without the key no visitor can start a check.
 - (Review of fix-a2) The real D1 database (stage C) needs all five migrations, `0001_initial.sql`, `0002_scan_mode.sql`, `0003_rate_daily.sql` (fix-a4), `0004_rate_state.sql` and `0005_scans_in_progress.sql` (fix-a5); `wrangler d1 migrations apply` runs them in order.
   - Why before the launch: The real D1 database of the first deploy needs all five migrations applied in order.
 
@@ -62,9 +71,9 @@ Postponed work, split for the brief of stage C ("launch readiness") into three s
   - Why before the launch: The "So prüfen wir" page is a stage C page and must say that scripts delayed until the first interaction are not seen, so a clean report is not read as proof.
 - (B1) Stage C (confirmed by Fedor on 24.11.2026): a German 404 page (not designed; the static export has the default page of Next.js, in English). Also stage C: a description meta tag for the home page (new copy, a draft).
   - Why before the launch: Fedor confirmed both for stage C; without them visitors get the default English 404 page of Next.js and a home page without a description.
-- (B2 part 2) Without JavaScript the scan screen shows the waiting rows and an empty status line, and the form reloads the home page. Stage C: a `<noscript>` line, or a form that works without script.
+- Done in C3 (26.11.2026): a `<noscript>` line under the form and under the empty status line of the scan screen (drafts, `docs/content-drafts.md`, "Session C3"). (B2 part 2) Without JavaScript the scan screen shows the waiting rows and an empty status line, and the form reloads the home page. Stage C: a `<noscript>` line, or a form that works without script.
   - Why before the launch: The item names stage C, and a visitor without JavaScript otherwise gets a dead scan screen and a form that reloads the home page.
-- (B2 part 3) The form shows nothing while a start waits for its answer (up to 10 s; usually under a second): the button only refuses a second press. A pending state ("Prüfung wird gestartet") is not in the design; look at it with the lead form of stage C.
+- Done in C3 (26.11.2026): "Prüfung wird gestartet." in a status region of its own while the challenge is solved and the start is answered, the button `aria-disabled`; example page `/beispiel/formular/gestartet`; Fedor looks at it before the merge. (B2 part 3) The form shows nothing while a start waits for its answer (up to 10 s; usually under a second): the button only refuses a second press. A pending state ("Prüfung wird gestartet") is not in the design; look at it with the lead form of stage C.
   - Why before the launch: The item names the lead form of stage C as the place to look at the waiting state of the form.
 - (B4 part 2) The help block of a printed report has no button (print styles); its text ends with "Antwort per E-Mail." without the address of the form. Stage C, when the lead form exists, can print its address.
   - Why before the launch: The item names stage C: a printed report that says "Antwort per E-Mail." without an address is incomplete once the lead form exists.
