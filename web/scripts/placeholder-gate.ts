@@ -9,8 +9,23 @@ import { findPlaceholders, ownerProblems, ownerWarnings } from '../lib/owner-che
 
 export const OWNER_FILE = 'web/content/owner.json';
 
-/** The sources of the legal pages (relative to the repository), searched as text; the owner file is read as data. */
-export const LEGAL_SOURCES = ['web/content', 'web/lib/legal-texts.ts', 'web/components/legal', 'web/app/impressum', 'web/app/datenschutz', 'web/app/barrierefreiheit'] as const;
+/**
+ * The sources of the legal pages (relative to the repository), searched as text; the owner file is read as data. Since
+ * session C6 also those of "So prüfen wir", "Für Agenturen" (which shows the e-mail address of the owner file) and the
+ * 404 page.
+ */
+export const LEGAL_SOURCES = [
+  'web/content',
+  'web/lib/legal-texts.ts',
+  'web/lib/info-texts.ts',
+  'web/components/legal',
+  'web/app/impressum',
+  'web/app/datenschutz',
+  'web/app/barrierefreiheit',
+  'web/app/methode',
+  'web/app/agenturen',
+  'web/app/not-found.tsx',
+] as const;
 
 /** The files of a folder (recursively), the path itself when it is a file, none when it does not exist. */
 async function filesOf(path: string): Promise<string[]> {

@@ -3,8 +3,9 @@
 // D1, no Cloudflare account), a scan of the site's own address through the API, as the form starts it, and the report
 // read back. Checked: every security header but HSTS counts (HSTS and HTTPS only after the deploy: a browser and our
 // scanner ignore HSTS over http://), 0 third-party services, 0 violations of the accessibility checks, no system
-// detected falsely, and since session C4 the three legal links found with no manual check left for them. The report
-// goes to local/self-scan/report.json.
+// detected falsely, and since session C4 the three legal links found with no manual check left for them. Since session
+// C6 an unknown address answers the German 404 page with status 404 and its CSP, and /methode and /agenturen exist. The
+// report goes to local/self-scan/report.json.
 //
 //   npm run self-scan            builds web/ first
 //   node web/scripts/self-scan.ts --no-build
@@ -12,8 +13,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fetchAltchaPayload } from '@website-check/scanner/altcha-client';
 import type { Report } from '@website-check/scanner/report';
+import { pageCsp } from '../../worker/src/api/site-headers.ts';
 import { ROOT } from './browser-setup.ts';
 import { startDevSite } from './dev-local.ts';
+import { inlineHashes } from './security-headers.ts';
 
 const PORT = 8787;
 const site = await startDevSite({ build: !process.argv.includes('--no-build'), self: true, port: PORT });
@@ -88,6 +91,28 @@ try {
   console.log(`Headers of the home page through wrangler dev: ${pageHeaders.map(([k, v]) => `${k} ${v === null ? 'MISSING' : `${v.length} chars`}`).join(', ')}`);
   for (const [k, v] of pageHeaders) if (v === null) problems.push(`the home page has no ${k}`);
   if ((home.headers.get('content-security-policy') ?? '').includes(',')) problems.push('the home page has two CSPs (the rule /* and its own)');
+  // Session C6: an unknown address, also below a folder, answers the German 404 page with status 404 (Workers Static
+  // Assets, `not_found_handling: "404-page"`) and the headers of the rule /*, whose CSP allows exactly the inline scripts
+  // and styles of that page; the links of the header lead to the pages of C6.
+  for (const path of ['/gibt-es-nicht', '/ordner/gibt-es-nicht']) {
+    const missing = await fetch(`${site.origin}${path}`);
+    const html = await missing.text();
+    const csp = missing.headers.get('content-security-policy');
+    const title = /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? null;
+    console.log(`An unknown address ${path}: status ${missing.status}, title ${title ?? 'none'}, CSP ${csp === null ? 'MISSING' : `${csp.length} chars`}`);
+    if (missing.status !== 404) problems.push(`${path} answered ${missing.status}, not 404`);
+    if (title !== 'Seite nicht gefunden, Website-Check DE' || !/<html lang="de"/.test(html)) problems.push(`${path}: not the German 404 page`);
+    if (csp === null || csp !== pageCsp(inlineHashes(html))) problems.push(`${path}: the CSP is not the one of the 404 page`);
+    for (const [k] of pageHeaders) if (missing.headers.get(k) === null) problems.push(`${path} has no ${k}`);
+    if (!html.includes('href="/methode"') || !html.includes('href="/agenturen"')) problems.push(`${path}: the header does not link to /methode and /agenturen`);
+  }
+  for (const path of ['/methode', '/agenturen']) {
+    const page = await fetch(`${site.origin}${path}`);
+    const html = await page.text();
+    console.log(`${path}: status ${page.status}, CSP ${page.headers.get('content-security-policy') === pageCsp(inlineHashes(html)) ? 'its own' : 'WRONG'}`);
+    if (page.status !== 200) problems.push(`${path} answered ${page.status}`);
+    if (page.headers.get('content-security-policy') !== pageCsp(inlineHashes(html))) problems.push(`${path}: the CSP is not its own`);
+  }
 } catch (error) {
   problems.push(String(error));
 } finally {

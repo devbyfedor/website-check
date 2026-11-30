@@ -1456,6 +1456,171 @@ Wenn Sie auf eine Barriere stoßen, schreiben Sie uns bitte eine E-Mail an {E-Ma
 Letzte Zeile: Stand: November 2026
 
 
+## Session C6 (30.11.2026): "So prüfen wir", "Für Agenturen", the 404 page, the description meta tags
+
+The page "So prüfen wir" (`/methode`, the first link of the header; the reference links to `#methode`), the page "Für Agenturen" (`/agenturen`, the last link of the header; the reference links to `#agenturen`), the German 404 page (`web/out/404.html`, which Workers Static Assets serve for an unknown address with status 404), and the description meta tags of the home page and the BFSG page. **Every text below is a draft written by the agent**, for Fedor and the native speaker of stage C. Pages without design, built from the components of the reference as the legal pages of C4 (header and main navigation, the heading, lead, box headings and lists of `bfsg.html`, its box "Wie barrierefrei ist Ihre Seite?" with the button "Website prüfen", the footer); Fedor looks at them before the merge.
+
+The texts live in `web/lib/info-texts.ts`; a unit test (`web/test/info-pages.test.tsx`) checks that every text stands below word for word, that no forbidden word of product rule 4 and no "fehlt" is in them, and that every number of "So prüfen wir" is the one of the code (`METHOD_FACTS`: the observation of `CAPTURE_SETTINGS`, the window, the 95 services of the rules data, axe-core 4.14.1 and its seven rules, the cache of 24 hours, the 30 days, the visitor limits). The paragraph of the observation is the sentence of session C2 word for word (Fedor, message of C6). Values in braces come from the owner file (`{email}`, a placeholder until Fedor fills it in).
+
+- Status: Entwurf (every text of this section)
+
+### Where each statement of "So prüfen wir" comes from (checked by a second reader against the code, 22 points; the changes it asked for are in the texts below)
+
+- Only the homepage and the Impressum, the Impressum only through a link of the homepage (no guessed address), the Datenschutzerklärung never opened: `scanner/src/legal/links.ts`, `scanner/src/analyzers/legal.ts`, brief A4.
+- Chromium of Browser Run on Cloudflare; German, Berlin, 1440 × 900, the user agent of Chrome on Windows: `scanner/src/capture/settings.ts`, `worker/src/capture/emulation.ts`; a fresh browser context for every check, so no cookies of earlier visits: `worker/src/capture/visit.ts`, `cdp-events.ts`, `scanner/src/local/playwright-capture.ts`.
+- No click, no scrolling, no menus, no forms, no mouse: no such call in `scanner/src` and `worker/src` (the page scripts only read); product rule 1.
+- The banner time only for known consent tools, only in the Zeitschnitt, never the base of a finding: `scanner/data/consent-tools.json`, `scanner/src/analyzers/third-party.ts`, `web/lib/report-view.ts`.
+- The observation (3 s at least, 1.5 s without a request after the load event, 15 s at most): `CAPTURE_SETTINGS`, `networkQuietNow`; the sentence of session C2.
+- In the Impressum only text and links: `scanner/src/legal/impressum-capture.ts` (no request list, no axe); the analysis of services uses the requests of the homepage only.
+- Services: first party by registrable domain (`scanner/src/domain/`), 95 services, unknown servers as "unbekannter Dienst" with a manual check (`third-party-unknown`).
+- The classes and their examples: `scanner/data/third-party-services.json` and `docs/rules-sources.md` (analytics, tag manager, advertising, social pixels, Hotjar and Clarity `consent-required`; maps, videos, social embeds and six of eight chat widgets `usually-consent`; Matomo Cloud, Plausible and the other analytics without a specific source, review widgets, captchas, payment and the CDNs `grey-zone`, a hint without risk).
+- The statement link is looked for on the homepage and, when it is missing or unsure there, in the Impressum: `scanner/src/analyzers/legal.ts`.
+- Accessibility: seven rules of axe-core 4.14.1 for six kinds of error, the homepage only, every iframe left out (`iframes: false`): `scanner/src/a11y/`.
+- Security: HTTPS, the redirect, the five headers of the homepage: `scanner/src/analyzers/security.ts`.
+- System: the fingerprints of `scanner/src/platform/fingerprints.ts` (source, headers, requests); the tab of the detected system selected (`web/lib/report-detail-view.ts`).
+- Unsure is "bitte manuell prüfen", mostly in the list "Bitte selbst prüfen"; a manual point with a risk (the Impressum link not found) is a card: `scanner/src/report/build.ts`, `web/lib/report-detail-view.ts`.
+- The country: the queue object in the EU jurisdiction (`worker/src/app.ts`), the place read once per browser session, a browser shared by checks that run close together (`worker/src/capture/visit.ts`, `worker/src/queue/object.ts`); the countries of the measurements (`docs/measurements/a2.md`, `a3.md`, `a5.md`, `c1.md`); the example of the advertising requests in 2 of 3 checks from Italy and 0 of 5 visits from the laptop in Germany (`docs/measurements/a2.md`).
+- The quick check: `scanner/src/quick/quick-capture.ts`, `worker/src/queue/core.ts`, the note of the report (`web/lib/report-texts.ts`).
+- The cache reuses a check with the browser (state `complete` or `blocked`) of the last 24 hours, not a quick, failed or refused one ("in der Regel"): `CACHE_CONDITION`, `worker/src/db/store.ts`; the link, noindex and the 30 days: `docs/content-drafts.md`, "Session C4".
+- "Für Agenturen": the limits count new scans (5 an hour, rolling, and 15 a UTC day) by the address of the connection (IPv4, or the first 56 bits of IPv6): `worker/src/api/rate-limit.ts`; the copy button, the PDF and the tabs of five systems: the report.
+
+### Open points for Fedor and the review
+
+- "Für Agenturen" is a product page: what it offers (nothing beyond the free check), what it does not ("Eine Überwachung mehrerer Websites, Zugänge für Teams oder Berichte mit Ihrem Logo") and the contact by e-mail are Fedor's to decide. It promises nothing for later.
+- The URLs `/methode` and `/agenturen` keep the words of the anchors of the reference.
+- "etwa 30 Sekunden" is the figure of the reference (start.html), not a measurement; a check in the queue can take longer.
+- Words for the native speaker: "Prüfprogramm" is avoided ("Das Programm, das unsere Prüfungen steuert"), "HTTP-Headern", "Programmdateien" for the files of a CDN, "Internetanschluss" for the address of the connection.
+
+### The texts
+
+#### Page /methode
+
+- Title: So prüfen wir, Website-Check DE
+- Description: Wie Website-Check DE Startseite und Impressum prüft: ohne Klick und ohne Einwilligung, was wir messen, wie wir fremde Dienste einstufen und was die Prüfung nicht sieht.
+- Heading: So prüfen wir
+- Lead: Ein echter Browser besucht Ihre Startseite und Ihr Impressum wie jemand, der zum ersten Mal auf Ihre Seite kommt. Er klickt nichts an. Was dabei geschieht, halten wir fest und werten es aus.
+
+##### Was wir besuchen
+
+Wir prüfen zwei Seiten: Ihre Startseite und Ihr Impressum. Das Impressum öffnen wir nur, wenn Ihre Startseite darauf verlinkt. Andere Seiten Ihrer Website, etwa Unterseiten, Ihren Shop oder Ihre Datenschutzerklärung, öffnen wir nicht.
+
+Unser Browser ist ein Chromium und läuft in einem Rechenzentrum von Cloudflare. Er ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin, ein Fenster von 1440 × 900 Pixeln. Ihrer Seite gegenüber tritt er als Chrome unter Windows auf. Cookies von früheren Besuchen bringt er nicht mit.
+
+##### Ohne Klick und ohne Einwilligung
+
+Unser Browser klickt nichts an, auch nicht im Einwilligungsbanner. Er scrollt nicht, öffnet keine Menüs und füllt keine Formulare aus. Jede Anfrage an einen fremden Server, die wir sehen, hat Ihre Seite also gesendet, bevor jemand zugestimmt hat.
+
+Wann das Einwilligungsbanner erscheint, erkennen wir bei bekannten Einwilligungstools. Der Bericht zeigt diese Zeit im Zeitschnitt A–A. Einen Fund stützen wir nie allein auf sie.
+
+##### Wie lange wir hinsehen
+
+Wir beobachten Ihre Startseite mindestens 3 Sekunden lang und danach so lange, bis 1,5 Sekunden lang keine Anfrage mehr läuft, höchstens 15 Sekunden. Dienste, die Ihre Seite erst später lädt, sieht unsere Prüfung nicht. Ein Bericht ohne fremde Dienste heißt deshalb nicht, dass Ihre Seite nie welche lädt.
+
+Im Impressum lesen wir nur Text und Links. Fremde Dienste und Barrierefreiheit prüfen wir dort nicht.
+
+##### Was wir messen
+
+- Fremde Dienste: Jede Anfrage Ihrer Startseite an einen Server, der nicht zur Domain Ihrer Website gehört, ordnen wir einem Dienst zu. Unsere Liste kennt derzeit 95 Dienste.
+- Pflichtangaben: ob Ihre Startseite auf Impressum und Datenschutzerklärung verlinkt; im Impressum Anschrift, E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr; ob Ihre Startseite oder Ihr Impressum auf eine Erklärung zur Barrierefreiheit verlinkt.
+- Barrierefreiheit: die sechs häufigsten Fehler auf Ihrer Startseite, also zu geringer Textkontrast, Bilder ohne Beschreibung, Formularfelder ohne Beschriftung, Links und Schaltflächen ohne Namen und eine fehlende oder ungültige Angabe der Sprache. Dafür nutzen wir sieben Regeln von axe-core 4.14.1.
+- Sicherheit: ob Ihre Startseite verschlüsselt ausgeliefert wird (https://), ob http:// auf https:// weiterleitet und ob die Startseite fünf Sicherheits-Header sendet: Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy und Permissions-Policy.
+- System: ob Ihre Website mit WordPress (auch mit WooCommerce), Shopify, Shopware, Wix oder Jimdo gebaut ist. Das erkennen wir an Merkmalen im Quelltext, in den HTTP-Headern und in den Anfragen. Bei den Anleitungen im Bericht ist dann dieses System ausgewählt.
+
+##### Wie wir fremde Dienste einstufen
+
+Jeder Dienst unserer Liste ist eingestuft, und jede Einstufung hat eine Quelle: ein Gerichtsurteil, eine Orientierungshilfe der Datenschutzbehörden, den Gesetzestext oder die Dokumentation des Anbieters. Wo keine Quelle einen Dienst eindeutig einordnet, gilt er als Graubereich.
+
+- Google Fonts von Servern von Google: Dazu gibt es ein Urteil (Landgericht München I, 20.01.2022, 3 O 17493/20).
+- Einwilligung nötig: zum Beispiel Google Analytics, der Google Tag Manager, Werbedienste, Pixel sozialer Netzwerke und Aufzeichnungen von Besuchen wie Hotjar.
+- Meist Einwilligung nötig: Karten, eingebettete Videos, Beiträge aus sozialen Netzwerken und die meisten Chat-Fenster.
+- Graubereich: etwa öffentliche Server für Programmdateien wie jsDelivr, unpkg oder cdnjs, Captchas, Zahlungsdienste, Bewertungs-Widgets und Statistikdienste wie Matomo Cloud. Das ist ein Hinweis, kein Fund mit Risiko.
+- Nicht markiert: Ihre eigenen Server und Ihr Einwilligungstool.
+
+Einen Server, den unsere Liste nicht kennt, nennt der Bericht als unbekannten Dienst und bittet Sie, selbst nachzusehen.
+
+##### Wenn wir unsicher sind
+
+Was die Prüfung nicht sicher feststellen kann, nennt der Bericht „bitte manuell prüfen“ und nie einen Fehler, meist in der Liste „Bitte selbst prüfen“. Das gilt etwa für eine E-Mail-Adresse, die als Bild im Impressum steht, oder für Text auf einem Foto, dessen Kontrast sich nicht messen lässt. Ein unsicherer Punkt mit Risiko, etwa ein Link zum Impressum, den wir nicht finden, steht weiter oben als eigene Karte.
+
+Der Bericht beschreibt technische Fakten und das allgemeine Risiko. Wir sagen Ihnen auch, wenn ein Gesetz für Sie nicht gilt, etwa im BFSG-Check. Der Bericht ist keine Rechtsberatung und kein vollständiges Audit.
+
+##### Was die Prüfung nicht sieht
+
+- Andere Seiten als Ihre Startseite und Ihr Impressum.
+- Skripte, die eine Seite erst nach dem ersten Klick, dem ersten Scrollen oder der ersten Mausbewegung lädt, etwa mit der Funktion „JavaScript verzögern“ mancher Caching-Plugins. Unser Browser scrollt nicht und bewegt keine Maus, deshalb laufen diese Skripte bei uns in der Regel nicht. Echte Besucher können sie auslösen, bevor sie im Banner etwas gewählt haben.
+- Dienste, die Ihre Seite erst nach unserer Beobachtung lädt (siehe oben).
+- Inhalte, die erst beim Scrollen nachgeladen werden, etwa Videos oder Karten weiter unten auf der Seite.
+- Inhalte, die erst ein Klick zeigt, etwa in Menüs, Reitern oder aufklappbaren Bereichen.
+- Ob Ihr Einwilligungsbanner eine Ablehnung richtig umsetzt. Dafür müssten wir klicken.
+- Eingebettete Bereiche (iframes), auch Ihre eigenen, bei der Barrierefreiheit: Diese Prüfung gilt nur für die Startseite selbst.
+- Alles, was ein vollständiges Audit der Barrierefreiheit ausmacht, etwa die Bedienung mit der Tastatur, die Arbeit mit einem Screenreader und verständliche Texte. Sechs Fehlerarten sind nur ein Ausschnitt.
+
+Manche Websites lassen automatische Besuche nicht durch. Dann sagt der Bericht das und zeigt keine Funde.
+
+##### Aus welchem Land wir prüfen
+
+Das Programm, das unsere Prüfungen steuert, läuft bei Cloudflare in der EU. In welchem Rechenzentrum der Browser startet, entscheidet Cloudflare bei jedem Start des Browsers; Prüfungen kurz nacheinander können sich einen Browser teilen. Bei unseren Messungen lag er in verschiedenen Ländern der EU, etwa in den Niederlanden, in Italien, in Österreich und in Schweden, nicht in Deutschland. Der Bericht nennt das Land unter „Aufgerufen aus“.
+
+Ihre Seite sieht also einen Besucher aus diesem Land, auch wenn Sprache und Zeitzone deutsch eingestellt sind. Manche Dienste verhalten sich je nach Land anders: Auf einer Website sendete ein Analysedienst bei unseren Prüfungen aus Italien meist Anfragen für Werbefunktionen, bei Besuchen von einem Rechner in Deutschland nicht. Ein Besucher aus Deutschland kann deshalb andere Anfragen auslösen als unser Browser.
+
+##### Schnellprüfung ohne Browser
+
+Unser Browser darf jeden Tag nur eine begrenzte Zeit laufen. Ist sie aufgebraucht, machen wir eine Schnellprüfung: Wir lesen nur den Quelltext von Startseite und Impressum, so wie Ihr Server ihn ausliefert. Fremde Dienste und Barrierefreiheit sind dann nicht geprüft, und der Bericht sagt das. Die vollständige Prüfung ist am nächsten Tag wieder möglich.
+
+##### Ihr Bericht
+
+Hat unser Browser dieselbe Adresse in den letzten 24 Stunden geprüft, zeigen wir in der Regel diesen Bericht, statt sie noch einmal zu prüfen.
+
+Ihren Bericht kann jeder lesen, der seinen Link kennt. Suchmaschinen bitten wir, ihn nicht aufzunehmen. Nach 30 Tagen löschen wir ihn. Mehr dazu steht in der [Datenschutzerklärung](/datenschutz).
+
+Last line: Stand: November 2026
+
+#### Page /agenturen
+
+- Title: Für Agenturen, Website-Check DE
+- Description: Website-Check DE für Agenturen: Websites Ihrer Kunden kostenlos prüfen, Berichte per Link teilen, Anleitungen für WordPress, Shopify, Shopware, Wix und Jimdo.
+- Heading: Für Agenturen
+- Lead: Sie betreuen Websites für Kunden? In etwa 30 Sekunden sehen Sie, welche fremden Dienste eine Startseite vor der Einwilligung lädt, welche Pflichtangaben wir finden und wo es Barrieren gibt.
+
+##### Was Sie heute schon tun können
+
+- Websites prüfen, kostenlos und ohne Anmeldung.
+- Den Bericht per Link weitergeben oder als PDF speichern. Der Link funktioniert bis 30 Tage nach der Prüfung.
+- Die Liste der fremden Dienste mit einem Klick kopieren, etwa für die Datenschutzerklärung Ihrer Kunden.
+- Die Anleitungen nach System lesen: WordPress, Shopify, Shopware, Wix und Jimdo.
+
+##### Was es nicht gibt
+
+- Eine Prüfung der ganzen Website: Wir prüfen Startseite und Impressum.
+- Eine neue Prüfung derselben Adresse, solange ein Bericht unseres Browsers nicht älter als 24 Stunden ist: Bis dahin zeigen wir diesen Bericht.
+- Mehr als 5 neue Prüfungen pro Stunde und 15 pro Tag von einem Internetanschluss aus (der Tag endet um 0 Uhr UTC).
+- Eine Überwachung mehrerer Websites, Zugänge für Teams oder Berichte mit Ihrem Logo.
+
+Wie die Prüfung arbeitet und wo ihre Grenzen liegen, steht unter [So prüfen wir](/methode).
+
+##### Kontakt
+
+Fragen oder Wünsche als Agentur? Schreiben Sie uns eine E-Mail an {email}. Wir antworten per E-Mail.
+
+Last line: Stand: November 2026
+
+#### Page /404
+
+- Title: Seite nicht gefunden, Website-Check DE
+- Heading: Seite nicht gefunden
+- Lead: Unter dieser Adresse gibt es bei uns keine Seite. Vielleicht ist der Link veraltet oder unvollständig.
+
+#### The box under the text of the three pages 
+- Heading: Ihre Website prüfen
+- Text: Startseite und Impressum, etwa 30 Sekunden, kostenlos.
+- Button: Website prüfen
+
+#### Description meta tags 
+- Home page (/): Kostenlose Schnellprüfung Ihrer Website: fremde Dienste vor der Einwilligung, Pflichtangaben, Barrierefreiheit und Sicherheit, mit Anleitung für Ihr System.
+- BFSG page (/bfsg): Gilt das Barrierefreiheitsstärkungsgesetz (BFSG) für Ihre Website? Drei Fragen, eine klare Antwort, auch zur Ausnahme für Kleinstunternehmen.
+- /methode: Wie Website-Check DE Startseite und Impressum prüft: ohne Klick und ohne Einwilligung, was wir messen, wie wir fremde Dienste einstufen und was die Prüfung nicht sieht.
+- /agenturen: Website-Check DE für Agenturen: Websites Ihrer Kunden kostenlos prüfen, Berichte per Link teilen, Anleitungen für WordPress, Shopify, Shopware, Wix und Jimdo.
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/
