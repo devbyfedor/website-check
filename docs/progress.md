@@ -1621,7 +1621,7 @@ Fedor's answers to the three questions of C3 and his additions to C4 are in `doc
 
 ## C6: "So prüfen wir", "Für Agenturen", the German 404 page, description meta tags (30.11.2026)
 
-Branch `c6-pages`, **not merged** (Fedor looks at the pages first; the brief of stage C, C6). `c4-legal` is merged into `main` (cb46a66, a real merge) after the standard checks. Session time: about 1 hour 30 minutes (about 21:30 to 23:00). No Cloudflare, no listed site opened, no deploy, nothing pushed. One helper (Sonnet), read-only with Read, Grep and Glob: a second reader of every statement of the new pages against the code (22 points; it ran while the checks of `c4-legal` ran, which it did not touch); none during the final run.
+Branch `c6-pages`, **not merged** (Fedor looks at the pages first; the brief of stage C, C6). `c4-legal` is merged into `main` (cb46a66, a real merge) after the standard checks. Session time: about 1 hour 15 minutes (about 21:30 to 22:45). No Cloudflare, no listed site opened, no deploy, nothing pushed. One helper (Sonnet), read-only with Read, Grep and Glob: a second reader of every statement of the new pages against the code (22 points; it ran while the checks of `c4-legal` ran, which it did not touch); none during the final run.
 
 Fedor's answers to the three questions of C4, his rule for the point "build:web passes" while the owner file holds placeholders, and the rules of C6 are in `docs/decisions.md` (owner decisions of 30.11.2026); the facts about Cloudflare of C4 go to C7 and the deploy command to C9 (`docs/backlog.md`).
 
