@@ -36,7 +36,8 @@ const WORK = value('--work', 4);
 const KEY = randomBytes(32).toString('hex');
 
 if (!args.includes('--no-build')) {
-  const build = spawnSync('npm run build:web', { cwd: ROOT, stdio: 'inherit', shell: true });
+  // Session C4: the draft build (the production build that only lists the placeholders of the owner file).
+  const build = spawnSync('npm run build:web:draft', { cwd: ROOT, stdio: 'inherit', shell: true });
   if (build.status !== 0) process.exit(1);
 }
 

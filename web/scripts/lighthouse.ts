@@ -30,7 +30,8 @@ const ID_EXAMPLE = 'lighthouseberichtbeispielaa';
 const ID_CUT = 'lighthouseberichtgekuerztaa';
 
 if (!args.includes('--no-build')) {
-  const build = spawnSync('npm run build:web', { cwd: ROOT, stdio: 'inherit', shell: true });
+  // Session C4: the draft build (the production build that only lists the placeholders of the owner file).
+  const build = spawnSync('npm run build:web:draft', { cwd: ROOT, stdio: 'inherit', shell: true });
   if (build.status !== 0) process.exit(1);
 }
 
@@ -65,6 +66,10 @@ const PAGES = [
   { name: 'pruefung', path: `/pruefung?id=${ID_EXAMPLE}` },
   { name: 'bericht', path: `/bericht?id=${ID_EXAMPLE}` },
   { name: 'bericht-gekuerzt', path: `/bericht?id=${ID_CUT}` },
+  // Session C4: the three legal pages.
+  { name: 'impressum', path: '/impressum' },
+  { name: 'datenschutz', path: '/datenschutz' },
+  { name: 'barrierefreiheit', path: '/barrierefreiheit' },
 ].filter((p) => only === null || only.includes(p.name));
 
 const FORMS = {

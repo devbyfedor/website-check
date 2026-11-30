@@ -1,10 +1,11 @@
 # Website-Check DE: brief for stage C (launch readiness)
 
-**Status:** v1 of the stage C brief, written on 26 November 2026 from Fedor's answers in the chat. Points marked "(proposed)" were suggested by Claude in the chat and stand unless Fedor changes them. Stage C: in progress (C1 and C2 done on 26.11.2026).
+**Status:** v1 of the stage C brief, written on 26 November 2026 from Fedor's answers in the chat. Points marked "(proposed)" were suggested by Claude in the chat and stand unless Fedor changes them. Stage C: in progress (C1 and C2 done on 26.11.2026, C3 on 27.11.2026).
 
 **Log**
 - 26.11.2026: written. Sessions C1 (measurements on Cloudflare) and C2 (fixes from the measurements) ran before this brief existed; they are listed below.
 - 26.11.2026: C1 and C2 done (both merged into `main`). Stage C continues with C3.
+- 27.11.2026: C3 done (merged into `main` at the start of C4). C4 is on its branch until Fedor has looked at the three pages.
 
 Read this file completely before every stage C session, together with `docs/brief.md` (brief v1) and `design/README.md`. Brief v1 still applies in full: context, owner decisions, product rules, architecture, test sites, process, boundaries and the report format. This file adds the decisions, sessions and merge conditions of stage C. Where the two differ, this file wins for stage C. The session message tells you which session to do. Do that session and only that session.
 

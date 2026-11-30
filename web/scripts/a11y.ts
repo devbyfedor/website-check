@@ -39,7 +39,10 @@ const AXE_FILE = join(ROOT, 'node_modules', 'axe-core', 'axe.min.js');
 // `bfsg` (session B5 part 1): the BFSG scheme. Tab is also walked with all three questions open; every path and "Neu
 // beginnen" are taken by keyboard in the app and in the reference, and their states compared; axe and the contrast by
 // pixels run in the start state and at the end of each of the four paths.
-const PAGES: { name: string; path: string; reference: string; layers: boolean; midRun?: number; notBuilt?: string; tabs?: boolean; extraInApp?: string; bfsg?: boolean }[] = [
+// Session C4: the three legal pages have no reference (not designed, built from its components): Tab must reach every
+// control in document order with its ring, axe and the contrast by pixels as everywhere (a text under the required ratio
+// is a problem, as on the BFSG page), and no page may scroll sideways.
+const PAGES: { name: string; path: string; reference: string | null; layers: boolean; midRun?: number; notBuilt?: string; tabs?: boolean; extraInApp?: string; bfsg?: boolean }[] = [
   { name: 'start', path: '/', reference: 'start.html', layers: true },
   // The scan screen with the example of the reference (the example build, WC_EXAMPLES=1).
   { name: 'pruefung', path: '/pruefung/beispiel', reference: 'pruefung.html', layers: false, midRun: 3.3 },
@@ -47,6 +50,9 @@ const PAGES: { name: string; path: string; reference: string; layers: boolean; m
   { name: 'bericht', path: '/bericht/beispiel', reference: 'bericht.html', layers: false, tabs: true, extraInApp: 'article section[id^="fund-"]:not(#fund-1)' },
   // B5 part 1: the BFSG page.
   { name: 'bfsg', path: '/bfsg', reference: 'bfsg.html', layers: false, bfsg: true },
+  { name: 'impressum', path: '/impressum', reference: null, layers: false },
+  { name: 'datenschutz', path: '/datenschutz', reference: null, layers: false },
+  { name: 'barrierefreiheit', path: '/barrierefreiheit', reference: null, layers: false },
 ];
 
 // The BFSG page: the buttons in the order of the page (0 and 1 "Ja" and "Nein" of question 1, 2 and 3 of question 2, 4
@@ -684,11 +690,33 @@ async function main(): Promise<void> {
         const k = await newPage(browser, `${server.origin}${p.path}`, width, server.origin, true, 'none');
         const walk = await keyboard(k.page, label);
         const extra = p.extraInApp === undefined ? [] : await k.page.evaluate(idsInside, p.extraInApp);
+        let refWalk: { problems: string[]; stops: unknown[] } = { problems: [], stops: [] };
+        let act: { problems: string[]; done: string[] } = { problems: [], done: [] };
+        if (p.reference === null) {
+          // Session C4: a page without a reference. Every control in document order with its ring (keyboard()), and no
+          // scrolling sideways.
+          const wide = await k.page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, width: document.documentElement.clientWidth }));
+          if (wide.scroll > wide.width) problems.push(`${label}: the page scrolls sideways (${wide.scroll} px in a window of ${wide.width} px)`);
+          problems = problems.concat(walk.problems);
+          blocked += k.blocked.length;
+          await k.context.close();
+          const own = walk.stops as { id: string; text: string; ring: RingMeasure; ringCut: boolean }[];
+          console.log(
+            `  no reference (not designed): Tab stops ${own.length}, every control reached in document order: ${walk.problems.length === 0 ? 'yes' : 'NO'}; ` +
+              `width of the page ${wide.scroll} px in a window of ${wide.width} px; ring past the edge of the window right after Tab: ${own.filter((s) => s.ringCut).map((s) => s.id).join(', ') || 'none'}`,
+          );
+          for (const s of own) {
+            console.log(
+              `    ${s.id.padEnd(10)} ${JSON.stringify(s.text).padEnd(44)} ring ${s.ring.strong} px at >= 3:1 ` +
+                `(needs ${s.ring.required}), lowest ${s.ring.minStrongContrast}:1, median ${s.ring.medianContrast}:1`,
+            );
+          }
+        } else {
         const rk = await newPage(browser, `${server.origin}/__reference/${p.reference}`, width, server.origin, true, 'local');
         // Session texts-fix: the question cards of the reference dimmed as decided (Fedor, answer 1 of B5 part 1), so
         // that the look of the cards after every key is compared with the decided one.
         if (p.bfsg && (await rk.page.evaluate(decidedDimming, DIMMED_CARDS_CSS)) !== 3) throw new Error(`${label}: the three question cards of the reference were not found`);
-        const act = p.layers
+        act = p.layers
           ? await activation(k.page, label)
           : p.tabs
             ? await tabKeys(k.page, label)
@@ -701,7 +729,7 @@ async function main(): Promise<void> {
         await rk.page.reload({ waitUntil: 'networkidle' });
         await settle(rk.page);
         if (p.tabs) console.log(`  reference: the Tab stops of the WAI-ARIA tabs pattern in ${await rk.page.evaluate(tabsPattern)} tab list (only the selected tab and the panel)`);
-        const refWalk = await keyboard(rk.page, `reference ${label}`);
+        refWalk = await keyboard(rk.page, `reference ${label}`);
         const notBuilt = p.notBuilt === undefined ? [] : await rk.page.evaluate(idsInside, p.notBuilt);
         await rk.context.close();
         // The BFSG page with all three questions open: Tab reaches all six answer buttons, in the order of the reference.
@@ -750,6 +778,7 @@ async function main(): Promise<void> {
           );
         }
         for (const d of act.done) console.log(`  ${d}`);
+        }
 
         // axe-core with reduced motion (home: each layer and the focused field), then with motion after
         // every animation finished.
@@ -817,6 +846,9 @@ async function main(): Promise<void> {
         // texts-fix (Fedor, answer 1 of B5 part 1): also the text of a question card that cannot be answered yet; the
         // exemption of WCAG 1.4.3 for inactive components is disputed for the text of a question. The disabled buttons
         // themselves stay exempt: axe leaves disabled controls out of color-contrast.
+        if (p.reference === null) {
+          for (const t of textContrast.filter((x) => x.typical < x.required)) problems.push(`${label}: "${t.text}" ${t.typical}:1, needs ${t.required}`);
+        }
         if (p.bfsg) {
           const all: [string, TextContrast[]][] = [['start', textContrast], ...Object.entries(pathContrast)];
           for (const [state, list] of all) {
@@ -836,7 +868,7 @@ async function main(): Promise<void> {
         }
         let refRun: AxeSummary | null = null;
         let refContrast: TextContrast[] = [];
-        if (args.reference) {
+        if (args.reference && p.reference !== null) {
           const r = await newPage(browser, `${server.origin}/__reference/${p.reference}`, width, server.origin, true, 'local');
           refRun = await axe(r.page, 'reference, reduced motion', axeSource);
           refContrast = await contrastByPixels(r.page);

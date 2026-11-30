@@ -40,12 +40,15 @@ const MAX_BUCKETS = 10_000;
 export class VisitorLimiter {
   readonly #limits: Record<LimitKind, Bucket>;
   readonly #max: number;
+  /** The longest time a bucket of any kind needs to fill up from empty: a bucket unused that long is full. */
+  readonly #refillMs: number;
   /** In the order of their last use (a Map keeps the order of insertion; a used bucket is put back at the end). */
   readonly #buckets = new Map<string, { tokens: number; at: number }>();
 
   constructor(limits: Record<LimitKind, Bucket> = VISITOR_LIMITS, maxBuckets = MAX_BUCKETS) {
     this.#limits = limits;
     this.#max = maxBuckets;
+    this.#refillMs = Math.max(...Object.values(limits).map((l) => Math.ceil((l.capacity / l.perSecond) * 1000)));
   }
 
   /** Takes one token of the visitor's bucket of this kind at `now` (ms); a refusal says when the next token is there. */
@@ -55,6 +58,7 @@ export class VisitorLimiter {
     const last = this.#buckets.get(key);
     const tokens = last === undefined ? limit.capacity : Math.min(limit.capacity, last.tokens + (Math.max(0, now - last.at) / 1000) * limit.perSecond);
     this.#buckets.delete(key);
+    this.#dropFull(now);
     if (tokens < 1) {
       this.#buckets.set(key, { tokens, at: now });
       return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil((1 - tokens) / limit.perSecond)) };
@@ -67,6 +71,19 @@ export class VisitorLimiter {
   /** How many buckets are kept (tests). */
   get size(): number {
     return this.#buckets.size;
+  }
+
+  /**
+   * Session C4 (the Datenschutzerklärung): the buckets unused for the longest refill time (60 s with the limits of
+   * production) are full again, so they are dropped at the next call of any visitor (before, only above 10,000 buckets):
+   * a minute after a visitor's last call the key has no effect any more and goes with the next call to this isolate, at
+   * the latest with the isolate. The Map is in the order of the last use, so only its oldest entries are looked at.
+   */
+  #dropFull(now: number): void {
+    for (const [key, bucket] of this.#buckets) {
+      if (now - bucket.at < this.#refillMs) break;
+      this.#buckets.delete(key);
+    }
   }
 
   #prune(now: number): void {

@@ -5,8 +5,17 @@ const MAX_WIDTH: Record<SheetWidth, string> = {
   report: 'max-w-report',
 };
 
-// Footer of every page. The three pages it links to are built in stage C.
-export function SiteFooter({ width = 'page' }: { width?: SheetWidth }) {
+// The three legal pages of the footer (session C4; the reference links to #impressum, #datenschutz and #barrierefreiheit).
+export const FOOTER_LINKS = [
+  { href: '/impressum', text: 'Impressum' },
+  { href: '/datenschutz', text: 'Datenschutz' },
+  { href: '/barrierefreiheit', text: 'Erklärung zur Barrierefreiheit' },
+] as const;
+
+export type FooterPath = (typeof FOOTER_LINKS)[number]['href'];
+
+// Footer of every page. `current`: the legal page the visitor is on, marked with aria-current="page" (the look stays).
+export function SiteFooter({ width = 'page', current }: { width?: SheetWidth; current?: FooterPath }) {
   return (
     <footer className="border-t border-[rgba(242,246,255,0.25)]">
       <div
@@ -14,9 +23,11 @@ export function SiteFooter({ width = 'page' }: { width?: SheetWidth }) {
       >
         <span>Website-Check DE</span>
         <div className="flex flex-wrap gap-[22px]">
-          <a href="#impressum">Impressum</a>
-          <a href="#datenschutz">Datenschutz</a>
-          <a href="#barrierefreiheit">Erklärung zur Barrierefreiheit</a>
+          {FOOTER_LINKS.map((l) => (
+            <a key={l.href} href={l.href} {...(l.href === current ? { 'aria-current': 'page' as const } : {})}>
+              {l.text}
+            </a>
+          ))}
         </div>
       </div>
     </footer>

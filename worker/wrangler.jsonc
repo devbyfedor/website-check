@@ -31,8 +31,10 @@
     "run_worker_first": ["/api/*"]
   },
   // Hourly: delete the salts of earlier days and rate-limit events older than an hour, also without traffic,
-  // and end scans stuck for half an hour. Free plan; it runs only once the Worker is deployed.
-  "triggers": { "crons": ["0 * * * *"] },
+  // and end scans stuck for half an hour. Daily at 02:30 UTC (session C4): delete reports and leads older than
+  // 30 days (`purgeExpired`). Free plan; they run only once the Worker is deployed. `worker/src/app.ts` tells them
+  // apart by these strings (`HOURLY_CRON`, `DAILY_CRON`; a unit test compares them).
+  "triggers": { "crons": ["0 * * * *", "30 2 * * *"] },
   // The scan queue: the Durable Object of the scan Worker, in the EU jurisdiction (chosen in the code).
   "durable_objects": {
     "bindings": [{ "name": "SCAN_QUEUE", "class_name": "ScanQueueObject", "script_name": "website-check-scanner" }]

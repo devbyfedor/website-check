@@ -204,15 +204,28 @@ export async function endStuckScans(db: D1Database, now: number): Promise<number
 }
 
 /**
- * Deletes every scan created before `before` with its findings and hosts (ON DELETE CASCADE), and the
- * sites that have no scan left. The retention period is chosen by Fedor in stage C.
+ * Session C4 (owner decision of 26.11.2026, brief of stage C): reports are kept for 30 days, and so are the leads of the
+ * lead form (C5); the daily cron of the API Worker deletes what is older (`purgeExpired`).
  */
-export async function purgeBefore(db: D1Database, before: number): Promise<{ scans: number; sites: number }> {
-  // `changes` of the DELETE would include the rows deleted by the cascade, so the scans are counted first.
-  const [count, , sites] = await db.batch([
+export const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+
+/**
+ * Deletes every lead created before `before`, every scan created before it with its findings and hosts (ON DELETE
+ * CASCADE), and the sites that have no scan left. A newer lead of an older scan stays; its `scan_id` becomes null
+ * (ON DELETE SET NULL). One batch, so one transaction.
+ */
+export async function purgeBefore(db: D1Database, before: number): Promise<{ scans: number; sites: number; leads: number }> {
+  // `changes` of the DELETE of scans would include the rows deleted by the cascade, so the scans are counted first.
+  const [leads, count, , sites] = await db.batch([
+    db.prepare('DELETE FROM leads WHERE created_at < ?1').bind(before),
     db.prepare('SELECT COUNT(*) AS n FROM scans WHERE created_at < ?1').bind(before),
     db.prepare('DELETE FROM scans WHERE created_at < ?1').bind(before),
     db.prepare('DELETE FROM sites WHERE NOT EXISTS (SELECT 1 FROM scans WHERE scans.site_id = sites.id)'),
   ]);
-  return { scans: (count?.results[0] as { n?: number } | undefined)?.n ?? 0, sites: sites?.meta.changes ?? 0 };
+  return { scans: (count?.results[0] as { n?: number } | undefined)?.n ?? 0, sites: sites?.meta.changes ?? 0, leads: leads?.meta.changes ?? 0 };
+}
+
+/** The retention of the daily cron: everything created more than `RETENTION_MS` before `now`. */
+export function purgeExpired(db: D1Database, now: number): Promise<{ scans: number; sites: number; leads: number }> {
+  return purgeBefore(db, now - RETENTION_MS);
 }

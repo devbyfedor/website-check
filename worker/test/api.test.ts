@@ -402,7 +402,7 @@ describe('store edge cases (review of A5 part 2)', () => {
       const { body } = await start(`${name}-beispiel.de`);
       await saveResult(d1.db, { id: String(body.id), now: clock, state: 'complete', mode: 'full', reportVersion: 1, reportJson: '{}', country: null, colo: null, findings: [{ findingId: 'a11y:label', area: 'accessibility', kind: 'finding', risk: 'medium', textId: 'a11y-label', serviceKey: null }], hosts: [] });
     }
-    expect(await purgeBefore(d1.db, clock + 1)).toEqual({ scans: 2, sites: 2 });
+    expect(await purgeBefore(d1.db, clock + 1)).toEqual({ scans: 2, sites: 2, leads: 0 });
     expect(await count('findings')).toBe(0);
   });
 

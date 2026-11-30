@@ -116,7 +116,7 @@ function files(dir: string): string[] {
 }
 
 describe('no text holds a forbidden word of the brief', () => {
-  const sources = [join(ROOT, 'docs', 'content-drafts.md'), ...files(join(ROOT, 'web', 'lib')), ...files(join(ROOT, 'web', 'components')), ...files(join(ROOT, 'web', 'app')), ...files(join(ROOT, 'scanner', 'data'))];
+  const sources = [join(ROOT, 'docs', 'content-drafts.md'), ...files(join(ROOT, 'web', 'lib')), ...files(join(ROOT, 'web', 'components')), ...files(join(ROOT, 'web', 'app')), ...files(join(ROOT, 'web', 'content')), ...files(join(ROOT, 'scanner', 'data'))];
 
   it('the texts of the site, the drafts and the rules data', () => {
     expect(sources.length).toBeGreaterThan(30);

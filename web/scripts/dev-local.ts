@@ -124,8 +124,9 @@ function run(args: string[]): void {
 export async function startDevSite(options: DevOptions = {}): Promise<DevSite> {
   const port = options.port ?? 8787;
   if (options.build ?? true) {
-    const build = spawnSync('npm run build:web', { cwd: ROOT, stdio: options.echo ? 'inherit' : 'pipe', shell: true, encoding: 'utf8' });
-    if (build.status !== 0) throw new Error(`npm run build:web failed:\n${build.stdout ?? ''}${build.stderr ?? ''}`);
+    // Session C4: the draft build (the production build that only lists the placeholders of the owner file).
+    const build = spawnSync('npm run build:web:draft', { cwd: ROOT, stdio: options.echo ? 'inherit' : 'pipe', shell: true, encoding: 'utf8' });
+    if (build.status !== 0) throw new Error(`npm run build:web:draft failed:\n${build.stdout ?? ''}${build.stderr ?? ''}`);
   }
   // Session C0 part 2: while the site runs, the operating system gives no port that Chrome and the fetch of Node refuse
   // to the fixture sites, to wrangler and its local runtime (workerd, Miniflare) or to anything else that asks for port 0
