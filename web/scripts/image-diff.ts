@@ -159,8 +159,23 @@ export const BFSG_DECIDED_TEXTS = [
   },
 ] as const;
 
-// Runs in the page of design/reference/bfsg.html: writes the decided texts above into it (the argument, because the
-// function runs in the page) and returns the places changed (3).
+// Session C8 (Fedor, 01.12.2026, a deviation from the reference, docs/decisions.md): the second sentence of the
+// introduction of the home page said more than the report holds (steps by system for five services, none for Jimdo);
+// the softer sentence is a draft. npm run visual and motion put it into the reference of the home page (the file in
+// design/ stays as it is; visual prints the number against the unchanged reference too). The paragraph is one text
+// node in the reference, so the whole paragraph is the place. npm run a11y compares only the order of the Tab stops
+// with the reference, which the text does not change.
+export const HOME_DECIDED_TEXTS = [
+  {
+    reference:
+      'Wir prüfen Startseite und Impressum wie ein echter Besucher und zeigen auf dem Plan, wo etwas nicht stimmt. Zu jedem Fund gibt es die passende Anleitung für Ihr System.',
+    decided:
+      'Wir prüfen Startseite und Impressum wie ein echter Besucher und zeigen auf dem Plan, wo etwas nicht stimmt. Zu den häufigsten Funden gibt es eine Anleitung für Ihr System.',
+  },
+] as const;
+
+// Runs in the page of design/reference/bfsg.html (and, since C8, of start.html with HOME_DECIDED_TEXTS): writes the
+// decided texts into it (the argument, because the function runs in the page) and returns the places changed.
 export function decidedBfsgWording(texts: readonly { reference: string; decided: string }[]): number {
   let changed = 0;
   for (const el of Array.from(document.querySelectorAll('p, li'))) {

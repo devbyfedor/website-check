@@ -1379,7 +1379,7 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage einen Auftra
 
 ##### Empfänger
 
-Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter. Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.
+Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter. Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“). Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.
 
 ##### Wie lange wir Daten speichern
 
@@ -1758,6 +1758,26 @@ The four changed places stand in the texts of session C4 above.
 - "Empfänger" still says "Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag". Cloudflare's privacy policy says Cloudflare is itself the controller for the data of visitors of its customers' sites, except the customer logs and the content (section "Cloudflare in the Datenschutzerklärung" of `docs/rules-sources.md`); the new paragraph on network data names Cloudflare's own use, and the review decides whether the sentence on the processing on behalf needs a limit.
 - "Stand: November 2026" is one line for the three legal pages; the Datenschutzerklärung changed on 01.12.2026 (C5 and C7). To set at the launch.
 - Question 2 of the BFSG page: by the same EU recommendation, apprentices and trainees are not counted; the hint does not say so (Fedor's correction named part-time staff only).
+
+The first three points were decided by Fedor on 01.12.2026 (section "Session C8").
+
+## Session C8 (01.12.2026): Fedor's answers to the open points of C7
+
+**Every text here is a draft**, not legal advice; the native speaker reviews the German.
+
+### The home page
+
+- Reference (final, `design/reference/start.html`): "Zu jedem Fund gibt es die passende Anleitung für Ihr System." Now (Fedor: soften it, it is not true): "Zu den häufigsten Funden gibt es eine Anleitung für Ihr System." The first sentence of the paragraph stays as in the reference. `npm run visual` and `motion` put the decided paragraph into the reference of the home page (`HOME_DECIDED_TEXTS`, `web/scripts/image-diff.ts`); `web/test/home-text.test.tsx` keeps page, reference and list in step.
+- Status: Entwurf
+
+### The Datenschutzerklärung, "Empfänger"
+
+- Was: "Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter. Weitere Empfänger gibt es nur, …". Now with the limit (Fedor: yes): "Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“)." Sources: Cloudflare's Privacy Policy ("Cloudflare is a data controller for the personal information collected from all categories of data subjects listed above, with the following exceptions …"), the Self-Serve Subscription Agreement, section 2.5 (Network Data), the page of the public resolver (`docs/rules-sources.md`, "Cloudflare in the Datenschutzerklärung"). The whole section stands in the texts of session C4 above.
+- Status: Entwurf
+
+### "Stand: November 2026"
+
+- Set in C9, before the launch (Fedor, 01.12.2026; `docs/backlog.md`, C9).
 
 ## Sources
 

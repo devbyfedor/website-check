@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { PNG } from 'pngjs';
 import { printConsoleLog, ROOT, VIEWPORT_HEIGHT, nextFrames, routeHosts, settle, startCheckServer } from './browser-setup.ts';
-import { BFSG_DECIDED_TEXTS, cropTop, decidedBfsgWording, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, WORDPRESS_FONTS_STEP_1, percent, regionBottom } from './image-diff.ts';
+import { BFSG_DECIDED_TEXTS, cropTop, decidedBfsgWording, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, HOME_DECIDED_TEXTS, WORDPRESS_FONTS_STEP_1, percent, regionBottom } from './image-diff.ts';
 
 const RESULT_DIR = join(ROOT, 'local', 'motion');
 const DRAWING = 'svg[viewBox="0 0 600 450"]';
@@ -48,6 +48,8 @@ interface PageSpec {
   // Session texts-fix: rules of a decided deviation put into the reference before its transitions and frames
   // (image-diff.ts, DIMMED_CARDS_CSS: the question cards that cannot be answered yet, dimmed to 0.8).
   css?: string;
+  // Session C8: decided texts put into the reference before its frames (image-diff.ts, HOME_DECIDED_TEXTS).
+  texts?: readonly { reference: string; decided: string }[];
 }
 
 // The six answer buttons and "Neu beginnen" of the BFSG page, in the order of the page (bfsg.html).
@@ -55,7 +57,7 @@ const BFSG_BUTTONS = ['1 Ja', '1 Nein', '2 Ja', '2 Nein', '3 Ja', '3 Nein', 'Neu
 const bfsgButton = (label: string) => ({ index: BFSG_BUTTONS.indexOf(label), label });
 
 const PAGES: PageSpec[] = [
-  { name: 'start', reference: 'start.html', app: '/', times: [0.6, 1.4, 2.5, 3.45], shot: DRAWING, layers: true },
+  { name: 'start', reference: 'start.html', app: '/', times: [0.6, 1.4, 2.5, 3.45], shot: DRAWING, layers: true, texts: HOME_DECIDED_TEXTS },
   // The scan screen with the example of the reference: the drawing, the steps, the marks and the
   // "Bericht öffnen" panel up to 7.8 s, each phase hit at least once.
   {
@@ -329,6 +331,11 @@ async function checkPage(browser: Browser, origin: string, spec: PageSpec, width
     if (texts !== BFSG_DECIDED_TEXTS.length) failures++;
     console.log(`  reference with the decided texts of the BFSG page (Fedor, C7): ${texts} places`);
   }
+  if (spec.texts !== undefined) {
+    const texts = await ref.page.evaluate(decidedBfsgWording, spec.texts);
+    if (texts !== spec.texts.length) failures++;
+    console.log(`  reference with the decided texts of the page (Fedor, C8): ${texts} places`);
+  }
   const app = await open(browser, appUrl, width, origin, 'none', false);
 
   // 0. In real time, right after the page is ready: how many animations run and their clock.
@@ -371,6 +378,7 @@ async function checkPage(browser: Browser, origin: string, spec: PageSpec, width
   const refF = await open(browser, refUrl, width, origin, 'local', false, true);
   if (spec.css !== undefined && (await refF.page.evaluate(decidedDimming, spec.css)) !== 3) failures++;
   if (spec.css !== undefined && (await refF.page.evaluate(decidedBfsgWording, BFSG_DECIDED_TEXTS)) !== BFSG_DECIDED_TEXTS.length) failures++;
+  if (spec.texts !== undefined && (await refF.page.evaluate(decidedBfsgWording, spec.texts)) !== spec.texts.length) failures++;
   const appF = await open(browser, appUrl, width, origin, 'none', false, true);
   if (spec.decided) {
     const rows = await refF.page.evaluate(decidedWording, WORDPRESS_FONTS_STEP_1);
