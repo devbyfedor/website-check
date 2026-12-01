@@ -554,7 +554,7 @@ All texts of the real scan screen and of the form live in `web/lib/scan-texts.ts
 ### Summary under "Fertig. Ihr Bericht ist gezeichnet."
 
 - Pattern (final in the reference for 7 and 3): "{n} Funde, davon {p} vorrangig. Zu jedem gibt es eine Anleitung für {System}."
-- Drafts: "1 Fund" (singular); "Keine Funde."; ", davon {p} vorrangig" left out when no priority is a finding; "1 Punkt bitte manuell prüfen." or "{m} Punkte bitte manuell prüfen." when the report has manual checks; "Dazu gibt es eine Anleitung für {System}." for one finding. The sentence about the instructions only when the system is known and every finding names its instructions (B4 writes them).
+- Drafts: "1 Fund" (singular); "Keine Funde."; ", davon {p} vorrangig" left out when no priority is a finding; "1 Punkt bitte manuell prüfen." or "{m} Punkte bitte manuell prüfen." when the report has manual checks; "Dazu gibt es eine Anleitung für {System}." for one finding. The sentence about the instructions only when the system is known and every finding names its instructions (B4 writes them). Since session C7: "Zu jedem …" only when every finding has steps of its own for the detected system; when only some have, "Zu {k} der {n} Funde gibt es eine Anleitung für {System}." ("Zu einem der {n} Funde …" for one); when none has (Jimdo, Shopware 5, a service without steps by system), no sentence.
 - "Der Bericht zeigt, was wir prüfen konnten." for a report that is not a complete check (quick check, blocked, refused, failed, almost empty page) until part 3 builds those states.
 - Status: Entwurf
 
@@ -733,6 +733,7 @@ The lower part of the report (Stückliste, the finding details with the system t
 - A second line under the country, small and grey: "Unser Prüfbrowser läuft in einem Rechenzentrum in der EU und ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin."
 - Without "in der EU" for a country outside the EU; without the part after "Rechenzentrum" when the report does not say `de-DE` and `Europe/Berlin`: "Unser Prüfbrowser läuft in einem Rechenzentrum in der EU."
 - The quick check has no browser: "Unsere Abfrage kam aus einem Rechenzentrum in der EU." (review of B4 part 1).
+- Since session C7, after the note of a browser outside Germany (any country but DE): "Manche Dienste und Cookie-Banner richten sich nach dem Land des Besuchers. Aus Deutschland aufgerufen kann das Ergebnis abweichen."
 - Status: Entwurf
 
 ### Stückliste
@@ -772,27 +773,27 @@ The lower part of the report for a real id, its states without design, the copyi
 
 ### Short names of the services (Fedor, answer 2)
 
-The name the report shows for a known service (Stückliste, the titles of "Drei Dinge" and of the finding details, the scan screen, the copied list), the field `shortName` of `scanner/data/third-party-services.json`. Brand names as the brands write them, without a version the scan does not tell ("Google Analytics", not "Google Analytics 4"). A German word in brackets only where one brand has several rules: "(Ladeskript)", "(Ereignisse)", "(Werbefunktionen)", "(erweiterter Datenschutzmodus)" (Google's German name of the Privacy Enhanced Mode), "(Telemetrie)", "(Skripte)", "(Cookie-Banner)". "Google Übersetzer" is the German name of Google Translate; "Jetpack CDN" stands for the image and file CDN of Jetpack (formerly "Site Accelerator"); "Cookie Compliance" is the product of Hu-manity.co. To be checked against the brands' own pages before the launch.
+The name the report shows for a known service (Stückliste, the titles of "Drei Dinge" and of the finding details, the scan screen, the copied list), the field `shortName` of `scanner/data/third-party-services.json`. Brand names as the brands write them, without a version the scan does not tell ("Google Analytics", not "Google Analytics 4"). A German word in brackets only where one brand has several rules: "(Ladeskript)", "(Ereignisse)", "(Werbefunktionen)", "(erweiterter Datenschutzmodus)" (Google's German name of the Privacy Enhanced Mode), "(Telemetrie)", "(Skripte)", "(Cookie-Banner)". "Google Übersetzer" is the German name of Google Translate; "Cookie Compliance" is the product of Hu-manity.co. Checked against the brands' own pages in session C7 (01.12.2026): six names changed, four not confirmed (section "Session C7" below, sources in `docs/rules-sources.md`, "Short names of the services").
 
 - fonts: Adobe Fonts (`adobe-fonts`), Bunny Fonts (`bunny-fonts`), Font Awesome (`font-awesome`), Google Fonts (`google-fonts`).
 - tag-manager: Google Tag Manager (`google-tag-manager`).
-- analytics: Cloudflare Web Analytics (`cloudflare-web-analytics`), etracker Analytics (`etracker`), Fathom Analytics (`fathom`), Google Analytics (`google-analytics`), Jetpack Stats (`jetpack-stats`), Matomo Cloud (`matomo-cloud`), Plausible Analytics (`plausible`), Yandex Metrica (`yandex-metrica`).
-- session-recording: Hotjar (`hotjar`), Microsoft Clarity (`microsoft-clarity`), Mouseflow (`mouseflow`), Mouseflow (Ladeskript) (`mouseflow-loader`).
+- analytics: Cloudflare Web Analytics (`cloudflare-web-analytics`), etracker analytics (`etracker`), Fathom Analytics (`fathom`), Google Analytics (`google-analytics`), Jetpack Stats (`jetpack-stats`), Matomo Cloud (`matomo-cloud`), Plausible Analytics (`plausible`), Yandex Metrica (`yandex-metrica`; not confirmed in C7).
+- session-recording: Hotjar (`hotjar`; not confirmed in C7), Microsoft Clarity (`microsoft-clarity`), Mouseflow (`mouseflow`), Mouseflow (Ladeskript) (`mouseflow-loader`).
 - marketing-automation: Brevo (`brevo-tracker`), HubSpot (`hubspot-tracking-code`), Klaviyo (Ereignisse) (`klaviyo-client-events`), Klaviyo (`klaviyo-onsite-js`), Leadfeeder (`leadfeeder`).
 - advertising: Awin (`awin`), Criteo (`criteo`), Google Ads / AdSense (`google-ads`), Google Analytics (Werbefunktionen) (`google-analytics-advertising-features`), Microsoft Advertising (`microsoft-advertising-uet`).
-- social-pixel: LinkedIn Insight Tag (`linkedin-insight-tag`), Meta Pixel (`meta-pixel`), Pinterest Tag (`pinterest-tag`), Snap Pixel (`snap-pixel`), TikTok Pixel (`tiktok-pixel`), X Pixel (`x-pixel`).
+- social-pixel: LinkedIn Insight Tag (`linkedin-insight-tag`), Meta Pixel (`meta-pixel`), Pinterest-Tag (`pinterest-tag`), Snap Pixel (`snap-pixel`), TikTok Pixel (`tiktok-pixel`), X Pixel (`x-pixel`; not confirmed in C7).
 - maps: Google Maps (`google-maps`), OpenStreetMap (`openstreetmap-tiles`).
 - video: Vimeo (`vimeo`), YouTube (`youtube`), YouTube (erweiterter Datenschutzmodus) (`youtube-nocookie`).
-- social-embed: Facebook Social Plugins (`facebook-social-plugins`), Instagram (`instagram-embeds`), X (`x-embeds`).
-- chat: Crisp (`crisp`), Intercom (`intercom`), LiveChat (`livechat`), Smartsupp (`smartsupp`), tawk.to (`tawk-to`), Tidio (`tidio`), Userlike (`userlike`), Zendesk (`zendesk-web-widget`).
+- social-embed: Facebook Social Plugins (`facebook-social-plugins`), Instagram (`instagram-embeds`), X (`x-embeds`; not confirmed in C7).
+- chat: Crisp (`crisp`), Intercom (`intercom`), LiveChat (`livechat`), Smartsupp (`smartsupp`), tawk.to (`tawk-to`), Tidio (`tidio`), Lime Connect (ehemals Userlike) (`userlike`), Zendesk (`zendesk-web-widget`).
 - reviews: Judge.me (`judge-me`), ProvenExpert (`provenexpert`), Trusted Shops (`trusted-shops`), Trustpilot (`trustpilot`).
 - booking: Calendly (`calendly`).
 - widget-platform: Elfsight (`elfsight`), Trustindex (`trustindex`).
 - payment: Klarna (`klarna`), PayPal (`paypal`), Stripe (`stripe`).
-- captcha: Cloudflare Turnstile (`cloudflare-turnstile`), Friendly Captcha (`friendly-captcha`), Google reCAPTCHA (`google-recaptcha`), hCaptcha (`hcaptcha`).
+- captcha: Cloudflare Turnstile (`cloudflare-turnstile`), Friendly Captcha (`friendly-captcha`), reCAPTCHA (`google-recaptcha`), hCaptcha (`hcaptcha`).
 - accessibility-overlay: accessiBe (`accessibe`), Eye-Able (`eye-able`), UserWay (`userway`).
 - translation: Google Übersetzer (`google-translate-widget`), GTranslate (`gtranslate`).
-- cdn: cdnjs (`cdnjs`), Google Hosted Libraries (`google-hosted-libraries`), Jetpack CDN (`jetpack-site-accelerator`), jQuery CDN (`jquery-cdn`), jsDelivr (`jsdelivr`), unpkg (`unpkg`), WordPress-Emojis (`wordpress-emoji`).
+- cdn: cdnjs (`cdnjs`), Google Hosted Libraries (`google-hosted-libraries`), Jetpack Site Accelerator (`jetpack-site-accelerator`), jQuery CDN (`jquery-cdn`), jsDelivr (`jsdelivr`), UNPKG (`unpkg`), WordPress-Emojis (`wordpress-emoji`).
 - platform: Jimdo (`jimdo-static-assets`), Shopify (`shopify-cdn`), Shopify (Telemetrie) (`shopify-platform-telemetry`), Wix (`wix-media`), Wix (Skripte) (`wix-platform-other`).
 - consent: CCM19 (`ccm19`), consentmanager (`consentmanager`), Cookiebot (`cookiebot`), CookieFirst (`cookiefirst`), CookieYes (`cookieyes`), Didomi (`didomi`), Cookie Compliance (`hu-manity`), iubenda (`iubenda`), Klaro! (`klaro`), OneTrust (`onetrust`), Shopify (Cookie-Banner) (`shopify-privacy-banner`), Sourcepoint (`sourcepoint`), TrustArc (`trustarc`), Usercentrics (`usercentrics`).
 - other: Gravatar (`gravatar`).
@@ -1207,13 +1208,13 @@ The texts live in `web/lib/legal-texts.ts`; a unit test (`web/test/legal.test.ts
 - Legal bases: the check of a website Art. 6 Abs. 1 lit. b DSGVO (the service the visitor asks for), the data of the checked sites, the visitor hash, ALTCHA and the delivery of the pages lit. f, the lead form lit. b or f. To confirm in the review.
 - Data of the checked sites (Fedor's addition): the sentence "diese Erklärung ist die Information nach Art. 14 DSGVO" relies on publishing the information instead of telling each person (Art. 14 Abs. 5 lit. b DSGVO). To confirm in the review.
 - No data protection officer is named (none is appointed; the thresholds of Art. 37 DSGVO and § 38 BDSG are not reached by one person). The text says nothing about it; to confirm.
-- Cloudflare: the address (101 Townsend St., San Francisco), that its Data Processing Addendum covers the free self-serve plans, its certification under the EU-U.S. Data Privacy Framework and the standard contractual clauses of the addendum are taken from Cloudflare's public documents as the agent knows them; check them on Cloudflare's current pages and in the list of the Data Privacy Framework before the launch (Fedor, 30.11.2026: in C7, `docs/backlog.md`).
+- Cloudflare: the address (101 Townsend St., San Francisco), that its Data Processing Addendum covers the free self-serve plans, its certification under the EU-U.S. Data Privacy Framework and the standard contractual clauses of the addendum are taken from Cloudflare's public documents as the agent knows them; check them on Cloudflare's current pages and in the list of the Data Privacy Framework before the launch (Fedor, 30.11.2026: in C7, `docs/backlog.md`). Checked in C7 (01.12.2026): the address, the addendum for the free self-serve plans, the certification (active, next date 15.09.2027) and the clauses hold; Cloudflare's retention, its network data and the DNS service were corrected (section "Session C7"; every fact with its link in `docs/rules-sources.md`, "Cloudflare in the Datenschutzerklärung").
 - "Datenbank von Cloudflare (D1), die auf die EU beschränkt ist" holds only when Fedor creates the real database with the EU jurisdiction (`npx wrangler d1 create website-check --jurisdiction=eu`; a jurisdiction can only be set when the database is created, https://developers.cloudflare.com/d1/configuration/data-location/). `docs/backlog.md` (C9) carries this into the runbook.
 - The country of the browser: "bei unseren Messungen lagen sie in verschiedenen Ländern der EU" is what the measurements saw (Netherlands, Italy, Austria, Sweden; A2, A3, A5, C1), not a promise of Cloudflare.
 - Time Travel: deleted rows of D1 can be restored for 7 days on the free plan (https://developers.cloudflare.com/d1/reference/time-travel/); the text says so and promises to use it only after an error. Decided on 30.11.2026 (Fedor, message of C6): the sentence stays.
 - E-mail correspondence: "solange er für Ihre Anfrage und einen möglichen Auftrag nötig ist und gesetzliche Aufbewahrungspflichten es verlangen" is deliberately general (retention duties of tax and commercial law depend on Fedor's business); Fedor decides.
 - Erklärung zur Barrierefreiheit: voluntary, so it names no conciliation body and no market surveillance authority. Whether the BFSG applies to the service is not claimed either way. "Stand: November 2026" on all three pages: update it when a text changes.
-- After the review of this session (a second reader against the code): the storage in the browser (`sessionStorage`, the name of the site for the heading and the key to cancel) is put under § 25 Abs. 2 Nr. 2 TDDDG; the scan screen works without it (the heading then waits for the API, "Prüfung abbrechen" only leads home), so whether it is "unbedingt erforderlich" is for the review. Cloudflare's own retention of the request data of a page visit, and whether Cloudflare is itself controller for some of its network and security data (so that "in unserem Auftrag" would be too broad), are taken from Cloudflare's documents before the launch. The DNS lookup of the entered host name goes to Cloudflare's public resolver (`cloudflare-dns.com`, 1.1.1.1), which may fall under Cloudflare's own terms for that resolver rather than under the Data Processing Addendum; to check. "Bei der Entwicklung prüfen wir …" describes the routine of the sessions (the standard checks before every merge), not a promise for every release.
+- After the review of this session (a second reader against the code): the storage in the browser (`sessionStorage`, the name of the site for the heading and the key to cancel) is put under § 25 Abs. 2 Nr. 2 TDDDG; the scan screen works without it (the heading then waits for the API, "Prüfung abbrechen" only leads home), so whether it is "unbedingt erforderlich" is for the review. Cloudflare's own retention of the request data of a page visit, and whether Cloudflare is itself controller for some of its network and security data (so that "in unserem Auftrag" would be too broad), are taken from Cloudflare's documents before the launch. The DNS lookup of the entered host name goes to Cloudflare's public resolver (`cloudflare-dns.com`, 1.1.1.1), which may fall under Cloudflare's own terms for that resolver rather than under the Data Processing Addendum; to check. (C7: both checked and written into the text; section "Session C7".) "Bei der Entwicklung prüfen wir …" describes the routine of the sessions (the standard checks before every merge), not a promise for every release.
 - The production build warns (does not fail) when a value of the owner file looks like example data ("Muster", "Beispiel", "example", "TODO", "xxx", a reserved domain): a real value may hold such a word.
 - Words to look at for the native speaker: "Programm" for a Worker and the Durable Object, "Rechtsraum „EU“" for the jurisdiction, "Hashwert", "pseudonymes Datum", "Sicherheitsaufgabe".
 
@@ -1294,17 +1295,19 @@ Für Fragen zum Datenschutz und für Ihre Rechte genügt eine E-Mail an diese Ad
 
 ##### Aufruf der Website
 
-Die Website und ihre Programme laufen bei Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA („Cloudflare“). Wenn Sie eine Seite aufrufen, verarbeitet Cloudflare die technisch nötigen Daten Ihrer Anfrage, darunter Ihre IP-Adresse, die aufgerufene Adresse, die Uhrzeit und Angaben Ihres Browsers, um Ihnen die Seite auszuliefern und das Netz vor Angriffen zu schützen. Wie lange Cloudflare diese Daten aufbewahrt, legt Cloudflare in seinen Datenschutzbestimmungen fest.
+Die Website und ihre Programme laufen bei Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA („Cloudflare“). Wenn Sie eine Seite aufrufen, verarbeitet Cloudflare die technisch nötigen Daten Ihrer Anfrage, darunter Ihre IP-Adresse, die aufgerufene Adresse, die Uhrzeit und Angaben Ihres Browsers, um Ihnen die Seite auszuliefern und das Netz vor Angriffen zu schützen. Eine feste Frist, nach der diese Daten gelöscht werden, nennt Cloudflare nicht: Nach seinen Datenschutzbestimmungen bewahrt Cloudflare Daten so lange auf, wie es für seine geschäftlichen Zwecke oder gesetzliche Pflichten nötig ist.
 
 Die Protokolle unserer Programme bei Cloudflare (Workers Logs) haben wir abgeschaltet. Bei einem Seitenaufruf sehen wir selbst keine Daten über Sie.
 
 Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO) nach seinem Vertrag zur Auftragsverarbeitung. Cloudflare, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert; für eine Übermittlung in die USA gilt daher der Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO), ergänzend die Standardvertragsklauseln des Vertrags.
 
+Aus den Daten des Netzverkehrs erstellt Cloudflare außerdem eigene Daten, etwa Statistiken über Aufrufe und Fehler und Bewertungen von IP-Adressen nach ihrem Risiko. Diese darf Cloudflare nach seinen Vertragsbedingungen selbst nutzen, um seine Dienste bereitzustellen, zu pflegen, weiterzuentwickeln und zu verbessern; dafür gelten die Datenschutzbestimmungen von Cloudflare.
+
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist eine sichere und schnelle Auslieferung der Website.
 
 ##### Prüfung einer Website
 
-Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie es verlinkt, das Impressum der Website. Er klickt nichts an und stimmt keinem Cookie-Banner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare. Vorher fragt unser Programm den öffentlichen DNS-Dienst von Cloudflare (1.1.1.1) nach den Servern dieser Adresse, um interne Netze als Ziel auszuschließen.
+Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie es verlinkt, das Impressum der Website. Er klickt nichts an und stimmt keinem Cookie-Banner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare. Vorher fragt unser Programm den öffentlichen DNS-Dienst von Cloudflare (1.1.1.1) nach den Servern dieser Adresse, um interne Netze als Ziel auszuschließen. Der DNS-Dienst erhält dabei nur den Domainnamen aus der eingegebenen Adresse, nicht Ihre IP-Adresse. Für diesen öffentlichen Dienst gelten die Datenschutzbestimmungen von Cloudflare; nach seinen Angaben speichert Cloudflare dort die IP-Adresse des Absenders nur gekürzt und löscht sie innerhalb von 25 Stunden.
 
 Die Prüfungen steuert ein Programm bei Cloudflare, das auf Rechenzentren in der EU beschränkt ist (ein Durable Object im Rechtsraum „EU“). Der Browser läuft in Rechenzentren von Cloudflare; bei unseren Messungen lagen sie in verschiedenen Ländern der EU. Das Land kann wechseln; bei einer Prüfung mit Browser nennt der Bericht es. Ist der Browser für den Tag ausgelastet, lädt eine Schnellprüfung ohne Browser nur den Quelltext und die Kopfzeilen dieser Seiten.
 
@@ -1380,7 +1383,7 @@ Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns
 
 ##### Wie lange wir Daten speichern
 
-- Daten Ihrer Seitenaufrufe bei Cloudflare: nach den Fristen von Cloudflare.
+- Daten Ihrer Seitenaufrufe bei Cloudflare: so lange, wie Cloudflare sie für seine Zwecke oder gesetzliche Pflichten braucht; eine feste Frist nennt Cloudflare nicht.
 - Adresse und Schlüssel zum Abbrechen in der Warteschlange: bis die Prüfung fertig ist.
 - Bericht mit der geprüften Adresse und den Angaben aus der geprüften Website: 30 Tage, spätestens bis zur täglichen Löschung am 31. Tag.
 - Anfrage über das Formular: 30 Tage in unserer Datenbank, spätestens bis zur täglichen Löschung am 31. Tag.
@@ -1708,6 +1711,49 @@ The texts live in `web/lib/lead-texts.ts` (and the line of the printed report in
 #### The notification (not a text of the site; the whole message in Telegram)
 
 - Neue Anfrage #12, then on the next line the time in Berlin: 01.12.2026, 10:15
+
+## Session C7 (01.12.2026): texts and statements about the law
+
+Every statement of the BFSG page and every fact about Cloudflare in the Datenschutzerklärung was checked against its source (`docs/rules-sources.md`, sections "Statements of the BFSG page" and "Cloudflare in the Datenschutzerklärung", each fact with its link); the short names of the 95 services against the brands' own pages. What changed is below. **Every text here is a draft**, not legal advice; the native speaker reviews the German (the package: `docs/review-package.md`).
+
+### The BFSG page (Fedor, 01.12.2026: corrected as found)
+
+The texts of the reference are final; these three now say what the law says more exactly. `npm run visual`, `motion` and `a11y` put them into the reference before comparing (`BFSG_DECIDED_TEXTS`, `web/scripts/image-diff.ts`), as the decided dimming of the cards.
+
+- Question 2, hint. Reference: "Gezählt werden alle Beschäftigten, auch in Teilzeit." Now: "Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit." (part-time staff count as fractions of an annual work unit by the EU recommendation the BFSG definition goes back to).
+- Question 3, hint. Reference: "Ist einer der beiden Werte niedriger, gelten Sie als Kleinstunternehmen." Now: "Liegt einer der beiden Werte bei höchstens 2 Millionen Euro, gelten Sie als Kleinstunternehmen." (§ 2 Nr. 17 BFSG: "höchstens 2 Millionen Euro"; a value of exactly 2 million was "nicht niedriger").
+- "Gut zu wissen", first line. Reference: "Stellen Sie selbst Produkte her, etwa Geräte mit Bildschirm oder E-Book-Reader, gelten zusätzliche Regeln." Now: "Stellen Sie selbst Produkte her, die das Gesetz abschließend aufzählt, etwa Computer und Smartphones für Verbraucher, Selbstbedienungsterminals oder E-Book-Lesegeräte, gelten zusätzliche Regeln." (§ 1 Abs. 2 BFSG is a closed list; "Geräte mit Bildschirm" was broader).
+- Status: Entwurf
+
+### The Datenschutzerklärung (Fedor, 01.12.2026: corrected as found)
+
+The four changed places stand in the texts of session C4 above.
+- "Aufruf der Website", first paragraph: Cloudflare names no fixed period (its privacy policy, section 11), instead of "legt Cloudflare in seinen Datenschutzbestimmungen fest".
+- "Aufruf der Website", a new paragraph after the one on the processing agreement: the network data Cloudflare derives from the traffic and may use under its own terms.
+- "Prüfung einer Website", first paragraph: the DNS service receives only the domain name, not the visitor's IP address; its own privacy terms; the sender's IP address truncated and deleted within 25 hours.
+- "Wie lange wir Daten speichern", first line: no fixed period of Cloudflare.
+- Status: Entwurf
+
+### The summary of the scan screen and the country of the visit
+
+- "Zu jedem gibt es eine Anleitung für {System}." only when every finding has steps of its own for the detected system (section "Summary under …" above); else "Zu {k} der {n} Funde gibt es eine Anleitung für {System}." or no sentence.
+- Findings that depend on the browser's country (backlog of A5): after the note of a browser outside Germany, "Manche Dienste und Cookie-Banner richten sich nach dem Land des Besuchers. Aus Deutschland aufgerufen kann das Ergebnis abweichen." (Google lets Google signals be switched per region; consent tools can consent by location). The country already stands next to every finding with data sent before consent.
+- Jimdo keeps the general text: no step for Jimdo could be verified (help.jimdo.com refuses automated reads, as in the session of the fix texts), so the tab "Jimdo" shows the general steps, and the summary names no instructions for Jimdo.
+- Status: Entwurf
+
+### The short names of the services (section "Short names of the services (Fedor, answer 2)" above)
+
+- Changed (Fedor, 01.12.2026): "etracker Analytics" to "etracker analytics"; "Pinterest Tag" to "Pinterest-Tag" (Pinterest's German help); "Userlike" to "Lime Connect (ehemals Userlike)" (userlike.com leads to Lime Connect); "Jetpack CDN" to "Jetpack Site Accelerator"; "unpkg" to "UNPKG"; "Google reCAPTCHA" to "reCAPTCHA".
+- Not confirmed, kept as they are (Fedor): Hotjar (hotjar.com leads to Contentsquare, "Hotjar by Contentsquare"), Yandex Metrica (the brand's page names only the Russian "Яндекс Метрика"), X Pixel and X (the pages of x.com refused the automated reads).
+- Noted: the field `name` of `leadfeeder` ("Leadfeeder / Dealfront Web Visitors", not shown to visitors) is out of date; the brand now writes "Leadfeeder (formerly Dealfront)".
+- Status: Entwurf
+
+### Open points for Fedor and the review
+
+- The home page says "Zu jedem Fund gibt es die passende Anleitung für Ihr System." (reference, final). Since only five services have steps by system and Jimdo has none, this says more than the report holds; the meta description of the home page ("mit Anleitung für Ihr System") is softer. Fedor decides whether the line of the reference changes.
+- "Empfänger" still says "Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag". Cloudflare's privacy policy says Cloudflare is itself the controller for the data of visitors of its customers' sites, except the customer logs and the content (section "Cloudflare in the Datenschutzerklärung" of `docs/rules-sources.md`); the new paragraph on network data names Cloudflare's own use, and the review decides whether the sentence on the processing on behalf needs a limit.
+- "Stand: November 2026" is one line for the three legal pages; the Datenschutzerklärung changed on 01.12.2026 (C5 and C7). To set at the launch.
+- Question 2 of the BFSG page: by the same EU recommendation, apprentices and trainees are not counted; the hint does not say so (Fedor's correction named part-time staff only).
 
 ## Sources
 

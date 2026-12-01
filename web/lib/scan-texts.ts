@@ -56,6 +56,8 @@ export const SCAN_TEXTS = {
   priorities: (n: number) => `, davon ${n} vorrangig`,
   manual: (n: number) => (n === 1 ? '1 Punkt bitte manuell prüfen.' : `${n} Punkte bitte manuell prüfen.`),
   instructions: (findings: number, system: string) => (findings === 1 ? `Dazu gibt es eine Anleitung für ${system}.` : `Zu jedem gibt es eine Anleitung für ${system}.`),
+  // Session C7 (draft): only some findings have steps of their own for the system; the others show general steps.
+  instructionsSome: (some: number, findings: number, system: string) => `Zu ${some === 1 ? 'einem' : some} der ${findings} Funde gibt es eine Anleitung für ${system}.`,
   // Session B2 part 3: the summary of a report that is not a plain complete check. "morgen" is the text of the brief.
   summaryQuick: 'Schnellprüfung ohne Browser. Die vollständige Prüfung ist morgen wieder möglich.',
   summaryAlmostEmpty: 'Die Seite hat bei unserem Besuch fast keinen Inhalt gezeigt. Deshalb zeigt der Bericht keine Funde, nur Punkte, die Sie bitte manuell prüfen.',

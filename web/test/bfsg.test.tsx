@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BfsgScreen } from '../components/bfsg/bfsg-screen';
 import { answerBfsg, BFSG_START, BFSG_VERDICTS, bfsgView, resetBfsg, type Answer, type BfsgState, type QuestionNumber } from '../lib/bfsg-view';
+import { BFSG_DECIDED_TEXTS } from '../scripts/image-diff';
 
 // The BFSG decision scheme (brief, B5: unit tests for all four paths and the reset). The logic is compared with the
 // reference's own script for every combination of answers, the page with the reference's texts and states.
@@ -176,8 +177,16 @@ const text = (html: string): string =>
 describe('the page', () => {
   const page = (state: BfsgState = BFSG_START): string => renderToStaticMarkup(<BfsgScreen initial={state} />);
 
-  it('has every text of the reference in its order', () => {
-    expect(text(page())).toBe(text(reference));
+  it('has every text of the reference in its order, with the three decided texts of C7', () => {
+    let decided = reference;
+    for (const t of BFSG_DECIDED_TEXTS) {
+      // Each text of the reference stands once in its markup, and the page shows the decided text instead.
+      expect(reference.split(t.reference)).toHaveLength(2);
+      decided = decided.replace(t.reference, t.decided);
+      expect(page()).toContain(t.decided);
+      expect(page()).not.toContain(t.reference);
+    }
+    expect(text(page())).toBe(text(decided));
   });
 
   it('marks the BFSG link of the header as the current page', () => {

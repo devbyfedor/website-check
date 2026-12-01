@@ -139,6 +139,39 @@ export function decidedDimming(css: string): number {
   return document.querySelectorAll('.qc').length;
 }
 
+// Session C7 (Fedor, 01.12.2026, a deviation from the reference, docs/decisions.md): three texts of the BFSG page say
+// what the law says more exactly (docs/rules-sources.md, "BFSG page"). npm run visual, motion and a11y put them into
+// the reference together with the dimmed cards (the file in design/ stays as it is; visual prints the number against
+// the unchanged reference too), and the unit test of the page compares its text with the reference so changed.
+export const BFSG_DECIDED_TEXTS = [
+  {
+    reference: 'Gezählt werden alle Beschäftigten, auch in Teilzeit.',
+    decided: 'Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit.',
+  },
+  {
+    reference: 'Ist einer der beiden Werte niedriger, gelten Sie als Kleinstunternehmen.',
+    decided: 'Liegt einer der beiden Werte bei höchstens 2 Millionen Euro, gelten Sie als Kleinstunternehmen.',
+  },
+  {
+    reference: 'Stellen Sie selbst Produkte her, etwa Geräte mit Bildschirm oder E-Book-Reader, gelten zusätzliche Regeln.',
+    decided:
+      'Stellen Sie selbst Produkte her, die das Gesetz abschließend aufzählt, etwa Computer und Smartphones für Verbraucher, Selbstbedienungsterminals oder E-Book-Lesegeräte, gelten zusätzliche Regeln.',
+  },
+] as const;
+
+// Runs in the page of design/reference/bfsg.html: writes the decided texts above into it (the argument, because the
+// function runs in the page) and returns the places changed (3).
+export function decidedBfsgWording(texts: readonly { reference: string; decided: string }[]): number {
+  let changed = 0;
+  for (const el of Array.from(document.querySelectorAll('p, li'))) {
+    const text = texts.find((t) => el.textContent === t.reference);
+    if (text === undefined) continue;
+    el.textContent = text.decided;
+    changed += 1;
+  }
+  return changed;
+}
+
 // Runs in the page of design/reference/bericht.html before a screenshot: the one place where a product rule decides
 // against the reference. Product rule 3 and Fedor's decision of 23.11.2026 (docs/report-schema.md, conflict 14): an
 // accessibility statement the scan did not find is "nicht gefunden" and "bitte manuell prüfen", never "fehlt" and

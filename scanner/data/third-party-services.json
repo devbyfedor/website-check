@@ -120,7 +120,7 @@
     {
       "id": "etracker",
       "name": "etracker Analytics",
-      "shortName": "etracker Analytics",
+      "shortName": "etracker analytics",
       "provider": "etracker",
       "providerLegal": "JustRelate Deutschland GmbH",
       "category": "analytics",
@@ -596,7 +596,7 @@
     {
       "id": "pinterest-tag",
       "name": "Pinterest Tag",
-      "shortName": "Pinterest Tag",
+      "shortName": "Pinterest-Tag",
       "provider": "Pinterest",
       "providerLegal": "Pinterest Europe Limited",
       "category": "social-pixel",
@@ -955,7 +955,7 @@
     {
       "id": "userlike",
       "name": "Userlike chat widget (Lime Connect since Sept. 2025)",
-      "shortName": "Userlike",
+      "shortName": "Lime Connect (ehemals Userlike)",
       "provider": "Userlike / Lime Connect (Lime Technologies)",
       "category": "chat",
       "riskClass": "grey-zone",
@@ -1213,7 +1213,7 @@
     {
       "id": "google-recaptcha",
       "name": "Google reCAPTCHA",
-      "shortName": "Google reCAPTCHA",
+      "shortName": "reCAPTCHA",
       "provider": "Google",
       "providerLegal": "Google Ireland Limited",
       "category": "captcha",
@@ -1375,7 +1375,7 @@
     {
       "id": "jetpack-site-accelerator",
       "name": "Jetpack Site Accelerator (image and asset CDN)",
-      "shortName": "Jetpack CDN",
+      "shortName": "Jetpack Site Accelerator",
       "provider": "Automattic",
       "category": "cdn",
       "riskClass": "grey-zone",
@@ -1431,7 +1431,7 @@
     {
       "id": "unpkg",
       "name": "unpkg",
-      "shortName": "unpkg",
+      "shortName": "UNPKG",
       "provider": "unpkg",
       "category": "cdn",
       "riskClass": "grey-zone",

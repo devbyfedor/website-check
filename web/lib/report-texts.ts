@@ -100,6 +100,13 @@ export const STATE_DRAFTS = {
    */
   visitNote: (eu: boolean, german: boolean) =>
     `Unser Prüfbrowser läuft in einem Rechenzentrum${eu ? ' in der EU' : ''}${german ? ' und ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin' : ''}.`,
+  /**
+   * Session C7 (brief, C7, backlog of A5: findings that depend on the browser's country; draft): after the note of a
+   * browser outside Germany. Google Analytics lets its Google signals be switched per region
+   * (https://support.google.com/analytics/answer/9445345), and consent tools can consent by location (Cookiebot,
+   * Usercentrics; docs/backlog.md, A2), so a visit from Germany can give another result.
+   */
+  visitNoteCountry: 'Manche Dienste und Cookie-Banner richten sich nach dem Land des Besuchers. Aus Deutschland aufgerufen kann das Ergebnis abweichen.',
   /** The quick check has no browser (review of B4 part 1): only where the request came from. */
   visitNoteQuick: (eu: boolean) => `Unsere Abfrage kam aus einem Rechenzentrum${eu ? ' in der EU' : ''}.`,
   /** "System" when the part was not checked (the page did not load). */

@@ -45,13 +45,15 @@ describe('head', () => {
   it('names the country of the visit when the report knows it, after the four facts of the reference', () => {
     // With the note of B4 part 1 (Fedor's answer 3): a browser in the EU, set like a visitor from Germany.
     const note = 'Unser Prüfbrowser läuft in einem Rechenzentrum in der EU und ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin.';
-    expect(headFacts(reportOf('land')).at(-1)).toEqual({ label: 'Aufgerufen aus', value: 'Niederlande', note });
+    // Session C7: a browser outside Germany adds that services and banners can depend on the visitor's country.
+    const country = 'Manche Dienste und Cookie-Banner richten sich nach dem Land des Besuchers. Aus Deutschland aufgerufen kann das Ergebnis abweichen.';
+    expect(headFacts(reportOf('land')).at(-1)).toEqual({ label: 'Aufgerufen aus', value: 'Niederlande', note: `${note} ${country}` });
     expect(headFacts(reportOf('zwei-punkte')).at(-1)).toEqual({ label: 'Aufgerufen aus', value: 'Deutschland', note });
     // "in der EU" only for a country of the EU; the settings only when the report says de-DE and Europe/Berlin.
     const swiss = { ...reportOf('land'), visit: { ...reportOf('land').visit, country: 'CH' } } as Report;
-    expect(headFacts(swiss).at(-1)?.note).toBe('Unser Prüfbrowser läuft in einem Rechenzentrum und ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin.');
+    expect(headFacts(swiss).at(-1)?.note).toBe(`Unser Prüfbrowser läuft in einem Rechenzentrum und ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin. ${country}`);
     const english = { ...reportOf('land'), visit: { ...reportOf('land').visit, locale: 'en-US' } } as Report;
-    expect(headFacts(english).at(-1)?.note).toBe('Unser Prüfbrowser läuft in einem Rechenzentrum in der EU.');
+    expect(headFacts(english).at(-1)?.note).toBe(`Unser Prüfbrowser läuft in einem Rechenzentrum in der EU. ${country}`);
     // The quick check has no browser (review of B4 part 1).
     const quick = { ...reportOf('land'), visit: { ...reportOf('land').visit, browser: null } } as Report;
     expect(headFacts(quick).at(-1)?.note).toBe('Unsere Abfrage kam aus einem Rechenzentrum in der EU.');

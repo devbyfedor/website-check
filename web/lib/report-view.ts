@@ -50,7 +50,9 @@ export const EU_COUNTRIES: ReadonlySet<string> = new Set(['AT', 'BE', 'BG', 'CY'
 export function visitNote(visit: Report['visit']): string {
   const eu = visit.country !== null && EU_COUNTRIES.has(visit.country);
   if (visit.browser === null) return D.visitNoteQuick(eu);
-  return D.visitNote(eu, visit.locale === 'de-DE' && visit.timezone === 'Europe/Berlin');
+  const note = D.visitNote(eu, visit.locale === 'de-DE' && visit.timezone === 'Europe/Berlin');
+  // Session C7: a browser outside Germany may see what a visitor from Germany does not (D.visitNoteCountry).
+  return visit.country === 'DE' ? note : `${note} ${D.visitNoteCountry}`;
 }
 
 /** "19. November 2026, 18:42 Uhr" in Berlin, from `scan.scannedAt` (UTC). */

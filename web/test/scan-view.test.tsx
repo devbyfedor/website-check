@@ -5,6 +5,8 @@ import { SHOP_URL, shopCapture } from '../../scanner/test/report-helpers.ts';
 import { drawingEnd } from '../components/scan/plotter';
 import type { Phrase, ScanScreenData } from '../components/scan/scan-data';
 import { ScanScreen } from '../components/scan/scan-screen';
+import { FIX_COVERAGE, hasSystemSteps } from '../lib/fix-coverage';
+import { FIX_SYSTEMS, FIX_TEXTS } from '../lib/report-detail-texts';
 import { parseScan } from '../lib/scan-api';
 import { SCAN_TEXTS } from '../lib/scan-texts';
 import { LIVE_MOTION_SCALE, liveScreen, MARKS_START, marksLabel, marksOf, priorityPlaces, statusOf, summaryOf, type LiveScanState } from '../lib/scan-view';
@@ -100,15 +102,51 @@ describe('with the report: rows, marks, summary and the link (Fedor, answer 1)',
     expect(flat(summaryOf(r)).startsWith(`${SCAN_TEXTS.findings(n)}`)).toBe(true);
     const fixture = structuredClone(r);
     fixture.counts = { ...fixture.counts, findings: 7, manual: 0 };
-    fixture.findings = Array.from({ length: 7 }, (_, i) => ({ ...r.findings[0]!, id: `f${i}`, kind: 'finding' as const, fixTextId: 'fix-x' }));
+    fixture.findings = Array.from({ length: 7 }, (_, i) => ({ ...r.findings[0]!, id: `f${i}`, kind: 'finding' as const, fixTextId: 'fix-google-fonts' }));
     fixture.priorities = ['f0', 'f1', 'f2'];
     fixture.truncated = { ...fixture.truncated, findings: false };
     fixture.platform = { system: 'wordpress', woocommerce: true, shopwareVersion: null, shop: true };
+    expect(fixture.sections.platform.status).toBe('checked');
     expect(summaryOf(fixture)).toBe('7 Funde, davon 3 vorrangig. Zu jedem gibt es eine Anleitung für WordPress.');
+    // Session C7: a finding without steps of its own for the system: the honest count, not "Zu jedem".
     fixture.findings[6] = { ...fixture.findings[6]!, fixTextId: null };
-    expect(summaryOf(fixture)).toBe('7 Funde, davon 3 vorrangig.');
+    expect(summaryOf(fixture)).toBe('7 Funde, davon 3 vorrangig. Zu 6 der 7 Funde gibt es eine Anleitung für WordPress.');
+    fixture.findings[5] = { ...fixture.findings[5]!, fixTextId: 'fix-google-ads' }; // Google Ads has no WordPress steps
+    expect(summaryOf(fixture)).toBe('7 Funde, davon 3 vorrangig. Zu 5 der 7 Funde gibt es eine Anleitung für WordPress.');
+    fixture.findings = fixture.findings.map((f, i) => ({ ...f, fixTextId: i === 0 ? 'fix-google-fonts' : null }));
+    expect(summaryOf(fixture)).toBe('7 Funde, davon 3 vorrangig. Zu einem der 7 Funde gibt es eine Anleitung für WordPress.');
   });
 
+  it('says nothing about instructions when no finding has steps for the system (Jimdo, Shopware 5, unknown) (C7)', () => {
+    const fixture = structuredClone(r);
+    fixture.counts = { ...fixture.counts, findings: 2, manual: 0 };
+    fixture.findings = [0, 1].map((i) => ({ ...r.findings[0]!, id: `f${i}`, kind: 'finding' as const, fixTextId: 'fix-google-fonts' }));
+    fixture.priorities = [];
+    fixture.truncated = { ...fixture.truncated, findings: false };
+    fixture.platform = { system: 'jimdo', woocommerce: false, shopwareVersion: null, shop: false };
+    expect(summaryOf(fixture)).toBe('2 Funde.');
+    fixture.platform = { system: 'shopware', woocommerce: false, shopwareVersion: 5, shop: true };
+    expect(summaryOf(fixture)).toBe('2 Funde.');
+    fixture.platform = { system: 'shopware', woocommerce: false, shopwareVersion: 6, shop: true };
+    expect(summaryOf(fixture)).toBe('2 Funde. Zu jedem gibt es eine Anleitung für Shopware.');
+    fixture.findings = fixture.findings.slice(0, 1);
+    fixture.counts = { ...fixture.counts, findings: 1 };
+    expect(summaryOf(fixture)).toBe('1 Fund. Dazu gibt es eine Anleitung für Shopware.');
+    // Findings left out of a cut report: never "Zu jedem", but the count of those with steps still holds.
+    fixture.counts = { ...fixture.counts, findings: 3 };
+    fixture.truncated = { ...fixture.truncated, findings: true };
+    expect(summaryOf(fixture)).toBe('3 Funde. Zu einem der 3 Funde gibt es eine Anleitung für Shopware.');
+    fixture.platform = { system: 'unknown', woocommerce: false, shopwareVersion: null, shop: false };
+    expect(summaryOf(fixture)).toBe('3 Funde.');
+  });
+
+  it('knows the systems of every instruction of FIX_TEXTS, and only those (C7)', () => {
+    const derived = Object.fromEntries(Object.entries(FIX_TEXTS).map(([id, bySystem]) => [id, FIX_SYSTEMS.filter((s) => (bySystem[s] ?? []).length > 0)]));
+    expect(FIX_COVERAGE).toEqual(derived);
+    expect(hasSystemSteps('fix-google-fonts', 'jimdo', null)).toBe(false);
+    expect(hasSystemSteps('toString', 'wordpress', null)).toBe(false);
+    expect(hasSystemSteps(null, 'wordpress', null)).toBe(false);
+  });
 });
 
 describe('the marks stand only where they show the place of the finding (Fedor, B2 part 3, answer 1)', () => {
