@@ -12,6 +12,7 @@ Read `docs/brief.md` completely before every session, together with `design/READ
 
 - Every session works on its own branch from `main`, named after the session (`a1-setup`, `a2-cloudflare`, …).
 - Commit after every step with a clear message.
+- Files are written and changed only with the file tools (Write, Edit), never with shell commands: no `node -e`, `sed -i`, heredoc, `echo >`, and no script run from the shell that patches a file. Text with backticks never goes through the shell: bash runs what stands between backticks, also inside double quotes (session C5 ran 21 commands from a text that way). Commit and merge messages are files written with the file tool (`git commit -F <file>`). Programs of the project that write their own output (builds, checks, captures, tests) are not affected.
 - Merge into `main` with a real merge (`git merge --no-ff`), never squash, and only when the merge condition of the session holds. If a check fails for real: do not merge and do not fix in circles; commit, describe what failed, and stop.
 - At the end of every session update `docs/progress.md`: what was done, the numbers against the merge condition, what comes next. Decisions go to `docs/decisions.md` with date and a one-sentence reason, postponed work to `docs/backlog.md`.
 - Background helpers are fine for research (rules sources, CMS signals, test sites), never during measurements.
