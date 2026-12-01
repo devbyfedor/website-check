@@ -1779,6 +1779,11 @@ The first three points were decided by Fedor on 01.12.2026 (section "Session C8"
 
 - Set in C9, before the launch (Fedor, 01.12.2026; `docs/backlog.md`, C9).
 
+### The package for the native speaker in two parts (Fedor, 01.12.2026)
+
+- `docs/review-package.md`, written by `npm run review:package`: part 1 "Vor dem Start" (the legal pages, header and footer, the home page with the form, the lead form, the scan screen, the frame of the report with its head, measures, labels, notes and states, the BFSG page, "So prüfen wir", "Für Agenturen", the 404 page) and part 2 "Nach dem Start" (the titles and texts of findings, the steps of the fixes, the texts of the points of "Bitte selbst prüfen", the names of services with a German part, then stage D). Which constants of the three files of report texts are findings is listed in the script (`REPORT_TEXT_NAMES`); a new name stops the command until it is put into one list. The final texts of the reference are marked "reference: final, no review needed".
+- On 01.12.2026: 931 texts; part 1 679 (450 drafts, 229 final texts of the reference), part 2 252 (219 drafts, 33 final texts of the reference). One text more than in C7: "Bilder", a word of the Stückliste (frame) and the name of a manual check (findings), is now listed in each part.
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/
