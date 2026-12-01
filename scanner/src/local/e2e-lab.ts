@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { REPORT_SCHEMA_V1, validateReport } from '../report/validate.ts';
+import { fetchAltchaPayload } from './altcha-client.ts';
 import { parseSitesFile } from './sites-file.ts';
 
 /**
@@ -133,7 +134,9 @@ async function main(): Promise<void> {
   };
 
   const start = async (target: Target, extra: Record<string, string> = {}): Promise<Started> => {
-    const response = await call('POST', '/api/scans', { url: target.url }, extra);
+    // Session C9 (backlog of C3): the start carries the solution of a challenge of the lab API, as the page sends it.
+    const altcha = await fetchAltchaPayload(base, { authorization: `Bearer ${token}` });
+    const response = await call('POST', '/api/scans', { url: target.url, altcha }, extra);
     const body = response.json as Record<string, unknown> | null;
     const id = typeof body?.['id'] === 'string' ? body['id'] : '';
     const s: Started = { target, id, status: response.status, firstPosition: typeof body?.['queuePosition'] === 'number' ? (body['queuePosition'] as number) : null, positions: [], final: null };
