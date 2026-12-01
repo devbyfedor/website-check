@@ -1748,6 +1748,10 @@ The four changed places stand in the texts of session C4 above.
 - Noted: the field `name` of `leadfeeder` ("Leadfeeder / Dealfront Web Visitors", not shown to visitors) is out of date; the brand now writes "Leadfeeder (formerly Dealfront)".
 - Status: Entwurf
 
+### The package for the native speaker
+
+`docs/review-package.md`, written by `npm run review:package` from the sources (930 texts on 01.12.2026, in 10 groups by page; each with its place in the code, a note in English and "reference" for the final texts of the design or "draft"). A unit test (`web/test/review-package.test.ts`) fails when the file is not current and when it holds a forbidden word. The texts of this file that are not on the site (the Telegram message of C5) are not in it.
+
 ### Open points for Fedor and the review
 
 - The home page says "Zu jedem Fund gibt es die passende Anleitung für Ihr System." (reference, final). Since only five services have steps by system and Jimdo has none, this says more than the report holds; the meta description of the home page ("mit Anleitung für Ihr System") is softer. Fedor decides whether the line of the reference changes.

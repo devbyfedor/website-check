@@ -36,7 +36,8 @@
     "check:report": "npm run build:web:draft && node web/scripts/report-check.ts",
     "lighthouse": "node web/scripts/lighthouse.ts",
     "leads": "node scanner/src/local/leads.ts",
-    "telegram:chat-id": "node scanner/src/local/telegram-chat-id.ts"
+    "telegram:chat-id": "node scanner/src/local/telegram-chat-id.ts",
+    "review:package": "node web/scripts/review-package.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.2",
