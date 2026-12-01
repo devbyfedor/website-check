@@ -41,7 +41,9 @@ export interface LegalPage extends TextPage {
   updated: string;
 }
 
-const UPDATED = 'Stand: November 2026';
+// Session C9 (docs/backlog.md, Fedor's decision of C8): the month of the launch; the Datenschutzerklärung changed on
+// 01.12.2026 (C5, C7, C8).
+const UPDATED = 'Stand: Dezember 2026';
 
 export const IMPRESSUM: LegalPage = {
   key: 'impressum',

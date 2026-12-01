@@ -1784,6 +1784,14 @@ The first three points were decided by Fedor on 01.12.2026 (section "Session C8"
 - `docs/review-package.md`, written by `npm run review:package`: part 1 "Vor dem Start" (the legal pages, header and footer, the home page with the form, the lead form, the scan screen, the frame of the report with its head, measures, labels, notes and states, the BFSG page, "So prüfen wir", "Für Agenturen", the 404 page) and part 2 "Nach dem Start" (the titles and texts of findings, the steps of the fixes, the texts of the points of "Bitte selbst prüfen", the names of services with a German part, then stage D). Which constants of the three files of report texts are findings is listed in the script (`REPORT_TEXT_NAMES`); a new name stops the command until it is put into one list. The final texts of the reference are marked "reference: final, no review needed".
 - On 01.12.2026: 931 texts; part 1 679 (450 drafts, 229 final texts of the reference), part 2 252 (219 drafts, 33 final texts of the reference). One text more than in C7: "Bilder", a word of the Stückliste (frame) and the name of a manual check (findings), is now listed in each part.
 
+## Session C9 (01.12.2026): before the deploy
+
+**Every text here is a draft**, not legal advice; the native speaker reviews the German.
+
+- The date of the three legal pages (Impressum, Datenschutzerklärung, Erklärung zur Barrierefreiheit; `web/lib/legal-texts.ts`): "Stand: Dezember 2026" instead of "Stand: November 2026" (Fedor, message of C9; the Datenschutzerklärung changed on 01.12.2026 in C5, C7 and C8). "So prüfen wir" and "Für Agenturen" keep "Stand: November 2026" (`web/lib/info-texts.ts`): their texts did not change in December. Status: Entwurf.
+- The texts of "Bitte selbst prüfen" stay in part 2 of the review package ("Nach dem Start"; Fedor, message of C9, answer 2). `npm run review:package` after the date: still 931 texts (part 1 679, part 2 252); only the date and the line numbers of `web/lib/legal-texts.ts` changed.
+- The open legal points of C4, C5, C7 and C8 are unchanged; the report of C9 lists them for Fedor with options (no text changed).
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/

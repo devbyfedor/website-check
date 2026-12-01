@@ -19,349 +19,351 @@ Every text of the pages themselves, the same for every visitor: the legal pages,
 
 Drafts by the developer, not legal advice. Values in braces come from the owner file and are filled in by the owner. The legal points themselves are for the owner and the owner's review; please look at the German. (114 texts)
 
-1. «Stand: November 2026»  
-   `web/lib/legal-texts.ts:44 (UPDATED)` · draft: please review
+*Note: the month of the launch; the Datenschutzerklärung changed on 01.12.2026 (C5, C7, C8).*
+
+1. «Stand: Dezember 2026»  
+   `web/lib/legal-texts.ts:46 (UPDATED)` · draft: please review
 
 2. «Impressum, Website-Check DE»  
-   `web/lib/legal-texts.ts:49 (IMPRESSUM.title)` · draft: please review
+   `web/lib/legal-texts.ts:51 (IMPRESSUM.title)` · draft: please review
 
 3. «Impressum»  
-   `web/lib/legal-texts.ts:50 (IMPRESSUM.heading)` · reference: final, no review needed
+   `web/lib/legal-texts.ts:52 (IMPRESSUM.heading)` · reference: final, no review needed
 
 4. «Angaben zum Anbieter dieser Website nach § 5 Digitale-Dienste-Gesetz (DDG).»  
-   `web/lib/legal-texts.ts:51 (IMPRESSUM.lead)` · draft: please review
+   `web/lib/legal-texts.ts:53 (IMPRESSUM.lead)` · draft: please review
 
 5. «Anbieter»  
-   `web/lib/legal-texts.ts:54 (IMPRESSUM.sections[0].heading)` · reference: final, no review needed
+   `web/lib/legal-texts.ts:56 (IMPRESSUM.sections[0].heading)` · reference: final, no review needed
 
 6. «Kontakt»  
-   `web/lib/legal-texts.ts:58 (IMPRESSUM.sections[1].heading)` · draft: please review
+   `web/lib/legal-texts.ts:60 (IMPRESSUM.sections[1].heading)` · draft: please review
 
 7. «E-Mail:»  
-   `web/lib/legal-texts.ts:60 (IMPRESSUM.sections[1].blocks[0].lines[0][0])`, `web/lib/legal-texts.ts:94 (DATENSCHUTZ.sections[0].blocks[1].lines[3][0])` · draft: please review
+   `web/lib/legal-texts.ts:62 (IMPRESSUM.sections[1].blocks[0].lines[0][0])`, `web/lib/legal-texts.ts:96 (DATENSCHUTZ.sections[0].blocks[1].lines[3][0])` · draft: please review
 
 8. «Telefon:»  
-   `web/lib/legal-texts.ts:60 (IMPRESSUM.sections[1].blocks[0].lines[1][0])` · draft: please review
+   `web/lib/legal-texts.ts:62 (IMPRESSUM.sections[1].blocks[0].lines[1][0])` · draft: please review
 
 9. «Anfragen beantworten wir per E-Mail.»  
-   `web/lib/legal-texts.ts:61 (IMPRESSUM.sections[1].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:63 (IMPRESSUM.sections[1].blocks[1].p[0])` · draft: please review
 
 10. «Umsatzsteuer»  
-   `web/lib/legal-texts.ts:65 (IMPRESSUM.sections[2].heading)` · draft: please review
+   `web/lib/legal-texts.ts:67 (IMPRESSUM.sections[2].heading)` · draft: please review
 
 11. «Umsatzsteuer-Identifikationsnummer nach § 27a Umsatzsteuergesetz:»  
-   `web/lib/legal-texts.ts:66 (IMPRESSUM.sections[2].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:68 (IMPRESSUM.sections[2].blocks[0].p[0])` · draft: please review
 
 12. «Über dieses Angebot»  
-   `web/lib/legal-texts.ts:69 (IMPRESSUM.sections[3].heading)` · draft: please review
+   `web/lib/legal-texts.ts:71 (IMPRESSUM.sections[3].heading)` · draft: please review
 
 13. «Website-Check DE ist eine kostenlose automatische Schnellprüfung von Websites. Ein Bericht beschreibt technische Befunde und allgemeine Risiken. Er ist keine Rechtsberatung und kein vollständiges Audit.»  
-   `web/lib/legal-texts.ts:73 (IMPRESSUM.sections[3].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:75 (IMPRESSUM.sections[3].blocks[0].p[0])` · draft: please review
 
 14. «Wie wir mit Daten umgehen, steht in der»  
-   `web/lib/legal-texts.ts:76 (IMPRESSUM.sections[3].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:78 (IMPRESSUM.sections[3].blocks[1].p[0])` · draft: please review
 
 15. «Datenschutzerklärung»  
-   `web/lib/legal-texts.ts:76 (IMPRESSUM.sections[3].blocks[1].p[1].text)`, `web/lib/legal-texts.ts:87 (DATENSCHUTZ.heading)` · reference: final, no review needed
+   `web/lib/legal-texts.ts:78 (IMPRESSUM.sections[3].blocks[1].p[1].text)`, `web/lib/legal-texts.ts:89 (DATENSCHUTZ.heading)` · reference: final, no review needed
 
 16. «Datenschutzerklärung, Website-Check DE»  
-   `web/lib/legal-texts.ts:86 (DATENSCHUTZ.title)` · draft: please review
+   `web/lib/legal-texts.ts:88 (DATENSCHUTZ.title)` · draft: please review
 
 17. «Hier steht, welche Daten Website-Check DE verarbeitet, wozu, auf welcher Rechtsgrundlage und wie lange.»  
-   `web/lib/legal-texts.ts:88 (DATENSCHUTZ.lead)` · draft: please review
+   `web/lib/legal-texts.ts:90 (DATENSCHUTZ.lead)` · draft: please review
 
 18. «Verantwortlicher»  
-   `web/lib/legal-texts.ts:91 (DATENSCHUTZ.sections[0].heading)` · draft: please review
+   `web/lib/legal-texts.ts:93 (DATENSCHUTZ.sections[0].heading)` · draft: please review
 
 19. «Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website ist:»  
-   `web/lib/legal-texts.ts:93 (DATENSCHUTZ.sections[0].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:95 (DATENSCHUTZ.sections[0].blocks[0].p[0])` · draft: please review
 
 20. «Für Fragen zum Datenschutz und für Ihre Rechte genügt eine E-Mail an diese Adresse.»  
-   `web/lib/legal-texts.ts:95 (DATENSCHUTZ.sections[0].blocks[2].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:97 (DATENSCHUTZ.sections[0].blocks[2].p[0])` · draft: please review
 
 21. «Das Wichtigste in Kürze»  
-   `web/lib/legal-texts.ts:99 (DATENSCHUTZ.sections[1].heading)` · draft: please review
+   `web/lib/legal-texts.ts:101 (DATENSCHUTZ.sections[1].heading)` · draft: please review
 
 22. «Unsere Seiten setzen keine Cookies und nutzen keine Dienste für Analyse oder Werbung.»  
-   `web/lib/legal-texts.ts:103 (DATENSCHUTZ.sections[1].blocks[0].ul[0][0])` · draft: please review
+   `web/lib/legal-texts.ts:105 (DATENSCHUTZ.sections[1].blocks[0].ul[0][0])` · draft: please review
 
 23. «Unsere Seiten laden keine Schriften, Skripte oder Bilder von anderen Anbietern.»  
-   `web/lib/legal-texts.ts:104 (DATENSCHUTZ.sections[1].blocks[0].ul[1][0])` · draft: please review
+   `web/lib/legal-texts.ts:106 (DATENSCHUTZ.sections[1].blocks[0].ul[1][0])` · draft: please review
 
 24. «Ihre IP-Adresse speichern wir nicht. Gegen Missbrauch speichern wir nur einen pseudonymen Wert, der am nächsten Tag gelöscht wird.»  
-   `web/lib/legal-texts.ts:105 (DATENSCHUTZ.sections[1].blocks[0].ul[2][0])` · draft: please review
+   `web/lib/legal-texts.ts:107 (DATENSCHUTZ.sections[1].blocks[0].ul[2][0])` · draft: please review
 
 25. «Berichte und Anfragen über das Formular löschen wir nach 30 Tagen automatisch, spätestens am 31. Tag.»  
-   `web/lib/legal-texts.ts:106 (DATENSCHUTZ.sections[1].blocks[0].ul[3][0])` · draft: please review
+   `web/lib/legal-texts.ts:108 (DATENSCHUTZ.sections[1].blocks[0].ul[3][0])` · draft: please review
 
 26. «Die Programme und Daten des Dienstes liegen bei Cloudflare, E-Mails an uns bei unserem E-Mail-Anbieter.»  
-   `web/lib/legal-texts.ts:107 (DATENSCHUTZ.sections[1].blocks[0].ul[4][0])` · draft: please review
+   `web/lib/legal-texts.ts:109 (DATENSCHUTZ.sections[1].blocks[0].ul[4][0])` · draft: please review
 
 27. «Aufruf der Website»  
-   `web/lib/legal-texts.ts:113 (DATENSCHUTZ.sections[2].heading)` · draft: please review
+   `web/lib/legal-texts.ts:115 (DATENSCHUTZ.sections[2].heading)` · draft: please review
 
 28. «Die Website und ihre Programme laufen bei Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA („Cloudflare“). Wenn Sie eine Seite aufrufen, verarbeitet Cloudflare die technisch nötigen Daten Ihrer Anfrage, darunter Ihre IP-Adresse, die aufgerufene Adresse, die Uhrzeit und Angaben Ihres Browsers, um Ihnen die Seite auszuliefern und das Netz vor Angriffen zu schützen. Eine feste Frist, nach der diese Daten gelöscht werden, nennt Cloudflare nicht: Nach seinen Datenschutzbestimmungen bewahrt Cloudflare Daten so lange auf, wie es für seine geschäftlichen Zwecke oder gesetzliche Pflichten nötig ist.»  
-   `web/lib/legal-texts.ts:117 (DATENSCHUTZ.sections[2].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:119 (DATENSCHUTZ.sections[2].blocks[0].p[0])` · draft: please review
 
 29. «Die Protokolle unserer Programme bei Cloudflare (Workers Logs) haben wir abgeschaltet. Bei einem Seitenaufruf sehen wir selbst keine Daten über Sie.»  
-   `web/lib/legal-texts.ts:120 (DATENSCHUTZ.sections[2].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:122 (DATENSCHUTZ.sections[2].blocks[1].p[0])` · draft: please review
 
 30. «Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO) nach seinem Vertrag zur Auftragsverarbeitung. Cloudflare, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert; für eine Übermittlung in die USA gilt daher der Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO), ergänzend die Standardvertragsklauseln des Vertrags.»  
-   `web/lib/legal-texts.ts:123 (DATENSCHUTZ.sections[2].blocks[2].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:125 (DATENSCHUTZ.sections[2].blocks[2].p[0])` · draft: please review
 
 31. «Aus den Daten des Netzverkehrs erstellt Cloudflare außerdem eigene Daten, etwa Statistiken über Aufrufe und Fehler und Bewertungen von IP-Adressen nach ihrem Risiko. Diese darf Cloudflare nach seinen Vertragsbedingungen selbst nutzen, um seine Dienste bereitzustellen, zu pflegen, weiterzuentwickeln und zu verbessern; dafür gelten die Datenschutzbestimmungen von Cloudflare.»  
-   `web/lib/legal-texts.ts:128 (DATENSCHUTZ.sections[2].blocks[3].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:130 (DATENSCHUTZ.sections[2].blocks[3].p[0])` · draft: please review
 
 32. «Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist eine sichere und schnelle Auslieferung der Website.»  
-   `web/lib/legal-texts.ts:131 (DATENSCHUTZ.sections[2].blocks[4].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:133 (DATENSCHUTZ.sections[2].blocks[4].p[0])` · draft: please review
 
 33. «Prüfung einer Website»  
-   `web/lib/legal-texts.ts:135 (DATENSCHUTZ.sections[3].heading)` · draft: please review
+   `web/lib/legal-texts.ts:137 (DATENSCHUTZ.sections[3].heading)` · draft: please review
 
 34. «Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie es verlinkt, das Impressum der Website. Er klickt nichts an und stimmt keinem Cookie-Banner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare. Vorher fragt unser Programm den öffentlichen DNS-Dienst von Cloudflare (1.1.1.1) nach den Servern dieser Adresse, um interne Netze als Ziel auszuschließen. Der DNS-Dienst erhält dabei nur den Domainnamen aus der eingegebenen Adresse, nicht Ihre IP-Adresse. Für diesen öffentlichen Dienst gelten die Datenschutzbestimmungen von Cloudflare; nach seinen Angaben speichert Cloudflare dort die IP-Adresse des Absenders nur gekürzt und löscht sie innerhalb von 25 Stunden.»  
-   `web/lib/legal-texts.ts:139 (DATENSCHUTZ.sections[3].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:141 (DATENSCHUTZ.sections[3].blocks[0].p[0])` · draft: please review
 
 35. «Die Prüfungen steuert ein Programm bei Cloudflare, das auf Rechenzentren in der EU beschränkt ist (ein Durable Object im Rechtsraum „EU“). Der Browser läuft in Rechenzentren von Cloudflare; bei unseren Messungen lagen sie in verschiedenen Ländern der EU. Das Land kann wechseln; bei einer Prüfung mit Browser nennt der Bericht es. Ist der Browser für den Tag ausgelastet, lädt eine Schnellprüfung ohne Browser nur den Quelltext und die Kopfzeilen dieser Seiten.»  
-   `web/lib/legal-texts.ts:144 (DATENSCHUTZ.sections[3].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:146 (DATENSCHUTZ.sections[3].blocks[1].p[0])` · draft: please review
 
 36. «Solange eine Prüfung wartet oder läuft, liegt die Adresse mit dem Schlüssel zum Abbrechen in der Warteschlange dieses Programms. Ist die Prüfung fertig, wird beides dort gelöscht.»  
-   `web/lib/legal-texts.ts:147 (DATENSCHUTZ.sections[3].blocks[2].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:149 (DATENSCHUTZ.sections[3].blocks[2].p[0])` · draft: please review
 
 37. «Das Ergebnis speichern wir als Bericht in einer Datenbank von Cloudflare (D1), die auf die EU beschränkt ist: die geprüfte Adresse, die Zeiten der Prüfung, Land und Rechenzentrum des Browsers und die Befunde mit ihren Belegen.»  
-   `web/lib/legal-texts.ts:150 (DATENSCHUTZ.sections[3].blocks[3].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:152 (DATENSCHUTZ.sections[3].blocks[3].p[0])` · draft: please review
 
 38. «Jeder Bericht hat eine zufällige Adresse, die sich nicht erraten lässt. Wer diesen Link hat, kann den Bericht lesen. Wir veröffentlichen Berichte nicht und verlinken sie nirgends, und Suchmaschinen sollen sie nicht aufnehmen. Wer dieselbe Website innerhalb von 24 Stunden noch einmal prüft, bekommt den vorhandenen Bericht einer vollständigen Prüfung und sieht, wann er erstellt wurde; wer die erste Prüfung gestartet hat, wird nirgends festgehalten.»  
-   `web/lib/legal-texts.ts:155 (DATENSCHUTZ.sections[3].blocks[4].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:157 (DATENSCHUTZ.sections[3].blocks[4].p[0])` · draft: please review
 
 39. «Jeder Bericht wird nach 30 Tagen automatisch gelöscht. Die Löschung läuft einmal am Tag (um 2:30 Uhr UTC), ein Bericht ist also höchstens 31 Tage abrufbar.»  
-   `web/lib/legal-texts.ts:158 (DATENSCHUTZ.sections[3].blocks[5].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:160 (DATENSCHUTZ.sections[3].blocks[5].p[0])` · draft: please review
 
 40. «Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO: Die Prüfung ist die Leistung, die Sie mit dem Start anfordern.»  
-   `web/lib/legal-texts.ts:159 (DATENSCHUTZ.sections[3].blocks[6].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:161 (DATENSCHUTZ.sections[3].blocks[6].p[0])` · draft: please review
 
 41. «Angaben aus geprüften Websites»  
-   `web/lib/legal-texts.ts:163 (DATENSCHUTZ.sections[4].heading)` · draft: please review
+   `web/lib/legal-texts.ts:165 (DATENSCHUTZ.sections[4].heading)` · draft: please review
 
 42. «Ein Bericht enthält Angaben, die auf der geprüften Website öffentlich stehen: wörtliche Zitate aus ihrem Impressum (Anschrift, E-Mail-Adresse, Handelsregister und Umsatzsteuer-Identifikationsnummer), die Texte und Adressen der Links zu Impressum, Datenschutzerklärung und Erklärung zur Barrierefreiheit, die Adressen der Dienste, die die Seite lädt, und kurze Auszüge aus ihrem Quelltext. Das können personenbezogene Daten der Menschen hinter der Website sein, etwa Namen, Anschriften und E-Mail-Adressen von Selbstständigen und kleinen Unternehmen.»  
-   `web/lib/legal-texts.ts:167 (DATENSCHUTZ.sections[4].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:169 (DATENSCHUTZ.sections[4].blocks[0].p[0])` · draft: please review
 
 43. «Quelle sind die öffentlich erreichbare Startseite und das Impressum der geprüften Website (Art. 14 Abs. 2 lit. f DSGVO).»  
-   `web/lib/legal-texts.ts:170 (DATENSCHUTZ.sections[4].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:172 (DATENSCHUTZ.sections[4].blocks[1].p[0])` · draft: please review
 
 44. «Zweck: Der Bericht zeigt genau, was die Prüfung gefunden hat und wo, damit es sich nachprüfen lässt.»  
-   `web/lib/legal-texts.ts:171 (DATENSCHUTZ.sections[4].blocks[2].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:173 (DATENSCHUTZ.sections[4].blocks[2].p[0])` · draft: please review
 
 45. «Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse ist die Prüfung von Pflichtangaben, die eine geschäftliche Website nach § 5 DDG für alle lesbar veröffentlichen muss. Wir übernehmen nur, was dort öffentlich steht, und sammeln keine weiteren Daten über die genannten Menschen.»  
-   `web/lib/legal-texts.ts:174 (DATENSCHUTZ.sections[4].blocks[3].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:176 (DATENSCHUTZ.sections[4].blocks[3].p[0])` · draft: please review
 
 46. «Die Angaben stehen nur im Bericht und werden mit ihm gelöscht, nach 30 Tagen, spätestens am 31. Tag. Wer den Link zum Bericht hat, kann sie lesen, und der Link kann weitergegeben werden.»  
-   `web/lib/legal-texts.ts:177 (DATENSCHUTZ.sections[4].blocks[4].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:179 (DATENSCHUTZ.sections[4].blocks[4].p[0])` · draft: please review
 
 47. «Wir benachrichtigen die Menschen hinter einer geprüften Website nicht einzeln; diese Erklärung ist die Information nach Art. 14 DSGVO. Wenn Sie nicht möchten, dass ein Bericht über Ihre Website weiter abrufbar ist, schreiben Sie uns eine E-Mail mit der Adresse Ihrer Website. Wir löschen ihn dann vorzeitig.»  
-   `web/lib/legal-texts.ts:180 (DATENSCHUTZ.sections[4].blocks[5].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:182 (DATENSCHUTZ.sections[4].blocks[5].p[0])` · draft: please review
 
 48. «Schutz vor Missbrauch»  
-   `web/lib/legal-texts.ts:186 (DATENSCHUTZ.sections[5].heading)` · draft: please review
+   `web/lib/legal-texts.ts:188 (DATENSCHUTZ.sections[5].heading)` · draft: please review
 
 49. «Damit der kostenlose Dienst für alle erreichbar bleibt, begrenzen wir, wie viele Prüfungen ein Besucher je Stunde und je Tag starten und wie viele Anfragen er über das Formular senden kann.»  
-   `web/lib/legal-texts.ts:188 (DATENSCHUTZ.sections[5].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:190 (DATENSCHUTZ.sections[5].blocks[0].p[0])` · draft: please review
 
 50. «Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert (HMAC-SHA-256) mit einem geheimen Schlüssel und einem Zufallswert, den wir jeden Tag um 0 Uhr Weltzeit (UTC) erneuern. In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts und Anfragen der letzten Stunde und ihrer Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.»  
-   `web/lib/legal-texts.ts:191 (DATENSCHUTZ.sections[5].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:193 (DATENSCHUTZ.sections[5].blocks[1].p[0])` · draft: please review
 
 51. «Der Hashwert ist ein pseudonymes Datum: Wer den Schlüssel und den Zufallswert des Tages kennt, könnte prüfen, ob eine bestimmte IP-Adresse an diesem Tag den Dienst genutzt hat. Den Zufallswert und alle Hashwerte eines Tages löschen wir in der ersten Stunde des nächsten Tages.»  
-   `web/lib/legal-texts.ts:196 (DATENSCHUTZ.sections[5].blocks[2].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:198 (DATENSCHUTZ.sections[5].blocks[2].p[0])` · draft: please review
 
 52. «Außerdem zählt das Programm, das Ihre Aufrufe entgegennimmt, in seinem Arbeitsspeicher die Aufrufe je IP-Adresse (bei IPv6 nach den ersten 56 Bit der Adresse), damit eine Flut von Aufrufen den Dienst nicht lahmlegt. Dieser Zähler wird nicht gespeichert. Eine Minute nach Ihrem letzten Aufruf hat er keine Wirkung mehr und wird beim nächsten Aufruf eines Besuchers verworfen, spätestens wenn Cloudflare das Programm beendet.»  
-   `web/lib/legal-texts.ts:201 (DATENSCHUTZ.sections[5].blocks[3].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:203 (DATENSCHUTZ.sections[5].blocks[3].p[0])` · draft: please review
 
 53. «Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz des Dienstes vor Überlastung und Missbrauch.»  
-   `web/lib/legal-texts.ts:204 (DATENSCHUTZ.sections[5].blocks[4].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:206 (DATENSCHUTZ.sections[5].blocks[4].p[0])` · draft: please review
 
 54. «Sicherheitsaufgabe bei Prüfung und Anfrage»  
-   `web/lib/legal-texts.ts:208 (DATENSCHUTZ.sections[6].heading)` · draft: please review
+   `web/lib/legal-texts.ts:210 (DATENSCHUTZ.sections[6].heading)` · draft: please review
 
 55. «Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Sie sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.»  
-   `web/lib/legal-texts.ts:212 (DATENSCHUTZ.sections[6].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:214 (DATENSCHUTZ.sections[6].blocks[0].p[0])` · draft: please review
 
 56. «Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz vor automatisierten Massenanfragen.»  
-   `web/lib/legal-texts.ts:215 (DATENSCHUTZ.sections[6].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:217 (DATENSCHUTZ.sections[6].blocks[1].p[0])` · draft: please review
 
 57. «Speicher im Browser»  
-   `web/lib/legal-texts.ts:219 (DATENSCHUTZ.sections[7].heading)` · draft: please review
+   `web/lib/legal-texts.ts:221 (DATENSCHUTZ.sections[7].heading)` · draft: please review
 
 58. «Während eine Prüfung läuft, merkt sich der Prüfbildschirm im Speicher Ihres Browsers für diesen Tab (sessionStorage) den Namen der geprüften Website für die Überschrift und einen zufälligen Schlüssel, mit dem Sie die Prüfung abbrechen können. Der Eintrag wird gelöscht, wenn die Prüfung endet, spätestens wenn Sie den Tab schließen. Er dient nur der Prüfung, die Sie gestartet haben (§ 25 Abs. 2 Nr. 2 TDDDG). Andere Daten legen unsere Seiten in Ihrem Browser nicht ab.»  
-   `web/lib/legal-texts.ts:223 (DATENSCHUTZ.sections[7].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:225 (DATENSCHUTZ.sections[7].blocks[0].p[0])` · draft: please review
 
 59. «E-Mails an uns»  
-   `web/lib/legal-texts.ts:229 (DATENSCHUTZ.sections[8].heading)` · draft: please review
+   `web/lib/legal-texts.ts:231 (DATENSCHUTZ.sections[8].heading)` · draft: please review
 
 60. «Wenn Sie uns eine E-Mail schreiben, etwa zu Ihren Rechten oder zu einer Barriere, verarbeiten wir Ihre E-Mail-Adresse, Ihren Namen, wenn Sie ihn nennen, und Ihre Nachricht, um Ihnen zu antworten.»  
-   `web/lib/legal-texts.ts:233 (DATENSCHUTZ.sections[8].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:235 (DATENSCHUTZ.sections[8].blocks[0].p[0])` · draft: please review
 
 61. «Unsere E-Mails liegen bei unserem E-Mail-Anbieter:»  
-   `web/lib/legal-texts.ts:236 (DATENSCHUTZ.sections[8].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:238 (DATENSCHUTZ.sections[8].blocks[1].p[0])` · draft: please review
 
 62. «Wir bewahren sie auf, solange es für Ihr Anliegen nötig ist oder gesetzliche Aufbewahrungspflichten es verlangen.»  
-   `web/lib/legal-texts.ts:237 (DATENSCHUTZ.sections[8].blocks[2].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:239 (DATENSCHUTZ.sections[8].blocks[2].p[0])` · draft: please review
 
 63. «Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, Ihnen zu antworten. Geht es um einen Auftrag, ist es Art. 6 Abs. 1 lit. b DSGVO.»  
-   `web/lib/legal-texts.ts:238 (DATENSCHUTZ.sections[8].blocks[3].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:240 (DATENSCHUTZ.sections[8].blocks[3].p[0])` · draft: please review
 
 64. «Anfragen über das Formular»  
-   `web/lib/legal-texts.ts:242 (DATENSCHUTZ.sections[9].heading)` · draft: please review
+   `web/lib/legal-texts.ts:244 (DATENSCHUTZ.sections[9].heading)` · draft: please review
 
 65. «Über das Formular „Hilfe bei der Umsetzung anfragen“ können Sie uns schreiben. Wir verarbeiten dabei Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website, Ihre Nachricht und, wenn Sie von einem Bericht kommen, den Link zu diesem Bericht, um Ihre Anfrage zu beantworten. Die Antwort kommt per E-Mail. Auch das Formular schützt die Sicherheitsaufgabe.»  
-   `web/lib/legal-texts.ts:246 (DATENSCHUTZ.sections[9].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:248 (DATENSCHUTZ.sections[9].blocks[0].p[0])` · draft: please review
 
 66. «Über eine neue Anfrage benachrichtigt uns ein Bot des Messengers Telegram. Die Nachricht enthält nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit. Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website und Ihre Nachricht erhält Telegram nicht: Die Anfrage selbst lesen wir nur aus unserer Datenbank bei Cloudflare.»  
-   `web/lib/legal-texts.ts:249 (DATENSCHUTZ.sections[9].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:251 (DATENSCHUTZ.sections[9].blocks[1].p[0])` · draft: please review
 
 67. «Die Anfrage speichern wir in unserer Datenbank bei Cloudflare und löschen sie dort nach 30 Tagen automatisch, spätestens am 31. Tag. Für den E-Mail-Verlauf mit Ihnen gilt der Abschnitt „E-Mails an uns“.»  
-   `web/lib/legal-texts.ts:252 (DATENSCHUTZ.sections[9].blocks[2].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:254 (DATENSCHUTZ.sections[9].blocks[2].p[0])` · draft: please review
 
 68. «Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage einen Auftrag vorbereitet, sonst Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist dann, Ihre Anfrage zu beantworten.»  
-   `web/lib/legal-texts.ts:255 (DATENSCHUTZ.sections[9].blocks[3].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:257 (DATENSCHUTZ.sections[9].blocks[3].p[0])` · draft: please review
 
 69. «Empfänger»  
-   `web/lib/legal-texts.ts:259 (DATENSCHUTZ.sections[10].heading)` · draft: please review
+   `web/lib/legal-texts.ts:261 (DATENSCHUTZ.sections[10].heading)` · draft: please review
 
 70. «Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter. Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“). Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.»  
-   `web/lib/legal-texts.ts:263 (DATENSCHUTZ.sections[10].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:265 (DATENSCHUTZ.sections[10].blocks[0].p[0])` · draft: please review
 
 71. «Wie lange wir Daten speichern»  
-   `web/lib/legal-texts.ts:269 (DATENSCHUTZ.sections[11].heading)` · draft: please review
+   `web/lib/legal-texts.ts:271 (DATENSCHUTZ.sections[11].heading)` · draft: please review
 
 72. «Daten Ihrer Seitenaufrufe bei Cloudflare: so lange, wie Cloudflare sie für seine Zwecke oder gesetzliche Pflichten braucht; eine feste Frist nennt Cloudflare nicht.»  
-   `web/lib/legal-texts.ts:273 (DATENSCHUTZ.sections[11].blocks[0].ul[0][0])` · draft: please review
+   `web/lib/legal-texts.ts:275 (DATENSCHUTZ.sections[11].blocks[0].ul[0][0])` · draft: please review
 
 73. «Adresse und Schlüssel zum Abbrechen in der Warteschlange: bis die Prüfung fertig ist.»  
-   `web/lib/legal-texts.ts:274 (DATENSCHUTZ.sections[11].blocks[0].ul[1][0])` · draft: please review
+   `web/lib/legal-texts.ts:276 (DATENSCHUTZ.sections[11].blocks[0].ul[1][0])` · draft: please review
 
 74. «Bericht mit der geprüften Adresse und den Angaben aus der geprüften Website: 30 Tage, spätestens bis zur täglichen Löschung am 31. Tag.»  
-   `web/lib/legal-texts.ts:275 (DATENSCHUTZ.sections[11].blocks[0].ul[2][0])` · draft: please review
+   `web/lib/legal-texts.ts:277 (DATENSCHUTZ.sections[11].blocks[0].ul[2][0])` · draft: please review
 
 75. «Anfrage über das Formular: 30 Tage in unserer Datenbank, spätestens bis zur täglichen Löschung am 31. Tag.»  
-   `web/lib/legal-texts.ts:276 (DATENSCHUTZ.sections[11].blocks[0].ul[3][0])` · draft: please review
+   `web/lib/legal-texts.ts:278 (DATENSCHUTZ.sections[11].blocks[0].ul[3][0])` · draft: please review
 
 76. «Pseudonymer Hashwert gegen Missbrauch: bis zur ersten Stunde des nächsten Tages.»  
-   `web/lib/legal-texts.ts:277 (DATENSCHUTZ.sections[11].blocks[0].ul[4][0])` · draft: please review
+   `web/lib/legal-texts.ts:279 (DATENSCHUTZ.sections[11].blocks[0].ul[4][0])` · draft: please review
 
 77. «Zähler im Arbeitsspeicher: ohne Wirkung eine Minute nach Ihrem letzten Aufruf, verworfen beim nächsten Aufruf eines Besuchers.»  
-   `web/lib/legal-texts.ts:278 (DATENSCHUTZ.sections[11].blocks[0].ul[5][0])` · draft: please review
+   `web/lib/legal-texts.ts:280 (DATENSCHUTZ.sections[11].blocks[0].ul[5][0])` · draft: please review
 
 78. «Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung oder Anfrage nach ihrem Ablauf (fünf Minuten).»  
-   `web/lib/legal-texts.ts:279 (DATENSCHUTZ.sections[11].blocks[0].ul[6][0])` · draft: please review
+   `web/lib/legal-texts.ts:281 (DATENSCHUTZ.sections[11].blocks[0].ul[6][0])` · draft: please review
 
 79. «Eintrag im Speicher Ihres Browsers: bis die Prüfung endet, spätestens bis Sie den Tab schließen.»  
-   `web/lib/legal-texts.ts:280 (DATENSCHUTZ.sections[11].blocks[0].ul[7][0])` · draft: please review
+   `web/lib/legal-texts.ts:282 (DATENSCHUTZ.sections[11].blocks[0].ul[7][0])` · draft: please review
 
 80. «E-Mails an uns: solange es für Ihr Anliegen nötig ist oder gesetzliche Aufbewahrungspflichten es verlangen.»  
-   `web/lib/legal-texts.ts:281 (DATENSCHUTZ.sections[11].blocks[0].ul[8][0])` · draft: please review
+   `web/lib/legal-texts.ts:283 (DATENSCHUTZ.sections[11].blocks[0].ul[8][0])` · draft: please review
 
 81. «Gelöschte Daten kann Cloudflare noch bis zu 7 Tage lang aus der Sicherung der Datenbank wiederherstellen (Time Travel). Wir nutzen das nur, um die Datenbank nach einem Fehler wiederherzustellen.»  
-   `web/lib/legal-texts.ts:286 (DATENSCHUTZ.sections[11].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:288 (DATENSCHUTZ.sections[11].blocks[1].p[0])` · draft: please review
 
 82. «Keine automatisierten Entscheidungen»  
-   `web/lib/legal-texts.ts:292 (DATENSCHUTZ.sections[12].heading)` · draft: please review
+   `web/lib/legal-texts.ts:294 (DATENSCHUTZ.sections[12].heading)` · draft: please review
 
 83. «Die Prüfung läuft automatisch, bewertet aber eine Website, keine Person. Entscheidungen im Sinne von Art. 22 DSGVO treffen wir nicht.»  
-   `web/lib/legal-texts.ts:293 (DATENSCHUTZ.sections[12].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:295 (DATENSCHUTZ.sections[12].blocks[0].p[0])` · draft: please review
 
 84. «Ihre Rechte»  
-   `web/lib/legal-texts.ts:296 (DATENSCHUTZ.sections[13].heading)` · draft: please review
+   `web/lib/legal-texts.ts:298 (DATENSCHUTZ.sections[13].heading)` · draft: please review
 
 85. «Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Einer Verarbeitung nach Art. 6 Abs. 1 lit. f DSGVO können Sie aus Gründen, die sich aus Ihrer besonderen Situation ergeben, widersprechen (Art. 21). Eine E-Mail an»  
-   `web/lib/legal-texts.ts:300 (DATENSCHUTZ.sections[13].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:302 (DATENSCHUTZ.sections[13].blocks[0].p[0])` · draft: please review
 
 86. «genügt.»  
-   `web/lib/legal-texts.ts:302 (DATENSCHUTZ.sections[13].blocks[0].p[2])` · draft: please review
+   `web/lib/legal-texts.ts:304 (DATENSCHUTZ.sections[13].blocks[0].p[2])` · draft: please review
 
 87. «Einen Bericht finden wir über die geprüfte Adresse oder seinen Link. Den pseudonymen Hashwert können wir nur einer IP-Adresse zuordnen, die Sie uns nennen, und nur, bis er gelöscht ist.»  
-   `web/lib/legal-texts.ts:305 (DATENSCHUTZ.sections[13].blocks[1].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:307 (DATENSCHUTZ.sections[13].blocks[1].p[0])` · draft: please review
 
 88. «Sie müssen uns keine Daten geben. Ohne Adresse können wir aber keine Website prüfen und ohne E-Mail-Adresse keine Anfrage beantworten.»  
-   `web/lib/legal-texts.ts:306 (DATENSCHUTZ.sections[13].blocks[2].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:308 (DATENSCHUTZ.sections[13].blocks[2].p[0])` · draft: please review
 
 89. «Beschwerde bei einer Aufsichtsbehörde»  
-   `web/lib/legal-texts.ts:310 (DATENSCHUTZ.sections[14].heading)` · draft: please review
+   `web/lib/legal-texts.ts:312 (DATENSCHUTZ.sections[14].heading)` · draft: please review
 
 90. «Sie können sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Zuständig für uns ist:»  
-   `web/lib/legal-texts.ts:312 (DATENSCHUTZ.sections[14].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:314 (DATENSCHUTZ.sections[14].blocks[0].p[0])` · draft: please review
 
 91. «Änderungen»  
-   `web/lib/legal-texts.ts:317 (DATENSCHUTZ.sections[15].heading)` · draft: please review
+   `web/lib/legal-texts.ts:319 (DATENSCHUTZ.sections[15].heading)` · draft: please review
 
 92. «Wenn sich der Dienst ändert, passen wir diese Erklärung an.»  
-   `web/lib/legal-texts.ts:318 (DATENSCHUTZ.sections[15].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:320 (DATENSCHUTZ.sections[15].blocks[0].p[0])` · draft: please review
 
 93. «Erklärung zur Barrierefreiheit, Website-Check DE»  
-   `web/lib/legal-texts.ts:327 (BARRIEREFREIHEIT.title)` · draft: please review
+   `web/lib/legal-texts.ts:329 (BARRIEREFREIHEIT.title)` · draft: please review
 
 94. «Erklärung zur Barrierefreiheit»  
-   `web/lib/legal-texts.ts:328 (BARRIEREFREIHEIT.heading)` · reference: final, no review needed
+   `web/lib/legal-texts.ts:330 (BARRIEREFREIHEIT.heading)` · reference: final, no review needed
 
 95. «Website-Check DE soll für alle Menschen nutzbar sein. Diese Erklärung geben wir freiwillig ab.»  
-   `web/lib/legal-texts.ts:329 (BARRIEREFREIHEIT.lead)` · draft: please review
+   `web/lib/legal-texts.ts:331 (BARRIEREFREIHEIT.lead)` · draft: please review
 
 96. «Unser Ziel»  
-   `web/lib/legal-texts.ts:332 (BARRIEREFREIHEIT.sections[0].heading)` · draft: please review
+   `web/lib/legal-texts.ts:334 (BARRIEREFREIHEIT.sections[0].heading)` · draft: please review
 
 97. «Die Website soll die Web Content Accessibility Guidelines (WCAG) 2.1 auf Stufe AA erfüllen. Daran richten wir Gestaltung, Texte und Programmierung aus.»  
-   `web/lib/legal-texts.ts:333 (BARRIEREFREIHEIT.sections[0].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:335 (BARRIEREFREIHEIT.sections[0].blocks[0].p[0])` · draft: please review
 
 98. «Wie wir prüfen»  
-   `web/lib/legal-texts.ts:336 (BARRIEREFREIHEIT.sections[1].heading)` · draft: please review
+   `web/lib/legal-texts.ts:338 (BARRIEREFREIHEIT.sections[1].heading)` · draft: please review
 
 99. «Bei der Entwicklung prüfen wir die Seiten in ihren Zuständen (etwa eine laufende Prüfung, ein fertiger Bericht, eine Fehlermeldung) automatisch, bei 1440 und bei 390 Pixeln Breite:»  
-   `web/lib/legal-texts.ts:338 (BARRIEREFREIHEIT.sections[1].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:340 (BARRIEREFREIHEIT.sections[1].blocks[0].p[0])` · draft: please review
 
 100. «mit axe-core und allen Regeln, die dort standardmäßig aktiv sind;»  
-   `web/lib/legal-texts.ts:341 (BARRIEREFREIHEIT.sections[1].blocks[1].ul[0][0])` · draft: please review
+   `web/lib/legal-texts.ts:343 (BARRIEREFREIHEIT.sections[1].blocks[1].ul[0][0])` · draft: please review
 
 101. «mit der Tastatur: Jedes Bedienelement ist in einer sinnvollen Reihenfolge erreichbar, und sein Fokus ist deutlich sichtbar;»  
-   `web/lib/legal-texts.ts:342 (BARRIEREFREIHEIT.sections[1].blocks[1].ul[1][0])` · draft: please review
+   `web/lib/legal-texts.ts:344 (BARRIEREFREIHEIT.sections[1].blocks[1].ul[1][0])` · draft: please review
 
 *Note: No break inside the ratio (non-breaking spaces).*
 
 102. «mit einer Messung des Schriftkontrasts, auch an den Pixeln des Bildschirms: mindestens 4,5 : 1, bei großer Schrift 3 : 1;»  
-   `web/lib/legal-texts.ts:344 (BARRIEREFREIHEIT.sections[1].blocks[1].ul[2][0])` · draft: please review
+   `web/lib/legal-texts.ts:346 (BARRIEREFREIHEIT.sections[1].blocks[1].ul[2][0])` · draft: please review
 
 103. «mit der Einstellung „Bewegung reduzieren“: Alle Animationen zeigen sofort ihren Endzustand.»  
-   `web/lib/legal-texts.ts:345 (BARRIEREFREIHEIT.sections[1].blocks[1].ul[3][0])` · draft: please review
+   `web/lib/legal-texts.ts:347 (BARRIEREFREIHEIT.sections[1].blocks[1].ul[3][0])` · draft: please review
 
 104. «Dazu kommen Messungen mit Lighthouse (Kategorie Barrierefreiheit) und die Prüfung der Website mit unserem eigenen Website-Check.»  
-   `web/lib/legal-texts.ts:348 (BARRIEREFREIHEIT.sections[1].blocks[2].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:350 (BARRIEREFREIHEIT.sections[1].blocks[2].p[0])` · draft: please review
 
 105. «Eine Prüfung durch Fachleute für Barrierefreiheit und ein Test mit Menschen, die Screenreader oder andere Hilfsmittel nutzen, stehen noch aus.»  
-   `web/lib/legal-texts.ts:349 (BARRIEREFREIHEIT.sections[1].blocks[3].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:351 (BARRIEREFREIHEIT.sections[1].blocks[3].p[0])` · draft: please review
 
 106. «Bekannte Einschränkungen»  
-   `web/lib/legal-texts.ts:353 (BARRIEREFREIHEIT.sections[2].heading)` · draft: please review
+   `web/lib/legal-texts.ts:355 (BARRIEREFREIHEIT.sections[2].heading)` · draft: please review
 
 107. «Berichte zeigen Texte der geprüften Website wörtlich, etwa Zitate aus ihrem Impressum und Auszüge aus ihrem Quelltext. Die Sprache dieser Texte ist nicht eigens ausgezeichnet, und wie verständlich sie sind, liegt nicht bei uns.»  
-   `web/lib/legal-texts.ts:357 (BARRIEREFREIHEIT.sections[2].blocks[0].ul[0][0])` · draft: please review
+   `web/lib/legal-texts.ts:359 (BARRIEREFREIHEIT.sections[2].blocks[0].ul[0][0])` · draft: please review
 
 108. «Ohne JavaScript lässt sich keine Prüfung starten, weil Ihr Browser vor dem Start eine Sicherheitsaufgabe löst. Die Startseite und der Prüfbildschirm sagen das in einem Hinweis.»  
-   `web/lib/legal-texts.ts:358 (BARRIEREFREIHEIT.sections[2].blocks[0].ul[1][0])` · draft: please review
+   `web/lib/legal-texts.ts:360 (BARRIEREFREIHEIT.sections[2].blocks[0].ul[1][0])` · draft: please review
 
 109. «Die Sicherheitsaufgabe braucht auf langsamen Geräten einen Moment. Währenddessen steht „Prüfung wird gestartet.“ unter dem Formular, und Screenreader sagen es an.»  
-   `web/lib/legal-texts.ts:359 (BARRIEREFREIHEIT.sections[2].blocks[0].ul[2][0])` · draft: please review
+   `web/lib/legal-texts.ts:361 (BARRIEREFREIHEIT.sections[2].blocks[0].ul[2][0])` · draft: please review
 
 110. «„Als PDF speichern“ nutzt die Druckfunktion Ihres Browsers. Ob das PDF für Screenreader ausgezeichnet ist, hängt vom Browser ab.»  
-   `web/lib/legal-texts.ts:360 (BARRIEREFREIHEIT.sections[2].blocks[0].ul[3][0])` · draft: please review
+   `web/lib/legal-texts.ts:362 (BARRIEREFREIHEIT.sections[2].blocks[0].ul[3][0])` · draft: please review
 
 111. «Es gibt keine Texte in Leichter Sprache und keine Videos in Gebärdensprache.»  
-   `web/lib/legal-texts.ts:361 (BARRIEREFREIHEIT.sections[2].blocks[0].ul[4][0])` · draft: please review
+   `web/lib/legal-texts.ts:363 (BARRIEREFREIHEIT.sections[2].blocks[0].ul[4][0])` · draft: please review
 
 112. «Barrieren melden»  
-   `web/lib/legal-texts.ts:367 (BARRIEREFREIHEIT.sections[3].heading)` · draft: please review
+   `web/lib/legal-texts.ts:369 (BARRIEREFREIHEIT.sections[3].heading)` · draft: please review
 
 113. «Wenn Sie auf eine Barriere stoßen, schreiben Sie uns bitte eine E-Mail an»  
-   `web/lib/legal-texts.ts:371 (BARRIEREFREIHEIT.sections[3].blocks[0].p[0])` · draft: please review
+   `web/lib/legal-texts.ts:373 (BARRIEREFREIHEIT.sections[3].blocks[0].p[0])` · draft: please review
 
 114. «: welche Seite, was nicht funktioniert und, wenn Sie mögen, welches Hilfsmittel Sie nutzen. Wir antworten per E-Mail und beheben, was wir können.»  
-   `web/lib/legal-texts.ts:373 (BARRIEREFREIHEIT.sections[3].blocks[0].p[2])` · draft: please review
+   `web/lib/legal-texts.ts:375 (BARRIEREFREIHEIT.sections[3].blocks[0].p[2])` · draft: please review
 
 ### Every page: header, footer, page frame
 
