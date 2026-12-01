@@ -183,6 +183,8 @@ describe('the notification (Telegram, only the number and the time; Fedor, 30.11
     const body = JSON.parse(String(sent[0]?.init.body)) as Record<string, unknown>;
     expect(body).toEqual({ chat_id: CHAT, text: 'Neue Anfrage #1\n01.12.2026, 10:15' });
     for (const value of Object.values(LEAD)) expect(String(sent[0]?.init.body)).not.toContain(value.split('\r')[0]);
+    // A message that went out leaves nothing with the lead.
+    expect((await d1.db.prepare('SELECT notice_error FROM leads').all<{ notice_error: string | null }>()).results).toEqual([{ notice_error: null }]);
   });
 
   it('a failed notification leaves the lead in D1, answers 201, and logs one line without personal data and without the token', async () => {
@@ -199,6 +201,8 @@ describe('the notification (Telegram, only the number and the time; Fedor, 30.11
       expect(await answer(await handler(post({ ...LEAD, altcha: ALTCHA_SHAPE })))).toEqual({ status: 201, body: { ok: true } });
     }
     expect((await leads()).map((r) => r.id)).toEqual([1, 2, 3]);
+    // Review of C5: kept with the lead, for npm run leads (Workers Logs are off).
+    expect((await d1.db.prepare('SELECT notice_error FROM leads ORDER BY id').all<{ notice_error: string | null }>()).results.map((r) => r.notice_error)).toEqual(['refused', 'network', 'refused']);
     expect(logged.map((l) => JSON.parse(l))).toEqual([
       { event: 'lead-notification-failed', lead: 1, reason: 'refused', status: 500 },
       { event: 'lead-notification-failed', lead: 2, reason: 'network' },

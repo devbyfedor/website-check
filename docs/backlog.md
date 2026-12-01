@@ -100,6 +100,8 @@ Postponed work, split for the brief of stage C ("launch readiness") into three s
 
 - (C5) The status of a lead stays `new`: nothing marks a lead as answered or closed, so `npm run leads` shows every lead of the last 30 days (`-- --from <number>` skips the ones already read). A command that sets the status is later, if Fedor wants it.
   - Why before the launch: Fedor reads the leads with this command from the first day.
+- (C5, the second reader) The gate of the queue object counts a lead in the visitor's limit before the API Worker stores it: when D1 refuses the insert (503 `unavailable`), the lead is lost and its slot stays used, so after three such failures in an hour the visitor reads the message of the limit although nothing was stored. Rare (a failing D1 write right after a successful one); a release call like `releaseSlot` of the start would give the slot back.
+  - Why before the launch: a visitor who meets a D1 failure should not be told that they sent too many leads.
 - (C5) The limits of the lead form (3 an hour and 5 a day per visitor, 50 a day of all visitors, the bucket of the isolate) are new; look at them with the real traffic after the launch, as the limits of C3.
   - Why before the launch: the form is a new public call.
 

@@ -1,6 +1,6 @@
 import { normalizeSiteAddress } from '@website-check/scanner/api';
 import { parseLead } from '@website-check/scanner/lead';
-import { countLeadsSince, getReportText, getScan, insertLead } from '../db/store.ts';
+import { countLeadsSince, getReportText, getScan, insertLead, markLeadNotice } from '../db/store.ts';
 import { isAltchaPayloadShape } from './altcha-payload.ts';
 import { errorAnswer, refusal, scanBody, type Answer } from './answers.ts';
 import { isCancelToken, isScanId } from './ids.ts';
@@ -60,8 +60,11 @@ export interface ApiDeps {
    * leads; its answer (200, 403, 429, 503) unparsed.
    */
   leadGate?: (input: { visitor: string; altcha: string }) => Promise<Response>;
-  /** Session C5: the notification of a stored lead (Telegram, only its number and the time); never throws. None in some tests. */
-  notify?: (number: number, now: number) => Promise<unknown>;
+  /**
+   * Session C5: the notification of a stored lead (Telegram, only its number and the time); never throws. None in some
+   * tests. A result `{ok: false, reason}` is kept with the lead (`notice_error`), so `npm run leads` shows it.
+   */
+  notify?: (number: number, now: number) => Promise<{ ok: true } | { ok: false; reason: string } | void>;
 }
 
 /** Session C3: 4 KB (before 2 KB), for an address of up to 2,100 characters and an ALTCHA solution of up to 1,500. */
@@ -278,7 +281,11 @@ async function sendLead(request: Request, deps: ApiDeps): Promise<Response> {
   } catch {
     return respond(errorAnswer(503, 'unavailable', {}, 60));
   }
-  if (deps.notify !== undefined) await deps.notify(number, now).catch(() => undefined);
+  if (deps.notify !== undefined) {
+    const notice = await deps.notify(number, now).catch(() => ({ ok: false as const, reason: 'network' }));
+    // Review of C5: Workers Logs are off, so a notification that did not go out is kept with the lead (one more write).
+    if (notice !== undefined && !notice.ok) await markLeadNotice(deps.db, number, notice.reason).catch(() => undefined);
+  }
   return respond({ status: 201, body: { ok: true } });
 }
 

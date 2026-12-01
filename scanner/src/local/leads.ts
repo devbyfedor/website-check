@@ -7,10 +7,16 @@
 //   npm run leads -- --from 12                 only the leads from number 12 on
 //   npm run leads -- --local <folder>          a local database instead (the --persist-to folder of wrangler dev)
 //
+// wrangler writes a debug log of every command, with the JSON of the rows, to its own folder (WRANGLER_LOG_PATH, by default
+// in the user's profile, kept there): this command gives it a folder of its own run and deletes it at the end, so no lead
+// stays on this computer beyond what the terminal shows (review of C5).
+//
 // What a visitor wrote is printed as text only: control characters, the marks that turn the direction of text and
 // broken UTF-16 are taken out first (the API refuses them already), so a lead cannot change what the terminal shows.
-import { spawnSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { FORBIDDEN_IN_LEAD } from '../lead.ts';
 
@@ -23,6 +29,8 @@ export interface LeadRow {
   id: number;
   created_at: number;
   scan_id: string | null;
+  /** Null when the notification went out; else its fixed code ("refused", "network", "timeout", "not-configured"). */
+  notice_error?: string | null;
   name: string;
   email: string;
   website: string;
@@ -31,7 +39,7 @@ export interface LeadRow {
 
 /** The SELECT of the command: the new leads (from a number on), oldest first. Read only. */
 export function leadsQuery(from: number): string {
-  return `SELECT id, created_at, scan_id, name, email, website, message FROM leads WHERE status = 'new' AND id >= ${Math.max(1, Math.floor(from))} ORDER BY id`;
+  return `SELECT id, created_at, scan_id, notice_error, name, email, website, message FROM leads WHERE status = 'new' AND id >= ${Math.max(1, Math.floor(from))} ORDER BY id`;
 }
 
 const BROKEN = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
@@ -56,6 +64,7 @@ export function formatLeads(rows: readonly LeadRow[]): string {
       `  E-mail:   ${terminalText(r.email)}`,
       `  Website:  ${terminalText(r.website) || '(empty)'}`,
       ...(typeof r.scan_id === 'string' && /^[a-z2-7]{26}$/.test(r.scan_id) ? [`  Report:   ${SITE_ORIGIN}/bericht?id=${r.scan_id}`] : []),
+      ...(typeof r.notice_error === 'string' && r.notice_error !== '' ? [`  Telegram: not sent (${terminalText(r.notice_error)})`] : []),
       '  Message:',
       ...terminalText(r.message, true)
         .split('\n')
@@ -87,17 +96,23 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   };
   const from = Number(arg('--from') ?? '1');
   const local = arg('--local');
-  const result = spawnSync(process.execPath, [WRANGLER, ...executeArgs(leadsQuery(Number.isFinite(from) ? from : 1), local === null ? null : resolve(local))], {
-    cwd: ROOT,
-    env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
-    encoding: 'utf8',
-    input: '',
-    timeout: 120_000,
-  });
+  const logs = mkdtempSync(join(tmpdir(), 'wc-leads-'));
+  let result: SpawnSyncReturns<string>;
+  try {
+    result = spawnSync(process.execPath, [WRANGLER, ...executeArgs(leadsQuery(Number.isFinite(from) ? from : 1), local === null ? null : resolve(local))], {
+      cwd: ROOT,
+      env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG_PATH: logs },
+      encoding: 'utf8',
+      input: '',
+      timeout: 120_000,
+    });
+  } finally {
+    rmSync(logs, { recursive: true, force: true });
+  }
   if (result.status !== 0) {
-    // wrangler's own message (no lead is in it: the query failed before any row was read).
+    // wrangler's own message, as text only (stderr: the rows would be on stdout).
     console.error(`wrangler d1 execute failed (exit ${result.status}).`);
-    console.error((result.stderr || result.stdout || '').slice(-1500));
+    console.error(terminalText((result.stderr ?? '').slice(-1500), true));
     if (local === null) console.error('For the remote database: npx wrangler login, and the real database id in worker/wrangler.jsonc (runbook of C9).');
     process.exit(1);
   }

@@ -250,6 +250,11 @@ export async function insertLead(db: D1Database, lead: NewLead, now: number): Pr
   return row.id;
 }
 
+/** Session C5 (review): why the notification of lead `id` did not go out (a fixed code), kept with the lead for `npm run leads`. */
+export async function markLeadNotice(db: D1Database, id: number, reason: string): Promise<void> {
+  await db.prepare('UPDATE leads SET notice_error = ?2 WHERE id = ?1').bind(id, reason).run();
+}
+
 /** Session C5: how many leads were stored since `since` (the cap of the day of all visitors together). */
 export async function countLeadsSince(db: D1Database, since: number): Promise<number> {
   const row = await db.prepare('SELECT COUNT(*) AS n FROM leads WHERE created_at >= ?1').bind(since).first<{ n: number }>();

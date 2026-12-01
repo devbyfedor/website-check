@@ -73,6 +73,9 @@ describe('the lead form as it renders', () => {
     expect(page).not.toContain(LEAD_TEXTS.report);
     expect(page).not.toMatch(/\sstyle="/);
     expect(page).toContain('<noscript>');
+    // Review of C5: never a native GET with the fields, and the button works only once the script runs.
+    expect(page).toMatch(/<form [^>]*method="post"/);
+    expect(page).toMatch(/<button type="submit" [^>]*disabled=""/);
   });
 
   it('shows the row of the report and the website from the report, and marks the fields of a refusal', () => {

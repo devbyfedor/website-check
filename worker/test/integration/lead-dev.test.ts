@@ -1,6 +1,8 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:net';
-import { resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser } from 'playwright';
 import { minObserveMsOf } from '@website-check/scanner';
@@ -95,7 +97,9 @@ describe('the lead form end to end on local wrangler dev (session C5)', () => {
     expect(consoleErrors).toEqual([]);
     await page.close();
 
-    // The row in D1, read back as Fedor reads it.
+    // The row in D1, read back as Fedor reads it; wrangler's own debug log of that command must not keep the lead
+    // (review of C5: it holds the JSON of the rows; npm run leads gives it a folder of its own run and deletes it).
+    const since = Date.now() - 1000;
     const leads = spawnSync(process.execPath, [resolve(ROOT, 'scanner/src/local/leads.ts'), '--local', site.persist], { cwd: ROOT, encoding: 'utf8', timeout: 120_000 });
     expect(leads.status, leads.stderr).toBe(0);
     expect(leads.stdout).toContain('Lead #1, ');
@@ -104,6 +108,9 @@ describe('the lead form end to end on local wrangler dev (session C5)', () => {
     expect(leads.stdout).toContain(`  Report:   https://website-check.devbyfedor-dev.workers.dev/bericht?id=${id}\n`);
     expect(leads.stdout).toContain('  Message:\n    Bitte binden Sie die Schriften lokal ein.\n    Danke!\n');
     expect(leads.stdout).toContain('1 new lead (read only, nothing changed).');
+    const logDirs = [process.env['WRANGLER_LOG_PATH'], process.env['APPDATA'] && join(process.env['APPDATA'], 'xdg.config', '.wrangler', 'logs'), process.env['XDG_CONFIG_HOME'] && join(process.env['XDG_CONFIG_HOME'], '.wrangler', 'logs'), join(homedir(), '.wrangler', 'logs')].filter((d): d is string => typeof d === 'string' && existsSync(d));
+    const newLogs = logDirs.flatMap((d) => readdirSync(d).map((f) => join(d, f))).filter((f) => f.endsWith('.log') && statSync(f).mtimeMs >= since);
+    expect(newLogs.filter((f) => readFileSync(f, 'utf8').includes('Erika Beispiel'))).toEqual([]);
   });
 
   it('a replayed ALTCHA solution of a lead is refused (403) and stores nothing', async () => {

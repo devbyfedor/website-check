@@ -63,7 +63,7 @@ const ROW: LeadRow = { id: 7, created_at: Date.UTC(2026, 11, 1, 9, 15), scan_id:
 
 describe('npm run leads', () => {
   it('only reads: one SELECT of the new leads from a number on', () => {
-    expect(leadsQuery(1)).toBe("SELECT id, created_at, scan_id, name, email, website, message FROM leads WHERE status = 'new' AND id >= 1 ORDER BY id");
+    expect(leadsQuery(1)).toBe("SELECT id, created_at, scan_id, notice_error, name, email, website, message FROM leads WHERE status = 'new' AND id >= 1 ORDER BY id");
     expect(leadsQuery(12.7)).toContain('id >= 12 ');
     expect(leadsQuery(-3)).toContain('id >= 1 ');
     expect(leadsQuery(1)).not.toMatch(/\b(UPDATE|DELETE|INSERT|DROP|ALTER|REPLACE)\b/i);
@@ -88,6 +88,9 @@ describe('npm run leads', () => {
     );
     expect(formatLeads([])).toBe('No new leads.');
     expect(formatLeads([{ ...ROW, scan_id: null, website: '' }])).toContain('  Website:  (empty)\n  Message:');
+    // Review of C5: a notification that did not go out is shown with the lead.
+    expect(formatLeads([{ ...ROW, notice_error: 'refused' }])).toContain('/bericht?id=abcdefghijklmnopqrstuvwxyz\n  Telegram: not sent (refused)\n  Message:');
+    expect(formatLeads([{ ...ROW, notice_error: null }])).not.toContain('Telegram');
   });
 
   it('takes out what could change the terminal (escape sequences, direction marks, broken UTF-16), also from a row that bypassed the API', () => {

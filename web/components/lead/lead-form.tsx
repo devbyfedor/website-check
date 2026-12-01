@@ -48,15 +48,22 @@ export function LeadForm({ initialValues, initialShown, initialPending, initialD
   const focusField = (field: LeadField) => ({ name: nameField, email: emailField, website: websiteField, message: messageField })[field].current?.focus();
   const heading = useRef<HTMLHeadingElement>(null);
   const timer = useRef<number | undefined>(undefined);
+  // Review of C5: until the page's script runs, the button is disabled, so a visitor without JavaScript (or before the
+  // script has loaded) cannot send the form natively; `method="post"` keeps the fields out of any address even then.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   // The report the visitor came from: its id from the address (`?bericht=…`), its address for the field "Website".
   useEffect(() => {
     if (initialValues !== undefined) return;
     const id = new URLSearchParams(window.location.search).get('bericht');
     if (id === null || !isScanId(id)) return;
-    setReport(id);
+    // Review of C5: the row "Der Link zu Ihrem Bericht wird mitgeschickt." only for a report the API knows (a report
+    // deleted after 30 days, or an id that never existed, is not sent, and D1 would not keep it).
     void fetchStatus(id).then((answer) => {
-      const host = answer.ok ? answer.value.displayHost : null;
+      if (!answer.ok) return;
+      setReport(id);
+      const host = answer.value.displayHost;
       const field = websiteField.current;
       if (host !== null && field !== null && field.value.trim() === '') field.value = host;
     });
@@ -127,7 +134,7 @@ export function LeadForm({ initialValues, initialShown, initialPending, initialD
     </div>
   );
   return (
-    <form className="flex w-full max-w-[640px] flex-col" noValidate onSubmit={onSubmit}>
+    <form className="flex w-full max-w-[640px] flex-col" method="post" noValidate onSubmit={onSubmit}>
       <div className={s.tb}>
         {label('name')}
         <div className={s.tbv}>
@@ -152,7 +159,7 @@ export function LeadForm({ initialValues, initialShown, initialPending, initialD
           <textarea ref={messageField} id={ID.message} name="message" className={l.area} rows={6} placeholder={T.placeholders.message} {...initial('message')} {...marks('message')} />
         </div>
       </div>
-      <button type="submit" className={s.btnb} {...(busy ? { 'aria-disabled': true } : {})}>
+      <button type="submit" className={s.btnb} disabled={!ready && initialValues === undefined} {...(busy ? { 'aria-disabled': true } : {})}>
         {T.submit}
       </button>
       <p id="anfrage-status" role="status" className={busy ? 'm-0 mt-4 text-[16px] leading-[1.5] text-pencil-light' : 'm-0'}>

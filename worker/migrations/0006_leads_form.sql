@@ -15,7 +15,10 @@ CREATE TABLE leads (
   -- '' when the visitor left the field empty.
   website TEXT NOT NULL,
   message TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'answered', 'closed'))
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'answered', 'closed')),
+  -- Null when the notification went out; else why it did not (a fixed code of worker/src/api/telegram.ts), so that
+  -- `npm run leads` shows it: Workers Logs are off, and the log line alone would be seen nowhere (review of C5).
+  notice_error TEXT CHECK (notice_error IS NULL OR notice_error IN ('not-configured', 'network', 'timeout', 'refused'))
 );
 
 -- The purge and the day's count of leads read by the time.
