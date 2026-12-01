@@ -45,20 +45,26 @@ export function HeaderAction({ href, children, onClick }: { href: string; childr
   );
 }
 
+/** The pages of the main navigation. */
+export type NavPage = 'methode' | 'bfsg' | 'agenturen';
+
 // The main navigation of the blueprint pages. The report has it without "Für Agenturen" (bericht.html). `current`: the
-// page the visitor is on, underlined and marked with aria-current="page" (the BFSG page, bfsg.html).
-export function SiteNav({ agencies = true, current }: { agencies?: boolean; current?: 'bfsg' }) {
+// page the visitor is on, underlined and marked with aria-current="page" (the BFSG page, bfsg.html; since session C6
+// also "So prüfen wir" and "Für Agenturen", whose pages the reference does not have: it links to #methode and #agenturen).
+export function SiteNav({ agencies = true, current }: { agencies?: boolean; current?: NavPage }) {
+  const link = (page: NavPage, href: string, text: string) =>
+    current === page ? (
+      <a href={href} className={s.here} aria-current="page">
+        {text}
+      </a>
+    ) : (
+      <a href={href}>{text}</a>
+    );
   return (
     <nav className={`${s.nav} flex flex-wrap gap-7`} aria-label="Hauptnavigation">
-      <a href="#methode">So prüfen wir</a>
-      {current === 'bfsg' ? (
-        <a href="/bfsg" className={s.here} aria-current="page">
-          BFSG-Check
-        </a>
-      ) : (
-        <a href="/bfsg">BFSG-Check</a>
-      )}
-      {agencies ? <a href="#agenturen">Für Agenturen</a> : null}
+      {link('methode', '/methode', 'So prüfen wir')}
+      {link('bfsg', '/bfsg', 'BFSG-Check')}
+      {agencies ? link('agenturen', '/agenturen', 'Für Agenturen') : null}
     </nav>
   );
 }

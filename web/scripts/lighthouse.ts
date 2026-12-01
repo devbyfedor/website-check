@@ -70,6 +70,11 @@ const PAGES = [
   { name: 'impressum', path: '/impressum' },
   { name: 'datenschutz', path: '/datenschutz' },
   { name: 'barrierefreiheit', path: '/barrierefreiheit' },
+  // Session C6: "So prüfen wir", "Für Agenturen" and the 404 page (as /404: an unknown address answers it with status
+  // 404, and Chrome logs that status of the document in the console).
+  { name: 'methode', path: '/methode' },
+  { name: 'agenturen', path: '/agenturen' },
+  { name: '404', path: '/404' },
 ].filter((p) => only === null || only.includes(p.name));
 
 const FORMS = {

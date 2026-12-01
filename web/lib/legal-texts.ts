@@ -22,16 +22,22 @@ export interface LegalSection {
 
 export type LegalKey = 'impressum' | 'datenschutz' | 'barrierefreiheit';
 
-export interface LegalPage {
-  key: LegalKey;
-  path: `/${LegalKey}`;
+/** A page of text (session C4; since C6 also "So prüfen wir", "Für Agenturen" and the 404 page, web/lib/info-texts.ts). */
+export interface TextPage {
+  path: string;
   /** The title of the document (the tab), as the other pages: "…, Website-Check DE". */
   title: string;
   /** The heading of the page; a soft hyphen where a long word must break at 390 px. */
   heading: string;
   lead: string;
   sections: LegalSection[];
-  /** The last line of the page. */
+  /** The last line of the page, if it has one. */
+  updated?: string;
+}
+
+export interface LegalPage extends TextPage {
+  key: LegalKey;
+  path: `/${LegalKey}`;
   updated: string;
 }
 
