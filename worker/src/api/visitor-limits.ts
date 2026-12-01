@@ -8,7 +8,9 @@
  *   refills 2 a second and holds 60, so they are never refused, and neither is a fourth tab.
  * - `cancel`: "Prüfung abbrechen" (`POST /api/scans/{id}/cancel`), one request to the queue object each.
  * - `start`: the challenge (`GET /api/challenge`) and the start (`POST /api/scans`) before they reach the queue object;
- *   a visitor needs two for one scan.
+ *   a visitor needs two for one scan (and two for one lead: the challenge counts here, the lead below).
+ * - `lead` (session C5): the lead form (`POST /api/leads`), three at once, then one every 20 s, so it is full again after a
+ *   minute like the others; the real limit of a visitor is the one of the queue object in D1 (3 per hour, 5 per day).
  *
  * Token buckets in the memory of the API Worker's isolate, by the visitor key of the connection (an IPv4 address or the
  * /56 of an IPv6 address, `visitorKeyOf`), which is kept nowhere else: never in D1, a log or an answer; a bucket that is
@@ -28,6 +30,7 @@ export const VISITOR_LIMITS = {
   read: { capacity: 60, perSecond: 2 },
   cancel: { capacity: 6, perSecond: 0.1 },
   start: { capacity: 20, perSecond: 1 / 3 },
+  lead: { capacity: 3, perSecond: 1 / 20 },
 } as const satisfies Record<string, Bucket>;
 
 export type LimitKind = keyof typeof VISITOR_LIMITS;

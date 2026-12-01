@@ -1,6 +1,7 @@
 import { cleanupRateLimit } from './api/rate-limit.ts';
 import { API_HEADERS, createApi } from './api/router.ts';
 import type { StartInput } from './api/start.ts';
+import { notifyLead, TELEGRAM_API, telegramConfig } from './api/telegram.ts';
 import { VisitorLimiter } from './api/visitor-limits.ts';
 import { endStuckScans, purgeExpired } from './db/store.ts';
 
@@ -26,6 +27,14 @@ export interface Env {
   DEV_MODE?: string;
   /** Local `wrangler dev` only, with DEV_MODE: exact origins of the fixture site that the address rules let through. */
   DEV_ORIGINS?: string;
+  /**
+   * Session C5: the Telegram bot of the lead notifications (Fedor's decision of 30.11.2026), secrets of this Worker set by
+   * Fedor (locally in `worker/.dev.vars`), never printed or logged. Without them a lead is stored and not notified.
+   */
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
+  /** Local `wrangler dev` only, with DEV_MODE: the fake Bot API of the tests (a loopback origin), instead of api.telegram.org. */
+  DEV_TELEGRAM_URL?: string;
 }
 
 /** The dev exemption: only with the dev switch, only for a request to a loopback address, only exact origins. */
@@ -55,6 +64,8 @@ export interface QueueClient {
   cancel(id: string, token: string): Promise<void>;
   /** Session C3: a new ALTCHA challenge (`GET /challenge`); its answer unparsed. */
   challenge(): Promise<Response>;
+  /** Session C5: the ALTCHA solution of a lead and the visitor's limit of leads (`POST /lead-gate`); its answer unparsed. */
+  leadGate(input: { visitor: string; altcha: string }): Promise<Response>;
 }
 
 export function queueClient(stub: { fetch(input: string, init?: RequestInit): Promise<Response> }): QueueClient {
@@ -64,6 +75,9 @@ export function queueClient(stub: { fetch(input: string, init?: RequestInit): Pr
     },
     challenge() {
       return stub.fetch(`${QUEUE_ORIGIN}/challenge`);
+    },
+    leadGate(input) {
+      return stub.fetch(`${QUEUE_ORIGIN}/lead-gate`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
     },
     async cancel(id, token) {
       const response = await stub.fetch(`${QUEUE_ORIGIN}/cancel`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, token }) });
@@ -86,6 +100,12 @@ export function queueClient(stub: { fetch(input: string, init?: RequestInit): Pr
  */
 const LIMITER = new VisitorLimiter();
 
+/** Session C5: the Bot API: Telegram's, or with the dev switch only the fake of the tests on a loopback origin. */
+export function telegramBase(env: Env): string {
+  const dev = env.DEV_MODE === '1' ? (env.DEV_TELEGRAM_URL ?? '') : '';
+  return /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(dev) ? dev : TELEGRAM_API;
+}
+
 export async function handleRequest(request: Request, env: Env, options: { ratePerHour?: number; force?: 'quick' } = {}): Promise<Response> {
   // The dev switch belongs to local `wrangler dev` only: on any other host the Worker refuses to work with it,
   // so the queue object's dev settings (exempt fixture origins, a fixture trace page) can never act on Cloudflare.
@@ -98,7 +118,9 @@ export async function handleRequest(request: Request, env: Env, options: { rateP
   const api = createApi({
     db: env.DB,
     start: queue !== null ? (input) => queue.start(input) : () => Promise.reject(new Error('no queue binding')),
-    ...(queue !== null ? { position: (id: string) => queue.position(id), cancel: (id: string, token: string) => queue.cancel(id, token), challenge: () => queue.challenge() } : {}),
+    ...(queue !== null ? { position: (id: string) => queue.position(id), cancel: (id: string, token: string) => queue.cancel(id, token), challenge: () => queue.challenge(), leadGate: (input: { visitor: string; altcha: string }) => queue.leadGate(input) } : {}),
+    // Session C5: the notification of a stored lead, only its number and the time (telegram.ts).
+    notify: (number: number, now: number) => notifyLead(telegramConfig(env.TELEGRAM_BOT_TOKEN, env.TELEGRAM_CHAT_ID, telegramBase(env)), number, now),
     ...(env.DEV_MODE === '1' ? {} : { limiter: LIMITER }),
     ...(options.ratePerHour !== undefined ? { ratePerHour: options.ratePerHour } : {}),
     ...(options.force !== undefined ? { force: options.force } : {}),

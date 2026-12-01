@@ -200,12 +200,10 @@ describe('the production build fails while a placeholder is left (web/scripts/ne
     expect(rc.problems[0]).toMatch(/^web\/content\/owner\.json: /);
   });
 
-  it('in the repository today: the eleven fields of the owner file and the channel of the lead notifications (C5)', async () => {
+  it('in the repository today: only the eleven fields of the owner file (the channel of the lead notifications is written since C5)', async () => {
     const report = await placeholderReport(ROOT, join(ROOT, 'web', 'test', 'no-such-out-folder'));
     expect(report.problems.filter((p) => p.startsWith(`${OWNER_FILE}: `))).toHaveLength(11);
-    expect(report.problems.filter((p) => !p.startsWith(`${OWNER_FILE}: `))).toEqual([
-      'web/lib/legal-texts.ts: [PLATZHALTER: Benachrichtigung über neue Anfragen, festgelegt in Sitzung C5: Kanal, Anbieter, welche Daten er erhält, Rechtsgrundlage]',
-    ]);
+    expect(report.problems.filter((p) => !p.startsWith(`${OWNER_FILE}: `))).toEqual([]);
     expect(placeholderExit(report, 'production')).toBe(1);
     // Every source the gate searches exists (a renamed file would leave its placeholders unsearched).
     expect(LEGAL_SOURCES.filter((s) => !existsSync(join(ROOT, s)))).toEqual([]);
@@ -238,8 +236,15 @@ describe('the texts are drafts in docs/content-drafts.md', () => {
     });
   }
 
-  it('the placeholders of the pages are only the ones of the owner file and the channel of C5', () => {
+  it('the pages have no placeholder of their own (since C5; the values of the owner file are not in these strings)', () => {
     const own = LEGAL_PAGES.flatMap(stringsOf).flatMap(findPlaceholders);
-    expect(own).toEqual(['[PLATZHALTER: Benachrichtigung über neue Anfragen, festgelegt in Sitzung C5: Kanal, Anbieter, welche Daten er erhält, Rechtsgrundlage]']);
+    expect(own).toEqual([]);
+  });
+
+  it('session C5: the Datenschutzerklärung names the channel of the lead notifications and what it gets', () => {
+    const text = LEGAL_PAGES.flatMap(stringsOf).join('\n');
+    expect(text).toContain('Bot des Messengers Telegram');
+    expect(text).toContain('nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit');
+    expect(text).toContain('Ihre Nachricht erhält Telegram nicht');
   });
 });

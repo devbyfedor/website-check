@@ -300,10 +300,12 @@ describe('help block, title block and stage D', () => {
     expect(titleBlock(EXAMPLE, 'Europe/Berlin').map((c) => [c.label, text(c.value)])).toEqual(cells);
   });
 
-  it('the help block leads to the address of the lead form and carries nothing of the report', () => {
+  // Session C5 (brief of stage C): the button leads to the lead form with the link of the report (before C5, B4 part 1:
+  // the address of the form only, as the form did not exist).
+  it('the help block leads to the lead form with the id of the report, and carries nothing else of it', () => {
     const html = render(EXAMPLE);
-    expect(html).toMatch(/href="\/anfrage">Hilfe bei der Umsetzung anfragen<\/a>/);
-    expect(html).not.toContain(EXAMPLE.id);
+    expect(html).toContain(`href="/anfrage?bericht=${EXAMPLE.id}">Hilfe bei der Umsetzung anfragen</a>`);
+    expect(html.split(EXAMPLE.id)).toHaveLength(2);
   });
 
   it('the example page shows the Revisionen and the Arbeitsauftrag of the reference', () => {

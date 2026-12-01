@@ -42,7 +42,7 @@ export const D1_TEST_TIMEOUT_MS = 60_000;
 
 export interface LocalD1 {
   db: D1Database;
-  /** Deletes every row of every table (children first). */
+  /** Deletes every row of every table (children first), and the counter of the numbers of the leads. */
   clear(): Promise<void>;
   dispose(): Promise<void>;
 }
@@ -55,6 +55,8 @@ export async function localD1(): Promise<LocalD1> {
     db,
     async clear() {
       await db.batch(TABLES.map((table) => db.prepare(`DELETE FROM ${table}`)));
+      // Session C5: the numbers of the leads (AUTOINCREMENT) start at 1 again in every test.
+      await db.prepare("DELETE FROM sqlite_sequence WHERE name = 'leads'").run();
     },
     dispose: () => proxy.dispose(),
   };

@@ -537,3 +537,53 @@ describe('session C3: ALTCHA on the start, through the production queue object',
     expect((prod.body.parameters as Record<string, unknown>).cost).toBe(1_000);
   });
 });
+
+describe('session C5: the gate of a lead (ALTCHA and the visitor limit of leads), through the production queue object', () => {
+  const gate = async (object: InstanceType<typeof ScanQueueObject>, body: Record<string, unknown>) => {
+    const response = await object.fetch(new Request('https://queue/lead-gate', { method: 'POST', body: JSON.stringify(body) }));
+    return { status: response.status, body: (await response.json()) as Record<string, unknown>, retryAfter: response.headers.get('retry-after') };
+  };
+  const leadRows = async (): Promise<number> => (await d1.db.prepare('SELECT COUNT(*) AS n FROM leads').all<{ n: number }>()).results[0]?.n ?? -1;
+
+  it('a valid solution passes once; its replay is refused (403), and so is a solution that already started a scan', async () => {
+    const storage = new FakeStorage();
+    const altcha = await solvedPayload();
+    expect(await gate(objectWith(storage), { visitor: '4:3405803853', altcha })).toEqual({ status: 200, body: { ok: true }, retryAfter: null });
+    expect(await gate(objectWith(storage), { visitor: '4:3405803853', altcha })).toEqual({ status: 403, body: { error: 'verification-failed' }, retryAfter: null });
+    const used = await solvedPayload();
+    expect((await start(objectWith(storage), 'https://kaffee-beispiel.de/', { altcha: used })).status).toBe(202);
+    expect((await gate(objectWith(storage), { visitor: '4:3405803853', altcha: used })).status).toBe(403);
+    // The gate never writes a lead (the API Worker does, after it).
+    expect(await leadRows()).toBe(0);
+  });
+
+  it('without a solution, with a wrong or an expired one: 403 before any D1 query', async () => {
+    const counting = countingD1(d1.db);
+    const object = objectWith(new FakeStorage(), {}, counting.db);
+    const good = JSON.parse(atob(await solvedPayload())) as { solution: { derivedKey: string } };
+    const wrong = btoa(JSON.stringify({ ...good, solution: { ...good.solution, derivedKey: '0'.repeat(64) } }));
+    for (const altcha of [wrong, await solvedPayload({ now: Date.now() - 301_000 })]) {
+      expect((await gate(object, { visitor: '4:3405803853', altcha })).status).toBe(403);
+    }
+    // Not the shape the API Worker sends (no solution, a visitor that is not a key of ours): our fault, 500.
+    expect((await gate(object, { visitor: '4:3405803853' })).status).toBe(500);
+    expect((await gate(object, { visitor: 'erika@example.org', altcha: await solvedPayload() })).status).toBe(500);
+    expect(counting.queries()).toBe(0);
+  });
+
+  it('the visitor limit of leads: 3 an hour (the 4th is 429 with Retry-After), other visitors are not touched', async () => {
+    const storage = new FakeStorage();
+    for (let i = 0; i < 3; i += 1) expect((await gate(objectWith(storage), { visitor: '4:3405803853', altcha: await solvedPayload() })).status).toBe(200);
+    const fourth = await gate(objectWith(storage), { visitor: '4:3405803853', altcha: await solvedPayload() });
+    expect(fourth.status).toBe(429);
+    expect(fourth.body).toMatchObject({ error: 'rate-limited', limit: 'leads' });
+    expect(Number(fourth.retryAfter)).toBeGreaterThan(3500);
+    expect((await gate(objectWith(storage), { visitor: '4:3405803854', altcha: await solvedPayload() })).status).toBe(200);
+    // The leads count in the visitor's state of the day, not in the starts: the same visitor can still start a check.
+    expect((await start(objectWith(storage), 'https://kaffee-beispiel.de/')).status).toBe(202);
+  });
+
+  it('without the secret of the visitor hash nothing can be counted: 503 not-configured', async () => {
+    expect((await gate(objectWith(new FakeStorage(), { RATE_LIMIT_SECRET: undefined }), { visitor: '4:3405803853', altcha: await solvedPayload() })).body).toEqual({ error: 'not-configured' });
+  });
+});

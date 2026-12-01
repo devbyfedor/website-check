@@ -381,7 +381,8 @@ describe('status and report', () => {
     const router = readFileSync(resolve(WORKER_ROOT, 'src/api/router.ts'), 'utf8');
     const store = readFileSync(resolve(WORKER_ROOT, 'src/db/store.ts'), 'utf8');
     expect(router.match(/JSON\.parse\(/g)).toHaveLength(1);
-    expect(router).toMatch(/const text = await readSmallBody\(request\);[\s\S]{0,200}JSON\.parse\(text\)/);
+    // Session C5: the limit of the body is a parameter (4 KB, a lead 16 KB).
+    expect(router).toMatch(/const text = await readSmallBody\(request, maxBytes\);[\s\S]{0,200}JSON\.parse\(text\)/);
     expect(store).not.toMatch(/JSON\.parse\(|\.json\(\)/);
   });
 });

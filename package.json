@@ -34,7 +34,9 @@
     "self-scan": "node web/scripts/self-scan.ts",
     "check:scan": "npm run build:web:draft && node web/scripts/scan-check.ts",
     "check:report": "npm run build:web:draft && node web/scripts/report-check.ts",
-    "lighthouse": "node web/scripts/lighthouse.ts"
+    "lighthouse": "node web/scripts/lighthouse.ts",
+    "leads": "node scanner/src/local/leads.ts",
+    "telegram:chat-id": "node scanner/src/local/telegram-chat-id.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.2",

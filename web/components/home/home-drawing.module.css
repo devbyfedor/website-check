@@ -3,7 +3,7 @@
   callouts of the four layers and their notes. The line styles are shared (blueprint/drawing.module.css).
 */
 
-/* A drawn line (pathLength="1"): one dash, its offset runs from 1 to 0. The delay of each element is inline, as in the reference. */
+/* A drawn line (pathLength="1"): one dash, its offset runs from 1 to 0. The delay of each element is a class below (the times of the reference). */
 .draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -36,6 +36,84 @@
     opacity: 1;
     transform: scale(1);
   }
+}
+
+/*
+  When each element starts, the delays of start.html in its order: the example page (SketchFrame), the footer links,
+  the dimension line and its label, the callouts 1 to 4 and the notes. Session C5: classes instead of the inline
+  animation-delay of the reference, so that the CSP of the home page needs no hash for them; the times are the same.
+*/
+.atFrame {
+  animation-delay: .2s;
+}
+.atBar {
+  animation-delay: .5s;
+}
+.atDot1 {
+  animation-delay: .7s;
+}
+.atDot2 {
+  animation-delay: .75s;
+}
+.atDot3 {
+  animation-delay: .8s;
+}
+.atAddress {
+  animation-delay: .6s;
+}
+.atLock {
+  animation-delay: .9s;
+}
+.atHero {
+  animation-delay: .8s;
+}
+.atCross {
+  animation-delay: 1s;
+}
+.atHeading {
+  animation-delay: 1.1s;
+}
+.atText {
+  animation-delay: 1.2s;
+}
+.atCard1 {
+  animation-delay: 1.3s;
+}
+.atCard2 {
+  animation-delay: 1.4s;
+}
+.atCard3 {
+  animation-delay: 1.5s;
+}
+.atFooter {
+  animation-delay: 1.6s;
+}
+.atImpressum {
+  animation-delay: 1.8s;
+}
+.atDatenschutz {
+  animation-delay: 1.85s;
+}
+.atDimension {
+  animation-delay: 1.9s;
+}
+.atWidth {
+  animation-delay: 2.3s;
+}
+.atCallout1 {
+  animation-delay: 2.4s;
+}
+.atCallout2 {
+  animation-delay: 2.6s;
+}
+.atCallout3 {
+  animation-delay: 2.8s;
+}
+.atCallout4 {
+  animation-delay: 3s;
+}
+.atNotes {
+  animation-delay: 3.3s;
 }
 
 /* The dimension label "1440 px". */

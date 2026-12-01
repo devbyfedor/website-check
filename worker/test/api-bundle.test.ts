@@ -38,6 +38,8 @@ function resolveSpecifier(from: string, spec: string): string | null {
   if (spec.startsWith('.')) return resolve(dirname(from), spec);
   if (spec === '@website-check/scanner') return resolve(SCANNER_SRC, 'index.ts');
   if (spec === '@website-check/scanner/api') return resolve(SCANNER_SRC, 'api.ts');
+  // Session C5: the rules of the fields of the lead form (no imports of its own).
+  if (spec === '@website-check/scanner/lead') return resolve(SCANNER_SRC, 'lead.ts');
   if (spec === '@website-check/scanner/local') return resolve(SCANNER_SRC, 'local/index.ts');
   return null;
 }
@@ -92,7 +94,7 @@ function parseJsonc(path: string): Record<string, unknown> {
   return JSON.parse(out) as Record<string, unknown>;
 }
 
-const API_FILES_ALLOWED = [/^worker\/src\/(index|app)\.ts$/, /^worker\/src\/api\/[a-z-]+\.ts$/, /^worker\/src\/db\/store\.ts$/, /^scanner\/src\/api\.ts$/, /^scanner\/src\/security\/(address|ssrf|doh)\.ts$/, /^scanner\/src\/report\/site-address\.ts$/];
+const API_FILES_ALLOWED = [/^worker\/src\/(index|app)\.ts$/, /^worker\/src\/api\/[a-z-]+\.ts$/, /^worker\/src\/db\/store\.ts$/, /^scanner\/src\/api\.ts$/, /^scanner\/src\/lead\.ts$/,/^scanner\/src\/security\/(address|ssrf|doh)\.ts$/, /^scanner\/src\/report\/site-address\.ts$/];
 
 describe('API Worker import graph (A5 part 4)', () => {
   for (const entry of ['src/index.ts', 'src/lab/e2e.ts']) {

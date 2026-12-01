@@ -1,12 +1,13 @@
 # Website-Check DE: brief for stage C (launch readiness)
 
-**Status:** v1 of the stage C brief, written on 26 November 2026 from Fedor's answers in the chat. Points marked "(proposed)" were suggested by Claude in the chat and stand unless Fedor changes them. Stage C: in progress (C1 and C2 done on 26.11.2026, C3 on 27.11.2026, C4 on 30.11.2026).
+**Status:** v1 of the stage C brief, written on 26 November 2026 from Fedor's answers in the chat. Points marked "(proposed)" were suggested by Claude in the chat and stand unless Fedor changes them. Stage C: in progress (C1 and C2 done on 26.11.2026, C3 on 27.11.2026, C4 on 30.11.2026, C6 on 01.12.2026).
 
 **Log**
 - 26.11.2026: written. Sessions C1 (measurements on Cloudflare) and C2 (fixes from the measurements) ran before this brief existed; they are listed below.
 - 26.11.2026: C1 and C2 done (both merged into `main`). Stage C continues with C3.
 - 27.11.2026: C3 done (merged into `main` at the start of C4). C4 is on its branch until Fedor has looked at the three pages.
 - 30.11.2026: C4 done (merged into `main` at the start of C6). C6 runs before C5, which waits for Fedor's decision on the channel of the lead notifications and the address of the site; C6 is on its branch until Fedor has looked at the pages.
+- 01.12.2026: Fedor's decisions of 30.11.2026 replace the open point of the owner decisions: the site starts on `website-check.devbyfedor-dev.workers.dev` without a domain, the notification is a Telegram bot with only "Neue Anfrage #<number>" and the time, Fedor reads leads with `npm run leads`. C6 done (merged into `main` at the start of C5). C5 is on its branch until Fedor has looked at the form and its states.
 
 Read this file completely before every stage C session, together with `docs/brief.md` (brief v1) and `design/README.md`. Brief v1 still applies in full: context, owner decisions, product rules, architecture, test sites, process, boundaries and the report format. This file adds the decisions, sessions and merge conditions of stage C. Where the two differ, this file wins for stage C. The session message tells you which session to do. Do that session and only that session.
 
@@ -33,9 +34,9 @@ When the site is announced is Fedor's decision.
 - 26.11.2026: reports are kept for 30 days, then deleted.
 - 26.11.2026 (proposed): leads are kept in D1 for 30 days, then deleted. Fedor's e-mail correspondence is his own record.
 - 26.11.2026 (proposed): pages and components that are not designed (legal pages, "So prüfen wir", the German 404 page, the lead form, the pending state of the scan form) are built only from existing components and styles of the reference, as `<design>` in brief v1 says for undesigned states. Fedor reviews each before it is merged. No separate design work.
-- Open, Fedor decides before C5: the channel for lead notifications and the address of the site.
-  - (a) Fedor registers a domain and moves its DNS to Cloudflare. Email Routing gives a contact address on that domain; the API Worker sends each lead to Fedor's verified address with the visitor as Reply-To (sending to verified destination addresses is free on every plan); the site can run on a subdomain.
-  - (b) Without a domain: the site stays on `website-check.devbyfedor-dev.workers.dev`; a Telegram bot sends Fedor only "Neue Anfrage" with the lead number and no personal data, and Fedor reads the lead with one wrangler command.
+- 30.11.2026 (Fedor, before C5; option (b) of the open point): the site starts free on `website-check.devbyfedor-dev.workers.dev`, without a domain of its own; a domain perhaps later.
+- 30.11.2026 (Fedor, before C5): a new lead is notified by a Telegram bot with only "Neue Anfrage #<number>" and the time: no name, no e-mail address, no website address and no text; no personal data goes to Telegram. Fedor reads the lead with `npm run leads`, which reads the new leads from the remote D1 through wrangler and prints them as plain text, changing nothing.
+- 30.11.2026 (Fedor, before C5): the secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` exist only as secrets of the Worker (locally in `worker/.dev.vars`); their values are never printed. The e-mail address of the Impressum is Fedor's usual mailbox, which he writes into the owner file himself.
 - Personal data of the owner (name, postal address, contact e-mail for the Impressum) never appear in session messages. The pages read them from one file that Fedor fills in and commits himself.
 
 </owner_decisions_stage_c>

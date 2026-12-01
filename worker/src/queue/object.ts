@@ -3,6 +3,8 @@ import puppeteer, { type Browser, type BrowserWorker } from '@cloudflare/puppete
 import { chromeVersionOf, createDohResolver, createFetchBudget, createUrlGuard, installPopupGuard, minObserveMsOf, QUICK_CHECK_FETCHES, quickCapture, type CaptureVisit, type PopupGuardState, type UrlGuard } from '@website-check/scanner';
 import { isCancelToken, isScanId, newCancelToken } from '../api/ids.ts';
 import { errorAnswer } from '../api/answers.ts';
+import { isAltchaPayloadShape } from '../api/altcha-payload.ts';
+import { isVisitorKey, leadGate } from '../api/lead-gate.ts';
 import { answerResponse, parseStartInput, startScan } from '../api/start.ts';
 import { markError } from '../db/store.ts';
 import { AXE_SOURCE } from '../capture/axe-source.ts';
@@ -27,6 +29,8 @@ import { BrowserLaunchRefused, launchBrowser, type BrowserRunReading, type Launc
  *                                                   Retry-After): 202 new and queued, 200 cached, 400, 403 (the ALTCHA
  *                                                   solution refused, session C3), 429, 503
  *   GET  /challenge                               → a new ALTCHA challenge (session C3, `altcha.ts`); 503 without the key
+ *   POST /lead-gate {visitor, altcha}             → session C5: the ALTCHA solution of a lead and the visitor's limit of
+ *                                                   leads (`lead-gate.ts`): 200, 403, 429, 503
  *   GET  /position?id=…                           → {position}: 0 running, 1 next, null unknown
  *   POST /cancel    {id, token}                   → {outcome}: "Prüfung abbrechen" of one visitor (session B2 part 2;
  *                                                   `CancelOutcome` in core.ts); the API Worker answers 204 whatever it is
@@ -239,6 +243,20 @@ export class ScanQueueObject extends DurableObject<QueueEnv> {
         const key = this.#altchaKey();
         if (key === null) return answerResponse(errorAnswer(503, 'not-configured'));
         return json(await newAltchaChallenge(key, Date.now(), this.#altchaSettings()));
+      }
+      if (pathname === '/lead-gate' && request.method === 'POST') {
+        // Session C5: the ALTCHA solution of a lead (the same check and the same replay guard as a start: a solution is
+        // accepted once, for a start or a lead), then the visitor's limit of leads. The lead itself stays in the API Worker.
+        const body = (await request.json().catch(() => null)) as { visitor?: unknown; altcha?: unknown } | null;
+        const visitor = body?.visitor;
+        const altcha = body?.altcha;
+        if (!isVisitorKey(visitor) || !isAltchaPayloadShape(altcha)) return json({ error: 'bad-request' }, 500);
+        const key = this.#altchaKey();
+        if (key === null) return answerResponse(errorAnswer(503, 'not-configured'));
+        const verdict = await verifyAltcha(altcha, key, Date.now(), this.#replay, this.#altchaSettings());
+        this.#altcha[verdict] += 1;
+        if (verdict !== 'ok') return answerResponse(errorAnswer(403, 'verification-failed'));
+        return answerResponse(await leadGate(visitor, { db: this.env.DB, secret: this.env.RATE_LIMIT_SECRET }, Date.now()));
       }
       if (pathname === '/cancel' && request.method === 'POST') {
         // Session B2 part 2 (Fedor's answer 2): "Prüfung abbrechen". The API Worker checked the form of id and token.
