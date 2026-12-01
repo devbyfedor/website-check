@@ -14,7 +14,7 @@
     "./altcha-client": "./src/local/altcha-client.ts"
   },
   "engines": {
-    "node": ">=24.15.0 <25"
+    "node": ">=26.13.1 <27"
   },
   "dependencies": {
     "axe-core": "4.14.1",

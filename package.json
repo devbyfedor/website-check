@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Website-Check DE: free website checker for German businesses",
   "engines": {
-    "node": ">=24.15.0 <25"
+    "node": ">=26.13.1 <27"
   },
   "workspaces": [
     "scanner",
