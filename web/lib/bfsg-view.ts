@@ -101,14 +101,18 @@ export const BFSG_QUESTIONS: [BfsgQuestion, BfsgQuestion, BfsgQuestion] = [
   {
     n: 2,
     title: 'Haben Sie 10 oder mehr Beschäftigte?',
-    text: 'Gezählt werden alle Beschäftigten, auch in Teilzeit.',
+    // Session C7 (Fedor, 01.12.2026; draft): part-time staff count by their share (docs/rules-sources.md, "BFSG page").
+    // The reference: "Gezählt werden alle Beschäftigten, auch in Teilzeit." (web/scripts/image-diff.ts, BFSG_DECIDED_TEXTS).
+    text: 'Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit.',
     across: 'Ja',
     down: 'Nein',
   },
   {
     n: 3,
     title: 'Liegen Jahresumsatz und Jahresbilanzsumme beide über 2 Millionen Euro?',
-    text: 'Ist einer der beiden Werte niedriger, gelten Sie als Kleinstunternehmen.',
+    // Session C7 (Fedor; draft): the words of § 2 Nr. 17 BFSG, "höchstens 2 Millionen Euro". The reference: "Ist einer der
+    // beiden Werte niedriger, gelten Sie als Kleinstunternehmen."
+    text: 'Liegt einer der beiden Werte bei höchstens 2 Millionen Euro, gelten Sie als Kleinstunternehmen.',
     across: 'Ja',
     down: 'Nein',
   },
@@ -137,7 +141,9 @@ export const BFSG_TEXTS = {
   reset: 'Neu beginnen',
   goodToKnow: 'Gut zu wissen',
   notes: [
-    'Stellen Sie selbst Produkte her, etwa Geräte mit Bildschirm oder E-Book-Reader, gelten zusätzliche Regeln.',
+    // Session C7 (Fedor; draft): the products of the closed list of § 1 Abs. 2 BFSG. The reference: "Stellen Sie selbst
+    // Produkte her, etwa Geräte mit Bildschirm oder E-Book-Reader, gelten zusätzliche Regeln."
+    'Stellen Sie selbst Produkte her, die das Gesetz abschließend aufzählt, etwa Computer und Smartphones für Verbraucher, Selbstbedienungsterminals oder E-Book-Lesegeräte, gelten zusätzliche Regeln.',
     'Auch wenn das Gesetz Sie nicht betrifft: Datenschutz und Impressum gelten für jede geschäftliche Website.',
     'Keine Rechtsberatung. Grundlage sind das Barrierefreiheitsstärkungsgesetz und die Leitlinien des Bundesministeriums für Arbeit und Soziales.',
   ],

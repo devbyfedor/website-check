@@ -1,5 +1,6 @@
 import type { Finding, Report } from '@website-check/scanner/report';
 import type { MarkPlace, Phrase, PlotMark, ScanScreenData, ScanStep } from '../components/scan/scan-data';
+import { hasSystemSteps } from './fix-coverage';
 import { lookup } from './report-texts';
 import { nextUtcDay, SCAN_TEXTS as T, SYSTEM_NAMES, whenText } from './scan-texts';
 
@@ -195,11 +196,15 @@ function countsText(report: Report): string {
   const p = report.priorities.filter((id) => byId.get(id)?.kind === 'finding').length;
   let text = `${T.findings(n)}${n > 0 && p > 0 ? T.priorities(p) : ''}.`;
   if (report.counts.manual > 0) text += ` ${T.manual(report.counts.manual)}`;
-  const system = report.platform?.system ?? 'unknown';
-  const findings = report.findings.filter((f) => f.kind === 'finding');
-  // Only when every finding names its instructions (B4 writes them for every system).
-  if (n > 0 && system !== 'unknown' && !report.truncated.findings && findings.length === n && findings.every((f) => f.fixTextId !== null)) {
-    text += ` ${T.instructions(n, SYSTEM_NAMES[system])}`;
+  // Session C7 (brief, C7): "Zu jedem …" only when every finding of the report has steps of its own for the detected
+  // system (the system of the cards, report-detail-view.ts, detectedSystem); when only some have, the honest count;
+  // when none has, no sentence (the cards show general steps).
+  const system = report.sections.platform.status === 'checked' ? (report.platform?.system ?? 'unknown') : 'unknown';
+  if (n > 0 && system !== 'unknown') {
+    const findings = report.findings.filter((f) => f.kind === 'finding');
+    const own = findings.filter((f) => hasSystemSteps(f.fixTextId, system, report.platform?.shopwareVersion ?? null)).length;
+    if (own === n && findings.length === n && !report.truncated.findings) text += ` ${T.instructions(n, SYSTEM_NAMES[system])}`;
+    else if (own > 0) text += ` ${T.instructionsSome(own, n, SYSTEM_NAMES[system])}`;
   }
   return text;
 }

@@ -25,7 +25,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium, type Browser, type Page } from 'playwright';
 import { PNG } from 'pngjs';
 import { addCheckStyle, printConsoleLog, removeCheckStyle, ROOT, VIEWPORT_HEIGHT, nextFrames, routeHosts, settle, startCheckServer } from './browser-setup.ts';
-import { DIMMED_CARDS_CSS, decidedDimming } from './image-diff.ts';
+import { BFSG_DECIDED_TEXTS, DIMMED_CARDS_CSS, decidedBfsgWording, decidedDimming } from './image-diff.ts';
 
 const RESULT_DIR = join(ROOT, 'local', 'a11y');
 const AXE_FILE = join(ROOT, 'node_modules', 'axe-core', 'axe.min.js');
@@ -728,6 +728,8 @@ async function main(): Promise<void> {
         // Session texts-fix: the question cards of the reference dimmed as decided (Fedor, answer 1 of B5 part 1), so
         // that the look of the cards after every key is compared with the decided one.
         if (p.bfsg && (await rk.page.evaluate(decidedDimming, DIMMED_CARDS_CSS)) !== 3) throw new Error(`${label}: the three question cards of the reference were not found`);
+        // Session C7: and the decided texts of the BFSG page, so that the rings after every key stand where the app's do.
+        if (p.bfsg && (await rk.page.evaluate(decidedBfsgWording, BFSG_DECIDED_TEXTS)) !== BFSG_DECIDED_TEXTS.length) throw new Error(`${label}: the decided BFSG texts of the reference were not all found`);
         act = p.layers
           ? await activation(k.page, label)
           : p.tabs

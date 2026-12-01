@@ -114,13 +114,18 @@ export const DATENSCHUTZ: LegalPage = {
       blocks: [
         {
           p: [
-            'Die Website und ihre Programme laufen bei Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA („Cloudflare“). Wenn Sie eine Seite aufrufen, verarbeitet Cloudflare die technisch nötigen Daten Ihrer Anfrage, darunter Ihre IP-Adresse, die aufgerufene Adresse, die Uhrzeit und Angaben Ihres Browsers, um Ihnen die Seite auszuliefern und das Netz vor Angriffen zu schützen. Wie lange Cloudflare diese Daten aufbewahrt, legt Cloudflare in seinen Datenschutzbestimmungen fest.',
+            'Die Website und ihre Programme laufen bei Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA („Cloudflare“). Wenn Sie eine Seite aufrufen, verarbeitet Cloudflare die technisch nötigen Daten Ihrer Anfrage, darunter Ihre IP-Adresse, die aufgerufene Adresse, die Uhrzeit und Angaben Ihres Browsers, um Ihnen die Seite auszuliefern und das Netz vor Angriffen zu schützen. Eine feste Frist, nach der diese Daten gelöscht werden, nennt Cloudflare nicht: Nach seinen Datenschutzbestimmungen bewahrt Cloudflare Daten so lange auf, wie es für seine geschäftlichen Zwecke oder gesetzliche Pflichten nötig ist.',
           ],
         },
         { p: ['Die Protokolle unserer Programme bei Cloudflare (Workers Logs) haben wir abgeschaltet. Bei einem Seitenaufruf sehen wir selbst keine Daten über Sie.'] },
         {
           p: [
             'Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO) nach seinem Vertrag zur Auftragsverarbeitung. Cloudflare, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert; für eine Übermittlung in die USA gilt daher der Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO), ergänzend die Standardvertragsklauseln des Vertrags.',
+          ],
+        },
+        {
+          p: [
+            'Aus den Daten des Netzverkehrs erstellt Cloudflare außerdem eigene Daten, etwa Statistiken über Aufrufe und Fehler und Bewertungen von IP-Adressen nach ihrem Risiko. Diese darf Cloudflare nach seinen Vertragsbedingungen selbst nutzen, um seine Dienste bereitzustellen, zu pflegen, weiterzuentwickeln und zu verbessern; dafür gelten die Datenschutzbestimmungen von Cloudflare.',
           ],
         },
         { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist eine sichere und schnelle Auslieferung der Website.'] },
@@ -131,7 +136,7 @@ export const DATENSCHUTZ: LegalPage = {
       blocks: [
         {
           p: [
-            'Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie es verlinkt, das Impressum der Website. Er klickt nichts an und stimmt keinem Cookie-Banner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare. Vorher fragt unser Programm den öffentlichen DNS-Dienst von Cloudflare (1.1.1.1) nach den Servern dieser Adresse, um interne Netze als Ziel auszuschließen.',
+            'Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie es verlinkt, das Impressum der Website. Er klickt nichts an und stimmt keinem Cookie-Banner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare. Vorher fragt unser Programm den öffentlichen DNS-Dienst von Cloudflare (1.1.1.1) nach den Servern dieser Adresse, um interne Netze als Ziel auszuschließen. Der DNS-Dienst erhält dabei nur den Domainnamen aus der eingegebenen Adresse, nicht Ihre IP-Adresse. Für diesen öffentlichen Dienst gelten die Datenschutzbestimmungen von Cloudflare; nach seinen Angaben speichert Cloudflare dort die IP-Adresse des Absenders nur gekürzt und löscht sie innerhalb von 25 Stunden.',
           ],
         },
         {
@@ -265,7 +270,7 @@ export const DATENSCHUTZ: LegalPage = {
       blocks: [
         {
           ul: [
-            ['Daten Ihrer Seitenaufrufe bei Cloudflare: nach den Fristen von Cloudflare.'],
+            ['Daten Ihrer Seitenaufrufe bei Cloudflare: so lange, wie Cloudflare sie für seine Zwecke oder gesetzliche Pflichten braucht; eine feste Frist nennt Cloudflare nicht.'],
             ['Adresse und Schlüssel zum Abbrechen in der Warteschlange: bis die Prüfung fertig ist.'],
             ['Bericht mit der geprüften Adresse und den Angaben aus der geprüften Website: 30 Tage, spätestens bis zur täglichen Löschung am 31. Tag.'],
             ['Anfrage über das Formular: 30 Tage in unserer Datenbank, spätestens bis zur täglichen Löschung am 31. Tag.'],

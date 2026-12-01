@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { PNG } from 'pngjs';
 import { printConsoleLog, ROOT, VIEWPORT_HEIGHT, nextFrames, routeHosts, settle, startCheckServer } from './browser-setup.ts';
-import { cropTop, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, WORDPRESS_FONTS_STEP_1, percent, regionBottom } from './image-diff.ts';
+import { BFSG_DECIDED_TEXTS, cropTop, decidedBfsgWording, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, WORDPRESS_FONTS_STEP_1, percent, regionBottom } from './image-diff.ts';
 
 const RESULT_DIR = join(ROOT, 'local', 'motion');
 const DRAWING = 'svg[viewBox="0 0 600 450"]';
@@ -324,6 +324,10 @@ async function checkPage(browser: Browser, origin: string, spec: PageSpec, width
     const cards = await ref.page.evaluate(decidedDimming, spec.css);
     if (cards !== 3) failures++;
     console.log(`  reference with the question cards dimmed as decided (Fedor, answer 1 of B5 part 1): ${cards} cards`);
+    // Session C7: and with the decided texts of the BFSG page (image-diff.ts, BFSG_DECIDED_TEXTS).
+    const texts = await ref.page.evaluate(decidedBfsgWording, BFSG_DECIDED_TEXTS);
+    if (texts !== BFSG_DECIDED_TEXTS.length) failures++;
+    console.log(`  reference with the decided texts of the BFSG page (Fedor, C7): ${texts} places`);
   }
   const app = await open(browser, appUrl, width, origin, 'none', false);
 
@@ -366,6 +370,7 @@ async function checkPage(browser: Browser, origin: string, spec: PageSpec, width
   const part = spec.shot ? 'drawing' : spec.region ? 'blocks of the page so far' : 'page';
   const refF = await open(browser, refUrl, width, origin, 'local', false, true);
   if (spec.css !== undefined && (await refF.page.evaluate(decidedDimming, spec.css)) !== 3) failures++;
+  if (spec.css !== undefined && (await refF.page.evaluate(decidedBfsgWording, BFSG_DECIDED_TEXTS)) !== BFSG_DECIDED_TEXTS.length) failures++;
   const appF = await open(browser, appUrl, width, origin, 'none', false, true);
   if (spec.decided) {
     const rows = await refF.page.evaluate(decidedWording, WORDPRESS_FONTS_STEP_1);

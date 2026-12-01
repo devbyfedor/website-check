@@ -83,7 +83,7 @@ describe('the list of manual checks and hints', () => {
       'Barriere unklar: Links, Schaltflächen',
       'Hotjar: Anfragen ohne Antwort',
       'Meta Pixel: Herkunft der Anfrage unklar',
-      'Graubereich: jsDelivr, unpkg, cdnjs',
+      'Graubereich: jsDelivr, UNPKG, cdnjs', // the short name of C7 (docs/rules-sources.md, "Short names of the services")
       'Unbekannte Dienste: bewertung-muster.example, termin-muster.example',
       'Unter http:// nicht erreichbar',
     ]);

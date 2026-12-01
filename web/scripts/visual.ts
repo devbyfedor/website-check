@@ -17,7 +17,7 @@ import { mkdir, writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium, type Browser } from 'playwright';
 import { PNG } from 'pngjs';
-import { cropTop, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, regionBottom, WORDPRESS_FONTS_STEP_1 } from './image-diff.ts';
+import { BFSG_DECIDED_TEXTS, cropTop, decidedBfsgWording, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, regionBottom, WORDPRESS_FONTS_STEP_1 } from './image-diff.ts';
 import { OUT_DIR, printConsoleLog, ROOT, VIEWPORT_HEIGHT, routeHosts, settle, startCheckServer, type FontRouting } from './browser-setup.ts';
 
 const RESULT_DIR = join(ROOT, 'local', 'visual');
@@ -196,6 +196,8 @@ async function shoot(
   await page.goto(url, { waitUntil: 'networkidle' });
   await settle(page);
   if (opts.css !== undefined && (await page.evaluate(decidedDimming, opts.css)) !== 3) throw new Error(`${url}: the three question cards were not found`);
+  // Session C7: with the decided dimming, the decided texts of the BFSG page (image-diff.ts, BFSG_DECIDED_TEXTS).
+  if (opts.css !== undefined && (await page.evaluate(decidedBfsgWording, BFSG_DECIDED_TEXTS)) !== BFSG_DECIDED_TEXTS.length) throw new Error(`${url}: the places of the decided BFSG texts were not all found`);
   if (opts.css !== undefined) await settle(page);
   // One click per round trip, so that the app has drawn the answer (and enabled the next question) before the next click.
   for (const index of opts.clicks ?? []) {
@@ -351,7 +353,7 @@ async function main(): Promise<void> {
           await writeFile(join(RESULT_DIR, `${tag}-diff-as-is.png`), PNG.sync.write(plain.diff));
           result.asIsPercent = plain.result.percent;
           console.log(
-            `  against the reference as it is (without the decided ${p.css === undefined ? 'wording' : 'dimming of the question cards'}): reference ${plain.result.referenceSize.join(' x ')}, ` +
+            `  against the reference as it is (without the decided ${p.css === undefined ? 'wording' : 'dimming of the question cards and the decided texts of C7'}): reference ${plain.result.referenceSize.join(' x ')}, ` +
               `different pixels ${plain.result.percent.toFixed(3)} % (${plain.result.differentPixels} of ${plain.result.totalPixels})`,
           );
         }
