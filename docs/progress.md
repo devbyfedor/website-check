@@ -1733,6 +1733,18 @@ Cloudflare, read only (wrangler 4.166.0): `wrangler d1 list`: 0 databases. `wran
 
 Windows: `netsh int ipv4|ipv6 show dynamicport tcp|udp`: tcp from 1024, 13,977 ports (IPv4 and IPv6), udp from 49152, 16,384 ports (both), the same as right after the call in C5 (10:14:27 UTC) and as described in C0 part 2. Outside the repository nothing changed but the three logs of npm; nothing was fixed.
 
+### Step 2: the rule of the file tools, the test of the logs of `npm run leads` (6c674de)
+
+- `CLAUDE.md`, Process: files are written and changed only with Write and Edit, never with shell commands; text with backticks never goes through the shell; commit messages are files.
+- `worker/test/integration/leads-log.test.ts`: an invented lead in a fresh local D1, `npm run leads -- --local` prints it, and no file wrangler may have written since (its default log folders and `WRANGLER_LOG_PATH`) holds anything of it; the folder of the run is gone; the control (the same SELECT with a log folder of the test's own) keeps the lead in wrangler's log. 1 of 1 in 10.8 s. Without the log folder of the run in `scanner/src/local/leads.ts` (removed for the try with the Edit tool, restored, no diff) it fails: one log with the lead.
+
+### Step 3: `/anfrage` noindex (73e6b9b), the standard checks of `c5-leads`: interrupted, not merged
+
+- The robots meta `noindex, nofollow` of `/anfrage` and the header `X-Robots-Tag: noindex, nofollow` of `/anfrage` in `_headers` (its Referrer-Policy stays the site's); tests of the metadata and of the `_headers` rule.
+- The standard checks ran one after the other from 13:34 (logs `local/runs/c7-c5merge-*`): `npm test` 1,884 of 1,884; `typecheck` no errors; `test:integration` scanner 93 of 93, worker 70 of 70 (549 s); `build:web:draft` passes (12 pages, 25 rules, the longest line 1,600 characters); `build:web` fails only on the 11 fields of the owner file and `web/out` (16 files), as in C5; `check:report` Problems 0 (142 pages, CSP of production, 0 CSP violations, 0 requests to other hosts); `check:scan` Problems 0 (110 pages, 0 CSP violations, 0 requests to other hosts); `visual` 0.000 % on every comparison.
+- At 13:59, during `motion`, Claude Code stopped the background run because the laptop was low on memory (about 2.6 of 15.8 GB free; a Chromium of another project on the laptop, `scripts/dev/index-check.mjs`, held about 1.3 GB). Only the wrapper stopped; the script and its children ran on, so the agent ended that tree by its PID (nothing else). `motion`, `a11y` and `self-scan` did not run, the leak search neither: the merge condition is not shown, `c5-leads` is not merged. The run is not started again until Fedor says so (the rule of Claude Code for such a stop).
+- The research of C7 by the two helpers (the BFSG page, the facts about Cloudflare, the names of the services) is done and kept in `local/c7/research.md` (git-ignored) for the next steps.
+
 ## Next
 
 - Fedor: look at the lead form and its states ("How to look at it" of C5, screenshots in `local/c5/shots/`) and at the open points of `docs/content-drafts.md`, "Session C5"; the merge of `c5-leads` (a real merge) is then the first step of the next session.
