@@ -1379,7 +1379,7 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage einen Auftra
 
 ##### Empfänger
 
-Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter. Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.
+Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter. Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“). Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.
 
 ##### Wie lange wir Daten speichern
 
@@ -1758,6 +1758,31 @@ The four changed places stand in the texts of session C4 above.
 - "Empfänger" still says "Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag". Cloudflare's privacy policy says Cloudflare is itself the controller for the data of visitors of its customers' sites, except the customer logs and the content (section "Cloudflare in the Datenschutzerklärung" of `docs/rules-sources.md`); the new paragraph on network data names Cloudflare's own use, and the review decides whether the sentence on the processing on behalf needs a limit.
 - "Stand: November 2026" is one line for the three legal pages; the Datenschutzerklärung changed on 01.12.2026 (C5 and C7). To set at the launch.
 - Question 2 of the BFSG page: by the same EU recommendation, apprentices and trainees are not counted; the hint does not say so (Fedor's correction named part-time staff only).
+
+The first three points were decided by Fedor on 01.12.2026 (section "Session C8").
+
+## Session C8 (01.12.2026): Fedor's answers to the open points of C7
+
+**Every text here is a draft**, not legal advice; the native speaker reviews the German.
+
+### The home page
+
+- Reference (final, `design/reference/start.html`): "Zu jedem Fund gibt es die passende Anleitung für Ihr System." Now (Fedor: soften it, it is not true): "Zu den häufigsten Funden gibt es eine Anleitung für Ihr System." The first sentence of the paragraph stays as in the reference. `npm run visual` and `motion` put the decided paragraph into the reference of the home page (`HOME_DECIDED_TEXTS`, `web/scripts/image-diff.ts`); `web/test/home-text.test.tsx` keeps page, reference and list in step.
+- Status: Entwurf
+
+### The Datenschutzerklärung, "Empfänger"
+
+- Was: "Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter. Weitere Empfänger gibt es nur, …". Now with the limit (Fedor: yes): "Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“)." Sources: Cloudflare's Privacy Policy ("Cloudflare is a data controller for the personal information collected from all categories of data subjects listed above, with the following exceptions …"), the Self-Serve Subscription Agreement, section 2.5 (Network Data), the page of the public resolver (`docs/rules-sources.md`, "Cloudflare in the Datenschutzerklärung"). The whole section stands in the texts of session C4 above.
+- Status: Entwurf
+
+### "Stand: November 2026"
+
+- Set in C9, before the launch (Fedor, 01.12.2026; `docs/backlog.md`, C9).
+
+### The package for the native speaker in two parts (Fedor, 01.12.2026)
+
+- `docs/review-package.md`, written by `npm run review:package`: part 1 "Vor dem Start" (the legal pages, header and footer, the home page with the form, the lead form, the scan screen, the frame of the report with its head, measures, labels, notes and states, the BFSG page, "So prüfen wir", "Für Agenturen", the 404 page) and part 2 "Nach dem Start" (the titles and texts of findings, the steps of the fixes, the texts of the points of "Bitte selbst prüfen", the names of services with a German part, then stage D). Which constants of the three files of report texts are findings is listed in the script (`REPORT_TEXT_NAMES`); a new name stops the command until it is put into one list. The final texts of the reference are marked "reference: final, no review needed".
+- On 01.12.2026: 931 texts; part 1 679 (450 drafts, 229 final texts of the reference), part 2 252 (219 drafts, 33 final texts of the reference). One text more than in C7: "Bilder", a word of the Stückliste (frame) and the name of a manual check (findings), is now listed in each part.
 
 ## Sources
 

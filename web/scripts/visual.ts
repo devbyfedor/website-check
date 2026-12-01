@@ -17,7 +17,7 @@ import { mkdir, writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium, type Browser } from 'playwright';
 import { PNG } from 'pngjs';
-import { BFSG_DECIDED_TEXTS, cropTop, decidedBfsgWording, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, regionBottom, WORDPRESS_FONTS_STEP_1 } from './image-diff.ts';
+import { BFSG_DECIDED_TEXTS, cropTop, decidedBfsgWording, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, HOME_DECIDED_TEXTS, regionBottom, WORDPRESS_FONTS_STEP_1 } from './image-diff.ts';
 import { OUT_DIR, printConsoleLog, ROOT, VIEWPORT_HEIGHT, routeHosts, settle, startCheckServer, type FontRouting } from './browser-setup.ts';
 
 const RESULT_DIR = join(ROOT, 'local', 'visual');
@@ -35,9 +35,11 @@ const RESULT_DIR = join(ROOT, 'local', 'visual');
 // `states` (session B5 part 1): the page is also compared after these clicks (the index of each button among the buttons
 // of the page, the same in both pages), one comparison per state. `css` (session texts-fix): rules of a decided deviation
 // put into the reference before every screenshot (image-diff.ts, DIMMED_CARDS_CSS); the difference against the
-// unchanged reference is printed too, for the start state and every state.
-const PAGES: { name: string; reference: string; app: string | null; region?: string; decided?: boolean; hideInApp?: string; exampleData?: boolean; css?: string; states?: { name: string; clicks: number[] }[] }[] = [
-  { name: 'start', reference: 'start.html', app: '/' },
+// unchanged reference is printed too, for the start state and every state. `texts` (session C8): decided texts of the
+// page put into the reference before its screenshot (image-diff.ts, HOME_DECIDED_TEXTS); the difference against the
+// unchanged reference is printed too.
+const PAGES: { name: string; reference: string; app: string | null; region?: string; decided?: boolean; hideInApp?: string; exampleData?: boolean; css?: string; texts?: readonly { reference: string; decided: string }[]; states?: { name: string; clicks: number[] }[] }[] = [
+  { name: 'start', reference: 'start.html', app: '/', texts: HOME_DECIDED_TEXTS },
   { name: 'pruefung', reference: 'pruefung.html', app: '/pruefung/beispiel' }, // B2
   { name: 'bericht', reference: 'bericht.html', app: '/bericht/beispiel', decided: true, hideInApp: EXTRA_PARTS, exampleData: true }, // B3, B4: the whole report
   // B5 part 1: the start state (no answer), then the four paths. The buttons in the order of the page: 0 and 1 "Ja" and
@@ -182,7 +184,7 @@ async function shoot(
   url: string,
   width: number,
   origin: string,
-  opts: { fonts: FontRouting; mask: string[]; file: string; region?: string | undefined; decided?: boolean | undefined; hide?: string | undefined; data?: boolean | undefined; clicks?: number[] | undefined; css?: string | undefined },
+  opts: { fonts: FontRouting; mask: string[]; file: string; region?: string | undefined; decided?: boolean | undefined; hide?: string | undefined; data?: boolean | undefined; clicks?: number[] | undefined; css?: string | undefined; texts?: readonly { reference: string; decided: string }[] | undefined },
 ): Promise<Shot> {
   const context = await browser.newContext({
     viewport: { width, height: VIEWPORT_HEIGHT[width] ?? 900 },
@@ -199,6 +201,9 @@ async function shoot(
   // Session C7: with the decided dimming, the decided texts of the BFSG page (image-diff.ts, BFSG_DECIDED_TEXTS).
   if (opts.css !== undefined && (await page.evaluate(decidedBfsgWording, BFSG_DECIDED_TEXTS)) !== BFSG_DECIDED_TEXTS.length) throw new Error(`${url}: the places of the decided BFSG texts were not all found`);
   if (opts.css !== undefined) await settle(page);
+  // Session C8: the decided texts of the home page (image-diff.ts, HOME_DECIDED_TEXTS).
+  if (opts.texts !== undefined && (await page.evaluate(decidedBfsgWording, opts.texts)) !== opts.texts.length) throw new Error(`${url}: the places of the decided texts were not all found`);
+  if (opts.texts !== undefined) await settle(page);
   // One click per round trip, so that the app has drawn the answer (and enabled the next question) before the next click.
   for (const index of opts.clicks ?? []) {
     const ok = await page.evaluate((i) => {
@@ -305,10 +310,11 @@ async function main(): Promise<void> {
           region: args.referenceOnly ? undefined : p.region,
           decided: !args.referenceOnly && p.decided === true,
           css: args.referenceOnly ? undefined : p.css,
+          texts: args.referenceOnly ? undefined : p.texts,
         });
         printLayout('reference', ref.layout);
         // The unchanged reference as well, for the number against the file as it is.
-        const asIs = (p.decided || p.css !== undefined) && !args.referenceOnly && p.app
+        const asIs = (p.decided || p.css !== undefined || p.texts !== undefined) && !args.referenceOnly && p.app
           ? await shoot(browser, `${server.origin}/__reference/${p.reference}`, width, server.origin, {
               fonts: args.googleFonts ? 'google' : 'local',
               mask: excluded,
@@ -353,7 +359,7 @@ async function main(): Promise<void> {
           await writeFile(join(RESULT_DIR, `${tag}-diff-as-is.png`), PNG.sync.write(plain.diff));
           result.asIsPercent = plain.result.percent;
           console.log(
-            `  against the reference as it is (without the decided ${p.css === undefined ? 'wording' : 'dimming of the question cards and the decided texts of C7'}): reference ${plain.result.referenceSize.join(' x ')}, ` +
+            `  against the reference as it is (without the decided ${p.texts !== undefined ? 'text of C8' : p.css === undefined ? 'wording' : 'dimming of the question cards and the decided texts of C7'}): reference ${plain.result.referenceSize.join(' x ')}, ` +
               `different pixels ${plain.result.percent.toFixed(3)} % (${plain.result.differentPixels} of ${plain.result.totalPixels})`,
           );
         }
@@ -367,7 +373,15 @@ async function main(): Promise<void> {
               `reference ${data.result.referenceSize.join(' x ')}, different pixels ${data.result.percent.toFixed(3)} % (${data.result.differentPixels} of ${data.result.totalPixels}), strict ${data.result.strictPercent.toFixed(3)} %`,
           );
         }
-        if (asIs !== null) console.log(p.css === undefined ? '  against the reference with the decided wording of the row "Erklärung zur Barrierefreiheit" (product rule 3):' : '  against the reference with the question cards dimmed as decided (Fedor, answer 1 of B5 part 1):');
+        if (asIs !== null) {
+          console.log(
+            p.texts !== undefined
+              ? '  against the reference with the decided second sentence of the introduction (Fedor, C8):'
+              : p.css === undefined
+                ? '  against the reference with the decided wording of the row "Erklärung zur Barrierefreiheit" (product rule 3):'
+                : '  against the reference with the question cards dimmed as decided (Fedor, answer 1 of B5 part 1):',
+          );
+        }
         results.push(result);
         for (const st of p.states ?? []) {
           const stTag = `${p.name}-${st.name}-${width}`;

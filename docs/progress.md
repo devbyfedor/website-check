@@ -1781,13 +1781,50 @@ Logs `local/runs/c7-final-*`.
 
 `npm run preview:examples`, then http://127.0.0.1:3000/bfsg (the three texts), http://127.0.0.1:3000/datenschutz (the paragraphs "Aufruf der Website", "Prüfung einer Website", "Wie lange wir Daten speichern"), http://127.0.0.1:3000/bericht/beispiel/land (the note next to "Aufgerufen aus: Niederlande"). The package: `docs/review-package.md`.
 
+## C8: quality check of the scanner (01.12.2026)
+
+Session C8 by the brief of stage C, 18:18 to about 19:40 (about 1 hour 20 minutes). Branch `c8-quality`, **merged into `main`** at the end. No Cloudflare, no deploy, nothing pushed. The listed sites were visited only as the session message allowed: each homepage and Impressum once (no retry), and the 10 homepages of the sample once more for Lighthouse; Claude Code refused no visit. Two helpers (Sonnet) did the blind check of the sample, after the visits and before the final run; none during a heavy run.
+
+### Steps 1 and 2: Fedor's answers to the open points of C7 (c111da0)
+
+- Home page: "Zu den häufigsten Funden gibt es eine Anleitung für Ihr System." instead of the reference's "Zu jedem Fund gibt es die passende Anleitung für Ihr System." (draft). `npm run visual` and `motion` put the decided paragraph into the reference of the home page (`HOME_DECIDED_TEXTS`), and `visual` prints the number against the unchanged reference too; `npm run a11y` compares only the order of the Tab stops with the reference, which the text does not change. Unit test `web/test/home-text.test.tsx`.
+- Datenschutzerklärung, "Empfänger": the exceptions to the processing on behalf (the network data Cloudflare derives for itself and its public DNS service, for which Cloudflare is itself responsible by its privacy policy), draft.
+- "Stand" of the legal pages: in C9, before the launch (`docs/backlog.md`). All three in `docs/decisions.md` and `docs/content-drafts.md` ("Session C8").
+
+### Step 3: the review package in two parts (5767a49)
+
+- `docs/review-package.md`: part 1 "Vor dem Start" (legal pages, header and footer, home page with the form, lead form, scan screen, the frame of the report with its head, measures, labels, notes and states, BFSG page, "So prüfen wir", "Für Agenturen", 404) and part 2 "Nach dem Start" (titles and texts of findings, steps of the fixes, texts of the points of "Bitte selbst prüfen", names of services, then stage D). The texts of the three files of report texts are split by the name of their constant (`REPORT_TEXT_NAMES`); a new name stops the command until it is put into one list. Final texts of the reference: "reference: final, no review needed".
+- 931 texts: **part 1 679** (450 drafts to review, 229 final texts of the reference), **part 2 252** (219 drafts, 33 final). One more than in C7: "Bilder" is in both parts now (a word of the Stückliste and the name of a manual check).
+
+### Step 4: the quality check (beef64e, bb5e281; `docs/measurements/c8.md`)
+
+- Tools in git: `scanner/src/local/htmlcs-compare.ts` (pa11y's engine HTML_CodeSniffer, `@pa11y/html_codesniffer` 2.6.0 pinned, WCAG2AA errors as pa11y 10 runs it, on the scan's own page load, element by element against the same axe-core), `npm run scan:local -- --htmlcs`, `scanner/src/local/lighthouse-sites.ts`. Dry runs only on our fixture pages.
+- The sample, by rule before the run (`local/c8/sample.txt`): the 10 sites in no earlier blind check of the legal results (A4 and fix-a3 checked the other 20, on which the Impressum rules were fitted): Site 03, 06, 09, 12, 15, 18, 21, 24, 27, 30.
+- Fresh run 18:35 to 18:41: 30 of 30 captured on the first load; Impressum analysed 30 of 30. Lighthouse 18:41 to 18:45 on the 10 sites.
+- Node: the laptop has Node 26.13.1 since 29.11.2026, the project pins 24.15 with `engine-strict`; the package was installed once with `--engine-strict=false` (a browser script; the lockfile gained only it, `tldts-core` stays 7.5.5). Backlog, for Fedor.
+
+### Numbers against the merge condition of C8
+
+- Numbers in `docs/measurements/c8.md`: yes.
+- **0 false positives** in legal findings on the 10 sites of the blind check: 16 third-party findings, all 16 named by the two reviewers, without seeing the scanner's result, as third parties contacted by the top-level page; 20 Impressum and Datenschutz links found, 20 the reviewers'; 33 fields found, 0 wrong (3 differences judged right by hand); the second tab judged the same on 10 of 10; no missing Impressum link. The 21 third parties only the reviewers named are hints, the consent tool or parts of a finding in the scanner's report; some are rules data candidates (false negatives, backlog).
+- Lighthouse, 10 sites × 7 rules: the same number and the same elements on 70 of 70.
+- pa11y's engine, 30 sites: 357 element differences; 349 with a cause reproduced on a local test page or read from the engines' code (axe tests only what can be seen and leaves undecided contrast to a manual check, HTML_CodeSniffer tests every element and computes contrast from the CSS; pa11y hides warnings; an image alone in a link is reported on the link; a placeholder or a title is a name for axe only; 5 links of one page that changed between the runs); **8 explained only in part** (colour swatches of one shop whose result for axe depends on the site's CSS; backlog). None shows a wrong result of the scanner.
+- Impressum fields: 3 of the 100 fields present on the 30 sites missed (3.0 %): the two register entries known since A4 and one VAT number written as 11 digits without "DE". **The Claude API stays off** (at most 5 % allowed).
+- The standard checks, one after the other from 18:58 to 19:31, nothing else running (logs `local/runs/c8-final-*`): `npm test` 1,896 of 1,896 (96 files); `typecheck` no errors; `test:integration` scanner 93 of 93, worker 70 of 70; `build:web:draft` passes (12 pages, 25 rules, the longest line 1,600 characters); `build:web` fails only on the 11 fields of the owner file and `web/out` (16 files), the replacement of 30.11.2026; `check:report` Problems 0 (142 pages with the CSP of production, 0 CSP violations, 0 requests to other hosts); `check:scan` Problems 0 (110 pages, 0 CSP violations, 0 requests to other hosts); `visual` 0.000 % on every comparison, the home page 0 pixels (strict 0) at both widths against the reference with the decided sentence (0.126 % and 0.257 % against the reference as it is), the pages C8 did not change 0.000 %; `motion` 0 differences in the animation lists, the largest frame difference 0.000 % (the home drawing 0 pixels at every moment), 0 CSP violations; `a11y` Problems 0, 0 CSP violations, 0 requests to other hosts; `self-scan` Problems 0.
+- Leak search over the full list (319 strings: the 275 of C7 and the values of the C8 run and reviews) for the 4 commits of `main..c8-quality` before this one: 0 hits in the messages; the 1 hit in an added line is the public address of the site in the text of the printed report (`docs/review-package.md`); the 52 matches in 32 of 564 tracked files are the known false ones and that address. Rule of finding 93: the only "Site NN" in added lines is the list of the sample. `git ls-files local` is empty. No personal data of the owner in any file.
+
+### How to look at it
+
+- The home page: `npm run preview:examples`, http://127.0.0.1:3000/ (the second sentence under "Ihre Website, nachgemessen."); the Datenschutzerklärung: http://127.0.0.1:3000/datenschutz, section "Empfänger".
+- The package: `docs/review-package.md` (part 1 first). The measurements: `docs/measurements/c8.md`.
+
 ## Next
 
-- Fedor: send `docs/review-package.md` to the native speaker (930 texts; the stage D texts at the end of the report group only if time allows); C11 takes the corrections.
-- Fedor: the open points of `docs/content-drafts.md`, "Session C7" (the line of the home page, "Empfänger", "Stand").
+- Fedor: send part 1 of `docs/review-package.md` ("Vor dem Start", 679 texts, 450 of them drafts) to the native speaker before the launch, part 2 after it; C11 takes the corrections.
+- Fedor: Node on the laptop: back to 24.15 or the pin raised to 26 (`docs/backlog.md`, Local development and tests).
 - Fedor, when convenient (before C9): create the bot with BotFather, write it a message, put `TELEGRAM_BOT_TOKEN` into `worker/.dev.vars`, run `npm run telegram:chat-id` and put the id there as `TELEGRAM_CHAT_ID` (`docs/backlog.md`, C5); with both there, a session can send the one real test message "Neue Anfrage #test".
 - Fedor, when convenient: fill in `web/content/owner.json` (name, postal address, the usual e-mail address, phone "" as decided, USt-IdNr. or "", the provider of the mailbox, the supervisory authority) and commit it; `npm run build:web` lists what is still open (now only the owner file).
-- Fedor: push `main` (the merges of `c5-leads` and `c7-texts`).
-- Next session by the brief of stage C: C8 (quality check of the scanner).
+- Fedor: push `main` (the merge of `c8-quality`).
+- Next session by the brief of stage C: C9 (deploy preparation; also the date "Stand" of the legal pages).
 - Fedor, as he decides (C1, answer 1): the dynamic port range back to the Windows default (`netsh int ipv4 set dynamicport tcp start=49152 num=16384` as administrator, also for udp and ipv6). The tests and checks no longer need it. (01.12.2026: a slip of the agent in C5 ran this command, with a backslash at the end of its last argument and without administrator rights; Windows answered "Параметр задан неверно." (the parameter is wrong), and `netsh int ipv4 show dynamicport tcp` still shows start 1024, 13,977 ports; C7, step 1.)
 - Fedor, before the launch (stage C, C9 runbook): create the real D1 database **with the EU jurisdiction** (`--jurisdiction=eu`, all six migrations) and put its id into both configs, set `RATE_LIMIT_SECRET` and `ALTCHA_HMAC_KEY` on the scan Worker and `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` on the API Worker; deploy the scan Worker first, then the API Worker, right after `npm run build:web`. The measurements before the launch are in `docs/backlog.md`.

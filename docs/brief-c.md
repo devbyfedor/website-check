@@ -1,6 +1,6 @@
 # Website-Check DE: brief for stage C (launch readiness)
 
-**Status:** v1 of the stage C brief, written on 26 November 2026 from Fedor's answers in the chat. Points marked "(proposed)" were suggested by Claude in the chat and stand unless Fedor changes them. Stage C: in progress (C1 and C2 done on 26.11.2026, C3 on 27.11.2026, C4 on 30.11.2026, C6 on 01.12.2026).
+**Status:** v1 of the stage C brief, written on 26 November 2026 from Fedor's answers in the chat. Points marked "(proposed)" were suggested by Claude in the chat and stand unless Fedor changes them. Stage C: in progress (C1 and C2 done on 26.11.2026, C3 on 27.11.2026, C4 on 30.11.2026, C6, C5, C7 and C8 on 01.12.2026).
 
 **Log**
 - 26.11.2026: written. Sessions C1 (measurements on Cloudflare) and C2 (fixes from the measurements) ran before this brief existed; they are listed below.
@@ -8,6 +8,7 @@
 - 27.11.2026: C3 done (merged into `main` at the start of C4). C4 is on its branch until Fedor has looked at the three pages.
 - 30.11.2026: C4 done (merged into `main` at the start of C6). C6 runs before C5, which waits for Fedor's decision on the channel of the lead notifications and the address of the site; C6 is on its branch until Fedor has looked at the pages.
 - 01.12.2026: Fedor's decisions of 30.11.2026 replace the open point of the owner decisions: the site starts on `website-check.devbyfedor-dev.workers.dev` without a domain, the notification is a Telegram bot with only "Neue Anfrage #<number>" and the time, Fedor reads leads with `npm run leads`. C6 done (merged into `main` at the start of C5). C5 is on its branch until Fedor has looked at the form and its states.
+- 01.12.2026: C5 merged at the start of C7; C7 done; C8 done (merged into `main`, `docs/measurements/c8.md`). Stage C continues with C9.
 
 Read this file completely before every stage C session, together with `docs/brief.md` (brief v1) and `design/README.md`. Brief v1 still applies in full: context, owner decisions, product rules, architecture, test sites, process, boundaries and the report format. This file adds the decisions, sessions and merge conditions of stage C. Where the two differ, this file wins for stage C. The session message tells you which session to do. Do that session and only that session.
 

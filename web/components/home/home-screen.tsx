@@ -22,9 +22,11 @@ export function HomeScreen({ form }: { form?: ScanFormProps } = {}) {
               <h1 className="m-0 font-head text-[length:clamp(52px,6.4vw,104px)] leading-[0.94] font-semibold tracking-[-0.01em]">
                 Ihre Website, nachgemessen.
               </h1>
+              {/* Session C8 (Fedor, 01.12.2026, draft): the reference says "Zu jedem Fund gibt es die passende Anleitung
+                  für Ihr System.", more than the report holds (web/scripts/image-diff.ts, HOME_DECIDED_TEXTS). */}
               <p className="m-0 max-w-[30em] text-[20px] leading-[1.55] text-chalk-muted">
                 Wir prüfen Startseite und Impressum wie ein echter Besucher und zeigen auf dem Plan, wo etwas nicht stimmt.
-                Zu jedem Fund gibt es die passende Anleitung für Ihr System.
+                Zu den häufigsten Funden gibt es eine Anleitung für Ihr System.
               </p>
             </div>
             <HomeDrawing />

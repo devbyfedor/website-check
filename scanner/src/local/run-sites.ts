@@ -8,6 +8,7 @@ import type { Capture, CaptureFailureReason } from '../capture/types.ts';
 import { DEFAULT_RULES } from '../data.ts';
 import type { AxeCapture } from '../a11y/types.ts';
 import { compareAxeRuns, oursBefore, runReferenceChain, type AxeComparison, type ReferenceChain } from './axe-reference.ts';
+import { runHtmlcsComparison, type HtmlcsComparison } from './htmlcs-compare.ts';
 import { captureWithPlaywright, launchLocalBrowser, type LocalCaptureResult } from './playwright-capture.ts';
 import { parseSitesFile } from './sites-file.ts';
 import { renderSummaryMarkdown, summarizeRun, type SiteRunResult } from './summary.ts';
@@ -27,6 +28,10 @@ import { renderSummaryMarkdown, summarizeRun, type SiteRunResult } from './summa
  * `@axe-core/playwright` run of the same rules and then our run once more, all on the same page
  * load, repeated (at most 3 times) until our runs before and after the standard run see the same
  * page; the comparison goes to local/results/axe-reference-site-07.json.
+ *
+ * `--htmlcs` (session C8): on every site, right after our checks and on the same page load, pa11y's engine
+ * HTML_CodeSniffer (WCAG2AA, errors) element by element against axe (`htmlcs-compare.ts`); the comparison goes to
+ * local/results/htmlcs-site-07.json. `--out local/c8` keeps a run apart from the captures of earlier runs.
  */
 
 const RETRYABLE = new Set<CaptureFailureReason>(['timeout', 'unreachable', 'other']);
@@ -41,8 +46,10 @@ async function main(): Promise<void> {
       // Recompute analyses and the summary from the saved captures, without visiting any site.
       reanalyze: { type: 'boolean', default: false },
       'axe-reference': { type: 'string' },
+      htmlcs: { type: 'boolean', default: false },
     },
   });
+  if (values.htmlcs && values['axe-reference'] !== undefined) throw new Error('--htmlcs and --axe-reference both need the page after the checks; use one');
   const referenceSites = new Set((values['axe-reference'] ?? '').split(',').map((n) => n.trim()).filter((n) => n !== '').map((n) => n.padStart(2, '0')));
   const references: Record<string, { first: AxeComparison; stable: AxeComparison | null; stableIndex: number | null; steps: number }> = {};
   const sitesPath = resolve(values.sites);
@@ -92,7 +99,9 @@ async function main(): Promise<void> {
             ? {
                 afterChecks: (page, checks) => runReferenceChain(page, checks.axe),
               }
-            : {}),
+            : values.htmlcs
+              ? { afterChecks: (page, checks) => runHtmlcsComparison(page, checks.axe) }
+              : {}),
         });
         const reason = result.capture.failure?.reason;
         if (reason === undefined || !RETRYABLE.has(reason) || attempts > retries) break;
@@ -111,7 +120,16 @@ async function main(): Promise<void> {
       await writeResult(outDir, base, analysis);
       await writeLegal(outDir, base, full);
       results.push({ label: site.label, kind: site.kind, platform: site.platform, attempts, capture, analysis });
-      if (result.after !== undefined) {
+      if (values.htmlcs) {
+        // Session C8: a site whose page was not captured has no comparison (the checks did not run).
+        const c = (result.after ?? null) as (HtmlcsComparison & { error?: string | null }) | null;
+        const path = resolve(outDir, 'results', `htmlcs-${base}.json`);
+        if (c === null) await rm(path, { force: true });
+        else await writeFile(path, `${JSON.stringify({ label: site.label, ...c }, null, 2)}\n`);
+        console.log(
+          `${site.label}: HTML_CodeSniffer ${c === null ? 'not run (no capture)' : c.error ? `error: ${c.error}` : `${c.ms} ms, page ${c.stable ? 'stable' : 'CHANGED'}; ` + c.rules.map((r) => `${r.rule} ${r.ours}/${r.htmlcs} (both ${r.both})`).join(', ')}`,
+        );
+      } else if (result.after !== undefined) {
         const chain = result.after as Partial<ReferenceChain> & { error?: string };
         const firstStep = chain.steps?.[0];
         if (chain.steps === undefined || firstStep === undefined) {
