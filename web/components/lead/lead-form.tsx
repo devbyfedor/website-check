@@ -156,7 +156,9 @@ export function LeadForm({ initialValues, initialShown, initialPending, initialD
         ) : null}
         {label('message')}
         <div className={s.tbv}>
-          <textarea ref={messageField} id={ID.message} name="message" className={l.area} rows={6} placeholder={T.placeholders.message} {...initial('message')} {...marks('message')} />
+          {/* Chrome scrolls a focused text area only as far as its caret: at 390 px its lower part and its focus ring would
+              stay below the window after Tab (npm run a11y). The whole box, with the scroll margin of every control. */}
+          <textarea ref={messageField} id={ID.message} name="message" className={l.area} rows={6} placeholder={T.placeholders.message} onFocus={(event) => event.currentTarget.scrollIntoView({ block: 'nearest' })} {...initial('message')} {...marks('message')} />
         </div>
       </div>
       <button type="submit" className={s.btnb} disabled={!ready && initialValues === undefined} {...(busy ? { 'aria-disabled': true } : {})}>

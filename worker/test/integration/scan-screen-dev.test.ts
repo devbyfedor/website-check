@@ -162,7 +162,8 @@ describe('home → scan screen → ready → "Bericht öffnen" (local wrangler d
     expect(facts[2]).toBe(`Geprüfte Seiten${report.pages.impressum === 'checked' ? 'Startseite und Impressum' : 'Startseite'}`);
     expect(await page.locator('section:has(#pruefmasse) table tbody tr').count()).toBe(report.measures.length);
     expect(await page.locator('section:has(#stueckliste) table tbody tr').count()).toBe(report.services.length);
-    expect(await page.locator('main a[href="/anfrage"]').textContent()).toBe('Hilfe bei der Umsetzung anfragen');
+    // Session C5: the help button leads to the lead form with the id of the report.
+    expect(await page.locator(`main a[href="/anfrage?bericht=${id}"]`).textContent()).toBe('Hilfe bei der Umsetzung anfragen');
     expect(await page.locator('article [class*="stb"]').textContent()).toContain(`Objekt${report.site.displayHost}`);
     expect(await page.getByRole('button', { name: 'An Entwickler weitergeben' }).count()).toBe(0);
     expect(await page.locator('[class*="trow"] [class*="bar"]').count()).toBe(report.timeline?.rows.length ?? 0);

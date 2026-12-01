@@ -1650,7 +1650,7 @@ The texts live in `web/lib/lead-texts.ts` (and the line of the printed report in
 
 - The fields, their limits (Name 100, E-Mail 254, Website 300, Nachricht 2,000 characters) and what is refused (control characters, the marks of the direction of text, broken UTF-16): `scanner/src/lead.ts`, the same rules in the page and in the API Worker.
 - The report link: the id of the report in the address of the form, kept in D1 only while that report exists (`insertLead`, `worker/src/db/store.ts`); 30 days like every lead (`purgeExpired`).
-- The notification: `worker/src/api/telegram.ts` (`leadNotice`: "Neue Anfrage #<number>" and the time in Berlin; plain text, no `parse_mode`); the token and the chat id are secrets of the API Worker; a failed notification is logged with the number and a fixed code only, the lead stays in D1.
+- The notification: `worker/src/api/telegram.ts` (`leadNotice`: "Neue Anfrage #<number>" and the time in Berlin; plain text, no `parse_mode`); the token and the chat id are secrets of the API Worker; a failed notification is logged with the number and a fixed code only, the lead stays in D1 and keeps that code (`notice_error`), which `npm run leads` shows (the second reader of C5: Workers Logs are off). The form has `method="post"` and its button works only once the script runs, so no field ever lands in an address.
 - ALTCHA and the visitor limit of leads: `POST /lead-gate` of the queue object (`worker/src/queue/object.ts`, `worker/src/api/lead-gate.ts`), where the start of a check verifies its solution (the CPU rule of C3).
 
 ### The texts
