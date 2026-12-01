@@ -75,6 +75,8 @@ const PAGES = [
   { name: 'methode', path: '/methode' },
   { name: 'agenturen', path: '/agenturen' },
   { name: '404', path: '/404' },
+  // Session C5: the lead form as it opens from a report (it reads the status of the scan from the mocked API).
+  { name: 'anfrage', path: `/anfrage?bericht=${ID_EXAMPLE}` },
 ].filter((p) => only === null || only.includes(p.name));
 
 const FORMS = {
