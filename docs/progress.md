@@ -1713,6 +1713,26 @@ Fedor's decisions of 30.11.2026 (the address of the site, Telegram with only the
 - Live, with the real API: `npm run dev:local`, http://127.0.0.1:8787/, check http://localhost:8791/, open the report, "Hilfe bei der Umsetzung anfragen", send the form; the command line prints the message the fake Bot API received ("Neue Anfrage #1" and the time) and the command that reads the lead: `npm run leads -- --local "<folder>"` in a second terminal while dev:local runs.
 - After the deploy (C9, C10): `npm run leads` reads the remote database (needs `npx wrangler login` and the real database id); `npm run leads -- --from 12` from a number on.
 
+## C7: texts and statements about the law (01.12.2026)
+
+Session C7 by the brief of stage C, started at 13:20. Fedor looked at the lead form and its states: `c5-leads` is merged in this session (step 3).
+
+### Step 1: the case of the backticks in C5 (read only, nothing fixed)
+
+The call: session C5, 01.12.2026 at 11:14:17 (10:14:17 UTC), a Bash call `node -e "…"` that wrote the section "Next" of this file. Its text held 21 code spans in backticks; the shell ran each of them as a command (command substitution), each with a backslash at its end, and put what it printed into the text. By the output of that call and npm's own logs:
+- 17 were no command and ran nothing; bash answered "Is a directory", "Not a directory" or "No such file or directory": `local/c5/shots/\`, `docs/content-drafts.md\`, `c5-leads\` (twice), `TELEGRAM_BOT_TOKEN\` (twice), `worker/.dev.vars\`, `TELEGRAM_CHAT_ID\` (twice), `docs/backlog.md\` (twice), `web/content/owner.json\`, `main\`, `c6-pages\`, `--jurisdiction=eu\`, `RATE_LIMIT_SECRET\`, `ALTCHA_HMAC_KEY\`. None read or printed a file or a secret.
+- 3 were npm: `npm run telegram:chat-id\` once and `npm run build:web\` twice. npm found no script of that name (the backslash) and stopped with "Missing script", exit 1; its three debug logs of 10:14:17, 10:14:18 and 10:14:19 UTC show only that (and that each removed one old log of npm's own, which keeps 10).
+- 1 was netsh: `netsh int ipv4 set dynamicport tcp start=49152 num=16384\`, the last argument with the backslash. Its answer, which landed in the text: "Параметр задан неверно." (the parameter is wrong). The output does not show whether the backslash or the missing administrator rights was the reason; the range did not change (below). This corrects the note of C5 ("refused without administrator rights, Parameter ist falsch").
+- The two spans of the first part of the same call (`npm run leads`, `telegram:chat-id`, escaped once) did not run: no output, no npm log.
+- The script then wrote this file with the broken text; it was written again before the commit 22cf25a, and no committed file of `main` or `c5-leads` holds a broken line of it (`git grep`: 0).
+- No other call of C5 ran a text: of its 193 shell calls only this one has the doubled escape before a backtick, and only its answer shows such errors.
+
+Git: the reflog of all refs since 30.11.2026 holds commits, checkouts, the merges of `c4-legal` and `c6-pages`, the branch `c5-leads` and three updates of `origin/main` by push (30.11. 21:37, 01.12. 09:38 and 13:12); no reset, rebase, amend, deletion or other push, and no tool call of the last six sessions holds a push. After `git fetch`: `origin/main` = `main` = 5269464 (the merge of `c6-pages`); GitHub has only `main`. The push of 13:12 came after the end of C5 and before this session: Fedor's.
+
+Cloudflare, read only (wrangler 4.166.0): `wrangler d1 list`: 0 databases. `wrangler deployments list --name …` for `website-check`, `website-check-scanner` and the five lab names of `worker/wrangler.lab-*.jsonc`: "This Worker does not exist on your account" (code 10007) for all seven. `wrangler secret list --name …` for the same seven: "Worker … not found" (three answered "fetch failed" first and the same error on a second try). `wrangler secrets-store store list --remote`: "List request returned no stores".
+
+Windows: `netsh int ipv4|ipv6 show dynamicport tcp|udp`: tcp from 1024, 13,977 ports (IPv4 and IPv6), udp from 49152, 16,384 ports (both), the same as right after the call in C5 (10:14:27 UTC) and as described in C0 part 2. Outside the repository nothing changed but the three logs of npm; nothing was fixed.
+
 ## Next
 
 - Fedor: look at the lead form and its states ("How to look at it" of C5, screenshots in `local/c5/shots/`) and at the open points of `docs/content-drafts.md`, "Session C5"; the merge of `c5-leads` (a real merge) is then the first step of the next session.
