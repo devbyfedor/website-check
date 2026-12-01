@@ -112,7 +112,7 @@ describe('the page with the further cards', () => {
     expect(at('id="fund-3"')).toBeLessThan(at('data-part="more-findings"'));
     expect(at('data-part="more-findings"')).toBeLessThan(at('id="fund-4"'));
     expect(at('id="fund-9"')).toBeLessThan(at('data-part="checks"'));
-    expect(at('data-part="checks"')).toBeLessThan(at('href="/anfrage"'));
+    expect(at('data-part="checks"')).toBeLessThan(at('href="/anfrage?bericht='));
   });
 
   it('each card is a card of the plan with its number, its title one level lower (h3, its parts h4), the same classes', () => {

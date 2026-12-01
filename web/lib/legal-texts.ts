@@ -180,10 +180,10 @@ export const DATENSCHUTZ: LegalPage = {
     {
       heading: 'Schutz vor Missbrauch',
       blocks: [
-        { p: ['Damit der kostenlose Dienst für alle erreichbar bleibt, begrenzen wir, wie viele Prüfungen ein Besucher je Stunde und je Tag starten kann.'] },
+        { p: ['Damit der kostenlose Dienst für alle erreichbar bleibt, begrenzen wir, wie viele Prüfungen ein Besucher je Stunde und je Tag starten und wie viele Anfragen er über das Formular senden kann.'] },
         {
           p: [
-            'Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert (HMAC-SHA-256) mit einem geheimen Schlüssel und einem Zufallswert, den wir jeden Tag um 0 Uhr Weltzeit (UTC) erneuern. In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts der letzten Stunde und ihrer Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.',
+            'Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert (HMAC-SHA-256) mit einem geheimen Schlüssel und einem Zufallswert, den wir jeden Tag um 0 Uhr Weltzeit (UTC) erneuern. In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts und Anfragen der letzten Stunde und ihrer Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.',
           ],
         },
         {
@@ -200,11 +200,11 @@ export const DATENSCHUTZ: LegalPage = {
       ],
     },
     {
-      heading: 'Sicherheitsaufgabe beim Start',
+      heading: 'Sicherheitsaufgabe bei Prüfung und Anfrage',
       blocks: [
         {
           p: [
-            'Bevor eine Prüfung startet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Sie sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet.',
+            'Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Sie sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.',
           ],
         },
         { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz vor automatisierten Massenanfragen.'] },
@@ -241,7 +241,7 @@ export const DATENSCHUTZ: LegalPage = {
             'Über das Formular „Hilfe bei der Umsetzung anfragen“ können Sie uns schreiben. Wir verarbeiten dabei Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website, Ihre Nachricht und, wenn Sie von einem Bericht kommen, den Link zu diesem Bericht, um Ihre Anfrage zu beantworten. Die Antwort kommt per E-Mail. Auch das Formular schützt die Sicherheitsaufgabe.',
           ],
         },
-        { p: ['[PLATZHALTER: Benachrichtigung über neue Anfragen, festgelegt in Sitzung C5: Kanal, Anbieter, welche Daten er erhält, Rechtsgrundlage]'] },
+        { p: ['Über eine neue Anfrage benachrichtigt uns ein Bot des Messengers Telegram. Die Nachricht enthält nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit. Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website und Ihre Nachricht erhält Telegram nicht: Die Anfrage selbst lesen wir nur aus unserer Datenbank bei Cloudflare.'] },
         {
           p: [
             'Die Anfrage speichern wir in unserer Datenbank bei Cloudflare und löschen sie dort nach 30 Tagen automatisch, spätestens am 31. Tag. Für den E-Mail-Verlauf mit Ihnen gilt der Abschnitt „E-Mails an uns“.',
@@ -271,7 +271,7 @@ export const DATENSCHUTZ: LegalPage = {
             ['Anfrage über das Formular: 30 Tage in unserer Datenbank, spätestens bis zur täglichen Löschung am 31. Tag.'],
             ['Pseudonymer Hashwert gegen Missbrauch: bis zur ersten Stunde des nächsten Tages.'],
             ['Zähler im Arbeitsspeicher: ohne Wirkung eine Minute nach Ihrem letzten Aufruf, verworfen beim nächsten Aufruf eines Besuchers.'],
-            ['Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung nach ihrem Ablauf (fünf Minuten).'],
+            ['Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung oder Anfrage nach ihrem Ablauf (fünf Minuten).'],
             ['Eintrag im Speicher Ihres Browsers: bis die Prüfung endet, spätestens bis Sie den Tab schließen.'],
             ['E-Mails an uns: solange es für Ihr Anliegen nötig ist oder gesetzliche Aufbewahrungspflichten es verlangen.'],
           ],

@@ -78,7 +78,9 @@ const POLL_MS = Number((/export const POLL_MS = ([\d_]+);/.exec(readFileSync(res
 describe('the limits of the visitor in the API Worker', () => {
   it('the scan screen polls every 2 s', () => {
     expect(POLL_MS).toBe(2_000);
-    expect(VISITOR_LIMITS).toEqual({ read: { capacity: 60, perSecond: 2 }, cancel: { capacity: 6, perSecond: 0.1 }, start: { capacity: 20, perSecond: 1 / 3 } });
+    expect(VISITOR_LIMITS).toEqual({ read: { capacity: 60, perSecond: 2 }, cancel: { capacity: 6, perSecond: 0.1 }, start: { capacity: 20, perSecond: 1 / 3 }, lead: { capacity: 3, perSecond: 1 / 20 } });
+    // Session C5: every bucket is full again within a minute (the Datenschutzerklärung says so).
+    for (const l of Object.values(VISITOR_LIMITS)) expect(l.capacity / l.perSecond).toBeLessThanOrEqual(60);
   });
 
   it('three tabs of one visitor that poll every 2 s for an hour, each with its report at the end: never refused', async () => {

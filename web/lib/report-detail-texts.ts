@@ -101,10 +101,19 @@ export const HEAD_ACTION_TEXTS = {
 } as const;
 
 /**
- * The address of the lead form (stage C). Until then the help button leads there and nothing is collected: the page
- * does not exist yet, and the link carries no value of the report (Fedor, B4 part 1).
+ * The address of the lead form. Since session C5 the page exists (web/app/anfrage) and the help button carries the id of
+ * the report (`/anfrage?bericht=…`), so the lead names the report it came from (brief of stage C, C5).
  */
 export const LEAD_FORM_PATH = '/anfrage';
+
+/** The link of the help button of a report. */
+export const leadFormLink = (reportId: string): string => `${LEAD_FORM_PATH}?bericht=${encodeURIComponent(reportId)}`;
+
+/**
+ * Session C5 (draft): a printed report has no button (print styles), so the help block prints the address of the form under
+ * its text (backlog of B4 part 2). The address of the site is Fedor's decision of 30.11.2026.
+ */
+export const LEAD_FORM_PRINTED = 'Anfrage über das Formular: website-check.devbyfedor-dev.workers.dev/anfrage';
 
 /**
  * The small line under the name of a service in the Stückliste, by its category: "Schriften", "lädt weitere Skripte",

@@ -43,8 +43,9 @@ async function scan(id: string, siteId: number, age: number): Promise<void> {
   await d1.db.prepare("INSERT INTO network_requests (scan_id, position, host, party, request_count, first_start_ms) VALUES (?1, 0, 'cdn.beispiel.de', 'third', 1, 0)").bind(id).run();
 }
 
-async function lead(id: string, age: number, scanId: string | null): Promise<void> {
-  await d1.db.prepare("INSERT INTO leads (id, created_at, scan_id, email, name, message) VALUES (?1, ?2, ?3, 'anfrage@beispiel.example', 'Erika Beispiel', 'Hallo')").bind(id, NOW - age, scanId).run();
+/** A lead, created `age` ms before NOW; since C5 its number counts up, so the tests name a lead by its `name`. */
+async function lead(name: string, age: number, scanId: string | null): Promise<void> {
+  await d1.db.prepare("INSERT INTO leads (created_at, scan_id, name, email, website, message) VALUES (?1, ?2, ?3, 'anfrage@beispiel.example', '', 'Hallo')").bind(NOW - age, scanId, name).run();
 }
 
 async function ids(table: string, column = 'id'): Promise<string[]> {
@@ -75,9 +76,9 @@ describe('reports and leads older than 30 days are deleted, newer ones stay', ()
     expect(await ids('findings', 'scan_id')).toEqual(['grenze', 'neu']);
     expect(await ids('network_requests', 'scan_id')).toEqual(['grenze', 'neu']);
     expect(await ids('sites')).toEqual(['2']);
-    expect(await ids('leads')).toEqual(['lead-neu', 'lead-neu-zu-alt']);
+    expect(await ids('leads', 'name')).toEqual(['lead-neu', 'lead-neu-zu-alt']);
     // A newer lead of a deleted scan stays, without its scan.
-    const kept = await d1.db.prepare('SELECT id, scan_id FROM leads ORDER BY id').all<{ id: string; scan_id: string | null }>();
+    const kept = await d1.db.prepare('SELECT name AS id, scan_id FROM leads ORDER BY name').all<{ id: string; scan_id: string | null }>();
     expect(kept.results).toEqual([
       { id: 'lead-neu', scan_id: 'neu' },
       { id: 'lead-neu-zu-alt', scan_id: null },
@@ -91,10 +92,10 @@ describe('reports and leads older than 30 days are deleted, newer ones stay', ()
     const env = { DB: d1.db };
     await worker.scheduled({ scheduledTime: NOW, cron: HOURLY_CRON, noRetry() {} } as ScheduledController, env);
     expect(await ids('scans')).toEqual(['alt', 'grenze', 'knapp', 'neu']);
-    expect(await ids('leads')).toEqual(['lead-alt', 'lead-neu', 'lead-neu-zu-alt']);
+    expect(await ids('leads', 'name')).toEqual(['lead-alt', 'lead-neu', 'lead-neu-zu-alt']);
     await worker.scheduled({ scheduledTime: NOW, cron: DAILY_CRON, noRetry() {} } as ScheduledController, env);
     expect(await ids('scans')).toEqual(['grenze', 'neu']);
-    expect(await ids('leads')).toEqual(['lead-neu', 'lead-neu-zu-alt']);
+    expect(await ids('leads', 'name')).toEqual(['lead-neu', 'lead-neu-zu-alt']);
     expect(await ids('sites')).toEqual(['2']);
   });
 
@@ -102,7 +103,7 @@ describe('reports and leads older than 30 days are deleted, newer ones stay', ()
     await fill();
     await worker.scheduled({ scheduledTime: NOW + DAY, cron: DAILY_CRON, noRetry() {} } as ScheduledController, { DB: d1.db });
     expect(await ids('scans')).toEqual(['neu']);
-    expect(await ids('leads')).toEqual(['lead-neu', 'lead-neu-zu-alt']);
+    expect(await ids('leads', 'name')).toEqual(['lead-neu', 'lead-neu-zu-alt']);
   });
 });
 

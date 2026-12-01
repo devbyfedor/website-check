@@ -65,7 +65,7 @@ const LIMITS = ['hour', 'day', 'starts'] as const;
 const MAX_RETRY_SECONDS = 2 * 24 * 3600;
 
 /** Seconds of a `Retry-After` header (a number of seconds; a date is not sent by our API), or of the body's field. */
-function retryAfterOf(header: string | null, body: Record<string, unknown> | null): number | null {
+export function retryAfterOf(header: string | null, body: Record<string, unknown> | null): number | null {
   const fromHeader = header !== null && /^\d{1,7}$/.test(header.trim()) ? Number(header.trim()) : null;
   const fromBody = typeof body?.retryAfterSeconds === 'number' && Number.isInteger(body.retryAfterSeconds) ? body.retryAfterSeconds : null;
   const seconds = fromHeader ?? fromBody;

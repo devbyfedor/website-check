@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./api": "./src/api.ts",
+    "./lead": "./src/lead.ts",
     "./report": "./src/report-entry.ts",
     "./local": "./src/local/index.ts",
     "./ports": "./src/local/ports.ts",

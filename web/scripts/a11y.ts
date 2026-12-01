@@ -42,7 +42,7 @@ const AXE_FILE = join(ROOT, 'node_modules', 'axe-core', 'axe.min.js');
 // Session C4: the three legal pages have no reference (not designed, built from its components): Tab must reach every
 // control in document order with its ring, axe and the contrast by pixels as everywhere (a text under the required ratio
 // is a problem, as on the BFSG page), and no page may scroll sideways. Session C6: the same for "So prüfen wir", "Für
-// Agenturen" and the 404 page.
+// Agenturen" and the 404 page. Session C5: the same for the lead form and three of its states.
 const PAGES: { name: string; path: string; reference: string | null; layers: boolean; midRun?: number; notBuilt?: string; tabs?: boolean; extraInApp?: string; bfsg?: boolean }[] = [
   { name: 'start', path: '/', reference: 'start.html', layers: true },
   // The scan screen with the example of the reference (the example build, WC_EXAMPLES=1).
@@ -59,6 +59,12 @@ const PAGES: { name: string; path: string; reference: string | null; layers: boo
   { name: 'methode', path: '/methode', reference: null, layers: false },
   { name: 'agenturen', path: '/agenturen', reference: null, layers: false },
   { name: '404', path: '/404', reference: null, layers: false },
+  // Session C5: the lead form (no reference, checked as the legal pages): as it opens without a report, and three of its
+  // states as example pages (opened from a report, the fields refused, the lead taken).
+  { name: 'anfrage', path: '/anfrage', reference: null, layers: false },
+  { name: 'anfrage-aus-bericht', path: '/beispiel/anfrage/aus-bericht', reference: null, layers: false },
+  { name: 'anfrage-angaben', path: '/beispiel/anfrage/angaben-pruefen', reference: null, layers: false },
+  { name: 'anfrage-gesendet', path: '/beispiel/anfrage/gesendet', reference: null, layers: false },
 ];
 
 // The BFSG page: the buttons in the order of the page (0 and 1 "Ja" and "Nein" of question 1, 2 and 3 of question 2, 4

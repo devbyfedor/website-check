@@ -30,6 +30,11 @@ export const RATE_LIMIT = { scans: 5, windowMs: 60 * 60 * 1000 } as const;
 export const RATE_LIMIT_DAY = { scans: 15 } as const;
 /** Starts per visitor that reach the queue object, a new scan or not (finding 89): four times the scan limits. */
 export const START_LIMIT = { hour: 20, day: 60 } as const;
+/**
+ * Session C5: requests of the lead form per visitor ("Hilfe bei der Umsetzung anfragen"), a limit of their own, counted in
+ * the same encrypted state of the day as the starts (`takeLead`): one person needs one, rarely two.
+ */
+export const LEAD_LIMIT = { hour: 3, day: 5 } as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** The secret must be long enough not to be guessed: at least 32 characters. */
 export const MIN_SECRET_LENGTH = 32;
@@ -111,6 +116,9 @@ export interface VisitorState {
   starts: number[];
   dayScans: number;
   dayStarts: number;
+  /** Session C5: the times of the visitor's leads of the last hour and the count of the day (missing in rows of before C5). */
+  leads?: number[];
+  dayLeads?: number;
 }
 
 const EMPTY_STATE: VisitorState = { scans: [], starts: [], dayScans: 0, dayStarts: 0 };
@@ -148,7 +156,9 @@ function isState(value: unknown): value is VisitorState {
     Array.isArray(v.starts) &&
     v.starts.every((t) => typeof t === 'number') &&
     typeof v.dayScans === 'number' &&
-    typeof v.dayStarts === 'number'
+    typeof v.dayStarts === 'number' &&
+    (v.leads === undefined || (Array.isArray(v.leads) && v.leads.every((t) => typeof t === 'number'))) &&
+    (v.dayLeads === undefined || typeof v.dayLeads === 'number')
   );
 }
 
@@ -204,7 +214,12 @@ async function updateState<T>(db: D1Database, visitor: RateVisitor, change: (sta
 
 function recent(state: VisitorState, now: number): VisitorState {
   const since = now - RATE_LIMIT.windowMs;
-  return { ...state, scans: state.scans.filter(([at]) => at > since), starts: state.starts.filter((at) => at > since) };
+  return {
+    ...state,
+    scans: state.scans.filter(([at]) => at > since),
+    starts: state.starts.filter((at) => at > since),
+    ...(state.leads !== undefined ? { leads: state.leads.filter((at) => at > since) } : {}),
+  };
 }
 
 /** Seconds from `now` to the end of the UTC `day` (00:00 UTC of the next day), at least 1. */
@@ -298,6 +313,28 @@ export async function releaseSlot(db: D1Database, visitor: RateVisitor, slot: { 
     const index = state.scans.findIndex(([at, nonce]) => at === slot.at && nonce === slot.nonce);
     if (index === -1) return { next: null, result: undefined };
     return { next: { ...state, scans: state.scans.filter((_, i) => i !== index), dayScans: Math.max(0, state.dayScans - 1) }, result: undefined };
+  });
+}
+
+export interface LeadLimits {
+  perHour: number;
+  perDay: number;
+}
+
+export type LeadResult = { allowed: true } | { allowed: false; retryAfterSeconds: number; limit: 'leads' };
+
+/**
+ * Session C5: takes one of the visitor's leads if fewer than `perHour` were sent in the last hour and fewer than `perDay`
+ * on the salt's day; a refusal writes nothing. The scans and starts of the state stay as they are.
+ */
+export function takeLead(db: D1Database, visitor: RateVisitor, now: number, limits: LeadLimits = { perHour: LEAD_LIMIT.hour, perDay: LEAD_LIMIT.day }): Promise<LeadResult> {
+  return updateState(db, visitor, (raw) => {
+    const state = recent(raw, now);
+    const leads = state.leads ?? [];
+    const dayLeads = state.dayLeads ?? 0;
+    if (dayLeads >= limits.perDay) return { next: null, result: { allowed: false, retryAfterSeconds: secondsToEndOfDay(visitor.day, now), limit: 'leads' } as LeadResult };
+    if (leads.length >= limits.perHour) return { next: null, result: { allowed: false, retryAfterSeconds: secondsUntilWindowFrees(Math.min(...leads), now), limit: 'leads' } as LeadResult };
+    return { next: { ...state, leads: [...leads, now], dayLeads: dayLeads + 1 }, result: { allowed: true } as LeadResult };
   });
 }
 

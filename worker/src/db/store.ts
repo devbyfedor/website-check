@@ -229,3 +229,29 @@ export async function purgeBefore(db: D1Database, before: number): Promise<{ sca
 export function purgeExpired(db: D1Database, now: number): Promise<{ scans: number; sites: number; leads: number }> {
   return purgeBefore(db, now - RETENTION_MS);
 }
+
+/** Session C5: a lead of the form as the API Worker stores it (`parseLead` of `@website-check/scanner/lead` checked it). */
+export interface NewLead {
+  name: string;
+  email: string;
+  website: string;
+  message: string;
+  /** The id of the report the visitor came from; kept only while that scan exists (else null, as the foreign key asks). */
+  report: string | null;
+}
+
+/** Stores a lead and returns its number (`leads.id`, counting up, never given twice). */
+export async function insertLead(db: D1Database, lead: NewLead, now: number): Promise<number> {
+  const row = await db
+    .prepare('INSERT INTO leads (created_at, scan_id, name, email, website, message) VALUES (?1, (SELECT id FROM scans WHERE id = ?2), ?3, ?4, ?5, ?6) RETURNING id')
+    .bind(now, lead.report, lead.name, lead.email, lead.website, lead.message)
+    .first<{ id: number }>();
+  if (row === null || typeof row.id !== 'number') throw new Error('the lead was not stored');
+  return row.id;
+}
+
+/** Session C5: how many leads were stored since `since` (the cap of the day of all visitors together). */
+export async function countLeadsSince(db: D1Database, since: number): Promise<number> {
+  const row = await db.prepare('SELECT COUNT(*) AS n FROM leads WHERE created_at >= ?1').bind(since).first<{ n: number }>();
+  return row?.n ?? 0;
+}

@@ -288,6 +288,8 @@ interface ExpectedCard {
 }
 interface ExpectedLower {
   lower: boolean;
+  /** Session C5: the help button, its text and its address (the lead form with the id of the report). */
+  help: string[];
   servicesCount: string | null;
   services: string[];
   cards: ExpectedCard[];
@@ -396,6 +398,7 @@ function expectedLower(r: Report, measuredPage: boolean): ExpectedLower {
   const moreIds = more.map((_, i) => `fund-${plan.length + i + 1}`);
   return {
     lower,
+    help: lower ? [`Hilfe bei der Umsetzung anfragen|/anfrage?bericht=${r.id}`] : [],
     servicesCount: lower && r.services.length > 0 ? (total === 1 ? '1 Dienst gefunden' : `${total} Dienste gefunden`) : null,
     services,
     cards,
@@ -533,7 +536,7 @@ function shown() {
     };
   });
   const stamp = Array.from(document.querySelectorAll('article [class*="stb"] > div')).map((d) => `${txt(d.querySelector('span'))}|${txt(d.querySelector('strong'))}`);
-  const help = Array.from(document.querySelectorAll('main a[href="/anfrage"]'), (a) => txt(a));
+  const help = Array.from(document.querySelectorAll('main a[href^="/anfrage"]'), (a) => `${txt(a)}|${a.getAttribute('href')}`);
   // Session B5 part 2: the list of manual checks and hints.
   const checksSection = document.querySelector('main section[data-part="checks"]');
   const checks = checksSection === null ? null : { items: checksSection.querySelectorAll('li').length, text: txt(checksSection), own: ownText(checksSection), count: txt(checksSection.querySelector('[class*="sech"] > span')), focusable: checksSection.querySelectorAll('a, button, [tabindex]').length };
@@ -624,7 +627,7 @@ async function compareValues(page: Page, report: Report, label: string): Promise
   }
   const skips = got.levels.filter((l, i) => i > 0 && l - got.levels[i - 1]! > 1);
   if (got.levels[0] !== 1 || skips.length > 0) problems.push(`${label}: the headings skip a level: ${got.levels.join(' ')}`);
-  same('help button', got.help, low.lower ? ['Hilfe bei der Umsetzung anfragen'] : []);
+  same('help button', got.help, low.help);
   same('title block', got.stamp, low.stamp);
   if (!got.main.includes(DISCLAIMER)) problems.push(`${label}: without the last line of every report`);
   if (got.robots !== 'noindex, nofollow') problems.push(`${label}: robots ${got.robots}`);
@@ -674,7 +677,7 @@ function kinds(ids: string[]): string[] {
     const href = el.getAttribute('href') ?? '';
     if (href === '/bfsg') return 'bfsg';
     if (href.startsWith('#fund-')) return 'priority';
-    if (href === '/anfrage') return 'help';
+    if (href.startsWith('/anfrage')) return 'help';
     return 'state-action';
   });
 }

@@ -1,0 +1,35 @@
+/*
+  Session C5: the lead form (/anfrage), a page without design. It is the title block ("Schriftfeld") of the home page
+  (start.html; home/scan-form.module.css: .tb, .tbl, .tbv, .fieldb, .btnb) with more rows. Only the text area of the
+  message is new: the field of the title block (.fieldb) over several lines.
+*/
+
+/* The message: the look of .fieldb (no frame, a line below, chalk on the blueprint), several lines high. */
+.area {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 168px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1.5px solid var(--color-chalk);
+  background: transparent;
+  color: var(--color-chalk);
+  font: inherit;
+  font-size: 19px;
+  line-height: 1.4;
+  resize: vertical;
+}
+.area::placeholder {
+  color: var(--color-placeholder-on-blueprint);
+}
+/* The focus ring of the other fields (app/globals.css names input, not textarea). */
+.area:focus-visible {
+  outline: 3px solid var(--color-cyan);
+  outline-offset: 3px;
+}
+
+/* The label of the message stands at the first line of the text area, not in the middle of the row. */
+.top.top {
+  align-items: flex-start;
+  padding-top: 22px;
+}
