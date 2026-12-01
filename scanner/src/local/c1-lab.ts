@@ -54,6 +54,10 @@ const { values } = parseArgs({
     sites: { type: 'string', default: 'local/sites.txt' },
     'dev-vars': { type: 'string', default: 'worker/.dev.vars' },
     'timeout-s': { type: 'string', default: '180' },
+    // Session C9, `--step c9-cpu`: the tail of a round connects late and its events lag (A5, C1): wait before the first
+    // request and after the last one, so the tail started just before sees them all.
+    'pre-wait-s': { type: 'string', default: '0' },
+    'post-wait-s': { type: 'string', default: '0' },
   },
 });
 
@@ -552,6 +556,7 @@ async function stepC9Cpu(): Promise<void> {
   const show = (a: Answer | undefined) => {
     if (a !== undefined) console.log(`${a.label}: HTTP ${a.status} isolate ${a.isolate ?? '-'} #${a.served ?? '-'} ${a.ms} ms${a.status >= 400 ? ` ${a.text.slice(0, 160)}` : ''}`);
   };
+  await sleep(Number(values['pre-wait-s']) * 1000);
   const solution = await altchaPayload('challenge-first');
   show(calls.at(-1));
   const started = await call(BASE, 'POST', '/api/scans', 'start', { url: `${PAGES}/`, altcha: solution }, { 'x-lab-force': 'quick' });
@@ -577,6 +582,7 @@ async function stepC9Cpu(): Promise<void> {
   await mkdir(OUT, { recursive: true });
   await writeFile(resolve(OUT, 'calls.json'), `${JSON.stringify(calls.map((c) => ({ label: c.label, status: c.status, isolate: c.isolate, served: c.served, at: c.at, ms: c.ms, body: c.json === null ? null : Object.fromEntries(Object.entries(c.json).filter(([k]) => ['status', 'state', 'cached', 'queuePosition', 'error', 'ok'].includes(k))) })), null, 2)}\n`);
   console.log(`saved ${RUN}/calls.json (${calls.length} API requests)`);
+  await sleep(Number(values['post-wait-s']) * 1000);
 }
 
 /** `--dir c9 --step c9-summary`: every request of the rounds `c9-r*` with the event of its own tail (`<round>/tail.jsonl`), by kind. */
