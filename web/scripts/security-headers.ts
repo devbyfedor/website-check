@@ -76,6 +76,8 @@ export function routesOf(file: string): string[] {
 const PAGE_HEADERS: Record<string, readonly string[]> = {
   '/pruefung': ['X-Robots-Tag: noindex, nofollow'],
   '/bericht': ['X-Robots-Tag: noindex, nofollow', '! Referrer-Policy', 'Referrer-Policy: no-referrer'],
+  // Session C7 (Fedor's answer 1 of C5): the lead form, reached from a report with its id in the address.
+  '/anfrage': ['X-Robots-Tag: noindex, nofollow'],
 };
 
 export interface HeadersResult {

@@ -7,6 +7,7 @@ import { LEAD_EXAMPLES } from '../components/lead/example-states';
 import { LeadForm } from '../components/lead/lead-form';
 import { HelpBlock } from '../components/report/help-block';
 import example from '../components/report/example-report.json';
+import { metadata as leadPageMetadata } from '../app/anfrage/page';
 import { leadRefusalOf, localProblems } from '../lib/lead-api';
 import { LEAD_PAGE, LEAD_TEXTS } from '../lib/lead-texts';
 import { invalidFields, leadMessage } from '../lib/lead-view';
@@ -113,6 +114,10 @@ describe('the help button of a report leads to the form with the report', () => 
     expect(leadFormLink(report.id)).toBe(`/anfrage?bericht=${report.id}`);
     expect(block).toContain(LEAD_FORM_PRINTED);
     expect(LEAD_FORM_PRINTED).toBe('Anfrage über das Formular: website-check.devbyfedor-dev.workers.dev/anfrage');
+  });
+
+  it('the form is never indexed (session C7, Fedor): robots noindex, nofollow, besides its title and description', () => {
+    expect(leadPageMetadata).toEqual({ title: LEAD_PAGE.title, description: LEAD_PAGE.description, robots: { index: false, follow: false } });
   });
 });
 

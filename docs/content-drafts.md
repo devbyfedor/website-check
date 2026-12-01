@@ -1636,7 +1636,7 @@ The texts live in `web/lib/lead-texts.ts` (and the line of the printed report in
 - The notification (Fedor's decision): Telegram gets only "Neue Anfrage #<number>" and the time, so the Datenschutzerklärung does not list Telegram under "Empfänger" and names no legal basis for it. Whether that holds (the time of a lead and its number could be linked to a person by someone who also has the database) is for the review. Telegram's provider and seat are not named; to add if the review wants them.
 - "Die Antwort kommt per E-Mail." stands in the lead and under the button (owner decision of 19.11.2026: the form says that the answer comes by e-mail).
 - The limits of a visitor (3 leads an hour, 5 a day) and of all visitors (50 a day) are new; the messages say when the next lead is possible and, at the cap of the day, point to the e-mail address of the Impressum.
-- The page is indexed like the other information pages (a description of its own); whether it should be `noindex` is Fedor's choice.
+- Decided (Fedor, 01.12.2026, C7): the page is not indexed (`noindex, nofollow` in its robots meta and in the header `X-Robots-Tag` of `/anfrage`); it keeps its description. Before: indexed like the other information pages.
 - Words for the native speaker: "Anfrage" for a lead (also used for a request of a page in the report: "Anfragen an Google"), "Bericht" as the label of the row of the report.
 
 ### Changes to the texts of session C4 (the Datenschutzerklärung)

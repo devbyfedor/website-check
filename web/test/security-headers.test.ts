@@ -51,6 +51,7 @@ describe('the _headers file', () => {
       await writeFile(join(dir, '404.html'), '<script>nf()</script><p style="margin:0">404</p>');
       await writeFile(join(dir, 'index.html'), '<script>home()</script>');
       await writeFile(join(dir, 'bericht.html'), '<script>report()</script>');
+      await writeFile(join(dir, 'anfrage.html'), '<script>lead()</script>');
       const result = await writeHeaders(dir);
       expect(result.problems).toEqual([]);
       expect(result.longest).toBeLessThanOrEqual(MAX_LINE);
@@ -66,6 +67,14 @@ describe('the _headers file', () => {
       expect(report.get('referrer-policy')).toBe('no-referrer');
       expect(report.get('x-robots-tag')).toBe('noindex, nofollow');
       expect(report.get('content-security-policy')).toBe(pageCsp(inlineHashes('<script>report()</script>')));
+      // Session C7 (Fedor's answer 1 of C5): the lead form is not indexed either; its Referrer-Policy stays the site's.
+      for (const path of ['/anfrage', '/anfrage.html']) {
+        const lead = headersFor(rules, path);
+        expect(lead.get('x-robots-tag')).toBe('noindex, nofollow');
+        expect(lead.get('referrer-policy')).toBe(SITE_HEADERS['Referrer-Policy']);
+        expect(lead.get('content-security-policy')).toBe(pageCsp(inlineHashes('<script>lead()</script>')));
+      }
+      expect(home.has('x-robots-tag')).toBe(false);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
