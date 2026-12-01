@@ -1198,7 +1198,7 @@ The texts live in `web/lib/legal-texts.ts`; a unit test (`web/test/legal.test.ts
 ### Placeholders left (the production build fails until each is filled)
 
 - `web/content/owner.json` (Fedor): `name`, `street`, `postalCode` (five digits), `city`, `email` (the address for enquiries, also the contact of the Datenschutzerklärung and of the Erklärung zur Barrierefreiheit), `phone` (a number, or "" to leave the line out), `vatId` (DE and nine digits, or "" to leave the section out), `emailProvider` (the provider of the mailbox of that address, with its seat, in one line: the Datenschutzerklärung names it as the recipient of e-mails), `supervisoryAuthority.name`, `supervisoryAuthority.address` (one line), `supervisoryAuthority.website` (https://).
-- `web/lib/legal-texts.ts` (session C5): the paragraph on the notification of new leads in "Anfragen über das Formular" (channel, provider, which data it gets, legal basis).
+- Done in C5 (01.12.2026): `web/lib/legal-texts.ts`, the paragraph on the notification of new leads in "Anfragen über das Formular" (section "Session C5" below).
 
 ### Open points for Fedor and the review (the drafts take the choice named first)
 
@@ -1334,9 +1334,9 @@ Wir benachrichtigen die Menschen hinter einer geprüften Website nicht einzeln; 
 
 ##### Schutz vor Missbrauch
 
-Damit der kostenlose Dienst für alle erreichbar bleibt, begrenzen wir, wie viele Prüfungen ein Besucher je Stunde und je Tag starten kann.
+Damit der kostenlose Dienst für alle erreichbar bleibt, begrenzen wir, wie viele Prüfungen ein Besucher je Stunde und je Tag starten und wie viele Anfragen er über das Formular senden kann.
 
-Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert (HMAC-SHA-256) mit einem geheimen Schlüssel und einem Zufallswert, den wir jeden Tag um 0 Uhr Weltzeit (UTC) erneuern. In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts der letzten Stunde und ihrer Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.
+Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert (HMAC-SHA-256) mit einem geheimen Schlüssel und einem Zufallswert, den wir jeden Tag um 0 Uhr Weltzeit (UTC) erneuern. In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts und Anfragen der letzten Stunde und ihrer Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.
 
 Der Hashwert ist ein pseudonymes Datum: Wer den Schlüssel und den Zufallswert des Tages kennt, könnte prüfen, ob eine bestimmte IP-Adresse an diesem Tag den Dienst genutzt hat. Den Zufallswert und alle Hashwerte eines Tages löschen wir in der ersten Stunde des nächsten Tages.
 
@@ -1344,9 +1344,9 @@ Außerdem zählt das Programm, das Ihre Aufrufe entgegennimmt, in seinem Arbeits
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz des Dienstes vor Überlastung und Missbrauch.
 
-##### Sicherheitsaufgabe beim Start
+##### Sicherheitsaufgabe bei Prüfung und Anfrage
 
-Bevor eine Prüfung startet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Sie sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet.
+Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Sie sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz vor automatisierten Massenanfragen.
 
@@ -1368,7 +1368,7 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist
 
 Über das Formular „Hilfe bei der Umsetzung anfragen“ können Sie uns schreiben. Wir verarbeiten dabei Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website, Ihre Nachricht und, wenn Sie von einem Bericht kommen, den Link zu diesem Bericht, um Ihre Anfrage zu beantworten. Die Antwort kommt per E-Mail. Auch das Formular schützt die Sicherheitsaufgabe.
 
-[PLATZHALTER: Benachrichtigung über neue Anfragen, festgelegt in Sitzung C5: Kanal, Anbieter, welche Daten er erhält, Rechtsgrundlage]
+Über eine neue Anfrage benachrichtigt uns ein Bot des Messengers Telegram. Die Nachricht enthält nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit. Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website und Ihre Nachricht erhält Telegram nicht: Die Anfrage selbst lesen wir nur aus unserer Datenbank bei Cloudflare.
 
 Die Anfrage speichern wir in unserer Datenbank bei Cloudflare und löschen sie dort nach 30 Tagen automatisch, spätestens am 31. Tag. Für den E-Mail-Verlauf mit Ihnen gilt der Abschnitt „E-Mails an uns“.
 
@@ -1386,7 +1386,7 @@ Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns
 - Anfrage über das Formular: 30 Tage in unserer Datenbank, spätestens bis zur täglichen Löschung am 31. Tag.
 - Pseudonymer Hashwert gegen Missbrauch: bis zur ersten Stunde des nächsten Tages.
 - Zähler im Arbeitsspeicher: ohne Wirkung eine Minute nach Ihrem letzten Aufruf, verworfen beim nächsten Aufruf eines Besuchers.
-- Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung nach ihrem Ablauf (fünf Minuten).
+- Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung oder Anfrage nach ihrem Ablauf (fünf Minuten).
 - Eintrag im Speicher Ihres Browsers: bis die Prüfung endet, spätestens bis Sie den Tab schließen.
 - E-Mails an uns: solange es für Ihr Anliegen nötig ist oder gesetzliche Aufbewahrungspflichten es verlangen.
 
@@ -1620,6 +1620,94 @@ Last line: Stand: November 2026
 - BFSG page (/bfsg): Gilt das Barrierefreiheitsstärkungsgesetz (BFSG) für Ihre Website? Drei Fragen, eine klare Antwort, auch zur Ausnahme für Kleinstunternehmen.
 - /methode: Wie Website-Check DE Startseite und Impressum prüft: ohne Klick und ohne Einwilligung, was wir messen, wie wir fremde Dienste einstufen und was die Prüfung nicht sieht.
 - /agenturen: Website-Check DE für Agenturen: Websites Ihrer Kunden kostenlos prüfen, Berichte per Link teilen, Anleitungen für WordPress, Shopify, Shopware, Wix und Jimdo.
+
+## Session C5 (01.12.2026): the lead form "Hilfe bei der Umsetzung anfragen" and the notification of new leads
+
+The page `/anfrage`, where the button "Hilfe bei der Umsetzung anfragen" of every report leads (`/anfrage?bericht=<id>`), its states, the line of a printed report, and the paragraph of the Datenschutzerklärung on the notifications (the placeholder of C4). **Every text below is a draft written by the agent**, for Fedor and the native speaker of stage C. A page without design, built from the components of the reference (the screen of the legal pages: header and main navigation, heading and lead of `bfsg.html`; the title block "Schriftfeld" of `start.html` with more rows and its button below it; the box of `bfsg.html` after a lead is taken; the footer); Fedor looks at it before the merge.
+
+Fedor's decisions of 30.11.2026 (`docs/decisions.md`): the site starts on `website-check.devbyfedor-dev.workers.dev` without a domain of its own; a new lead is notified by a Telegram bot with only "Neue Anfrage #<number>" and the time, no name, no e-mail address, no website and no text; Fedor reads the lead with `npm run leads`.
+
+The texts live in `web/lib/lead-texts.ts` (and the line of the printed report in `web/lib/report-detail-texts.ts`); a unit test (`web/test/lead-form.test.tsx`) checks that every text stands below word for word and that no forbidden word of product rule 4 and no "fehlt" is in them. `{wann}` is the moment computed from the `Retry-After` of the answer, as in the form of the home page ("ab 14:44 Uhr", "morgen ab 01:00 Uhr").
+
+- Status: Entwurf (every text of this section)
+
+### Open points for Fedor and the review
+
+- The notification (Fedor's decision): Telegram gets only "Neue Anfrage #<number>" and the time, so the Datenschutzerklärung does not list Telegram under "Empfänger" and names no legal basis for it. Whether that holds (the time of a lead and its number could be linked to a person by someone who also has the database) is for the review. Telegram's provider and seat are not named; to add if the review wants them.
+- "Die Antwort kommt per E-Mail." stands in the lead and under the button (owner decision of 19.11.2026: the form says that the answer comes by e-mail).
+- The limits of a visitor (3 leads an hour, 5 a day) and of all visitors (50 a day) are new; the messages say when the next lead is possible and, at the cap of the day, point to the e-mail address of the Impressum.
+- The page is indexed like the other information pages (a description of its own); whether it should be `noindex` is Fedor's choice.
+- Words for the native speaker: "Anfrage" for a lead (also used for a request of a page in the report: "Anfragen an Google"), "Bericht" as the label of the row of the report.
+
+### Changes to the texts of session C4 (the Datenschutzerklärung)
+
+- "Anfragen über das Formular": the placeholder of the notifications is now the paragraph below.
+- "Schutz vor Missbrauch": the visitor hash also counts the leads ("… starten und wie viele Anfragen er über das Formular senden kann", "… mit den Zeiten Ihrer Starts und Anfragen der letzten Stunde …"): the limit of leads is counted in the same encrypted state of the day (`worker/src/api/rate-limit.ts`, `takeLead`).
+- The section "Sicherheitsaufgabe beim Start" is now "Sicherheitsaufgabe bei Prüfung und Anfrage": the form solves an ALTCHA challenge too, and the nonce of a solution is deleted with the next accepted check or lead (`worker/src/queue/altcha.ts`, the same replay guard).
+- The words in the section "The texts of the three pages" above are the new ones (a unit test keeps them equal to the page).
+
+### Where each statement comes from
+
+- The fields, their limits (Name 100, E-Mail 254, Website 300, Nachricht 2,000 characters) and what is refused (control characters, the marks of the direction of text, broken UTF-16): `scanner/src/lead.ts`, the same rules in the page and in the API Worker.
+- The report link: the id of the report in the address of the form, kept in D1 only while that report exists (`insertLead`, `worker/src/db/store.ts`); 30 days like every lead (`purgeExpired`).
+- The notification: `worker/src/api/telegram.ts` (`leadNotice`: "Neue Anfrage #<number>" and the time in Berlin; plain text, no `parse_mode`); the token and the chat id are secrets of the API Worker; a failed notification is logged with the number and a fixed code only, the lead stays in D1.
+- ALTCHA and the visitor limit of leads: `POST /lead-gate` of the queue object (`worker/src/queue/object.ts`, `worker/src/api/lead-gate.ts`), where the start of a check verifies its solution (the CPU rule of C3).
+
+### The texts
+
+#### Page /anfrage
+
+- Title: Hilfe bei der Umsetzung anfragen, Website-Check DE
+- Description: Hilfe bei der Umsetzung anfragen: Schreiben Sie uns, welche Punkte aus Ihrem Prüfbericht wir für Sie umsetzen sollen. Die Antwort kommt per E-Mail.
+- Heading: Hilfe bei der Umsetzung anfragen
+- Lead: Sie möchten die Punkte aus Ihrem Bericht nicht selbst umsetzen? Schreiben Sie uns, worum es geht. Die Antwort kommt per E-Mail.
+
+#### The form (the title block)
+
+- Labels: Name, E-Mail, Website, Bericht (only when the form comes from a report), Nachricht
+- Placeholders: Vor- und Nachname; name@ihre-website.de; ihre-website.de; Wobei sollen wir helfen?
+- The row of the report: Der Link zu Ihrem Bericht wird mitgeschickt.
+- Button: Anfrage senden
+- While the lead is sent (status region): Anfrage wird gesendet.
+- Under the button: Die Antwort kommt per E-Mail. Wie wir Ihre Angaben verarbeiten, steht in der Datenschutzerklärung. (the last word links to /datenschutz)
+- Without JavaScript: Das Formular braucht JavaScript. Ohne JavaScript erreichen Sie uns per E-Mail, die Adresse steht im Impressum.
+
+#### Messages (one region with role="alert"; for the fields, one sentence per field in the order of the form)
+
+- Name empty: Bitte geben Sie Ihren Namen an.
+- Name too long: Der Name ist zu lang (höchstens 100 Zeichen).
+- Name not accepted: Der Name enthält Zeichen, die wir nicht annehmen können.
+- E-mail empty: Bitte geben Sie Ihre E-Mail-Adresse an, denn die Antwort kommt per E-Mail.
+- E-mail too long: Die E-Mail-Adresse ist zu lang (höchstens 254 Zeichen).
+- E-mail not of its form: Bitte prüfen Sie Ihre E-Mail-Adresse, zum Beispiel name@ihre-website.de.
+- Website too long: Die Adresse der Website ist zu lang (höchstens 300 Zeichen).
+- Website not accepted: Die Adresse der Website enthält Zeichen, die wir nicht annehmen können.
+- Message empty: Bitte schreiben Sie uns, wobei wir helfen sollen.
+- Message too long: Die Nachricht ist zu lang (höchstens 2.000 Zeichen).
+- Message not accepted: Die Nachricht enthält Zeichen, die wir nicht annehmen können.
+- The visitor's limit: Sie haben in kurzer Zeit mehrere Anfragen gesendet. Die nächste ist {wann} möglich.
+- The cap of the day: Heute sind schon sehr viele Anfragen eingegangen. Die nächste ist {wann} möglich. Sie erreichen uns auch per E-Mail, die Adresse steht im Impressum.
+- The ALTCHA solution refused or not found: Die Anfrage ließ sich nicht senden. Bitte versuchen Sie es noch einmal.
+- Our error or no connection: Bei uns ist gerade ein Fehler aufgetreten. Bitte versuchen Sie es {wann} noch einmal. ("in einigen Minuten" when the answer names no time; the words of the form of the home page)
+- (`later`, a fallback of {wann}): später
+
+#### After a lead is taken (the box; its heading gets the focus)
+
+- Heading: Danke, Ihre Anfrage ist angekommen.
+- Text: Wir antworten Ihnen per E-Mail. Bis dahin müssen Sie nichts weiter tun.
+- Link: Zurück zum Bericht (to the report the form came from) or Zur Startseite
+
+#### The printed report (help block; on paper the button is hidden)
+
+- Anfrage über das Formular: website-check.devbyfedor-dev.workers.dev/anfrage
+
+#### Datenschutzerklärung, "Anfragen über das Formular" (in place of the placeholder of C4)
+
+Über eine neue Anfrage benachrichtigt uns ein Bot des Messengers Telegram. Die Nachricht enthält nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit. Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website und Ihre Nachricht erhält Telegram nicht: Die Anfrage selbst lesen wir nur aus unserer Datenbank bei Cloudflare.
+
+#### The notification (not a text of the site; the whole message in Telegram)
+
+- Neue Anfrage #12, then on the next line the time in Berlin: 01.12.2026, 10:15
 
 ## Sources
 
