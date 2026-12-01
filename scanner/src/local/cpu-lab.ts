@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { validateReport } from '../report/validate.ts';
+import { fetchAltchaPayload } from './altcha-client.ts';
 import { parseSitesFile } from './sites-file.ts';
 import type { TailRecord } from './tail-filter.ts';
 
@@ -60,11 +61,13 @@ async function round(base: string, name: string, first: 'start' | 'status', devV
   const call = async (method: 'GET' | 'POST', path: string, kind: string, body?: unknown): Promise<Call> => {
     seq += 1;
     const label = `${name}-${String(seq).padStart(2, '0')}-${kind}`;
+    // Session C9 (backlog of C3): a start carries the solution of a challenge of the lab API, as the page sends it.
+    const payload = body !== undefined && path === '/api/scans' ? { ...(body as Record<string, unknown>), altcha: await fetchAltchaPayload(base, { authorization: `Bearer ${token}` }) } : body;
     const started = performance.now();
     const response = await fetch(`${base}${path}?label=${encodeURIComponent(label)}`, {
       method,
-      headers: { authorization: `Bearer ${token}`, ...(body !== undefined ? { 'content-type': 'application/json', 'x-lab-force': 'quick' } : {}) },
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+      headers: { authorization: `Bearer ${token}`, ...(payload !== undefined ? { 'content-type': 'application/json', 'x-lab-force': 'quick' } : {}) },
+      ...(payload !== undefined ? { body: JSON.stringify(payload) } : {}),
       signal: AbortSignal.timeout(30_000),
     });
     const text = await response.text();

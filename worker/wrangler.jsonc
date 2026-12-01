@@ -2,12 +2,14 @@
 // A5 part 4 the scan queue with the browser is a Worker of its own (`wrangler.scanner.jsonc`); this Worker
 // reaches its Durable Object through the binding below with `script_name`, and bundles no Puppeteer, no
 // axe-core and no rules data (reason in docs/decisions.md, A5 part 4).
-// Not deployed: no deploy before stage C (brief). Local only, both Workers in one wrangler process:
-//   npx wrangler d1 migrations apply website-check --local -c worker/wrangler.jsonc
-//   npx wrangler dev -c worker/wrangler.jsonc -c worker/wrangler.scanner.jsonc
-// Deploy order in stage C: the scan Worker first (it defines the Durable Object class), then this one.
-// Fedor creates the real D1 database before the first deploy and puts its id below and into
-// `wrangler.scanner.jsonc`; until then the id is a placeholder that only works locally.
+// Locally both Workers run in one wrangler process (`npm run dev:local`). Session C9: Fedor deploys by the runbook
+// `docs/deploy.md`, only with `npm run deploy` (the strict build `npm run build:web`, then the scan Worker, then this
+// one, stopping at the first error). Its address: https://website-check.devbyfedor-dev.workers.dev (`workers_dev`; the
+// account's subdomain is devbyfedor-dev), no preview addresses. Fedor creates the real D1 database (EU jurisdiction)
+// before the first deploy and writes its id here and into `wrangler.scanner.jsonc` with `npm run d1:set-id -- <id>`;
+// until then the id is a placeholder that only works locally. Secrets of this Worker (`npm run secrets:put`, the list
+// in `web/scripts/deploy-config.ts`): TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID, both optional (without them a lead is
+// stored and not notified).
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "website-check",

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "The site: Next.js with static export, Tailwind CSS v4, served as static assets. Built from stage B on.",
   "engines": {
-    "node": ">=24.15.0 <25"
+    "node": ">=26.13.1 <27"
   },
   "scripts": {
     "dev": "node scripts/next.ts dev",

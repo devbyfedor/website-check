@@ -1,7 +1,9 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
+import type { Challenge } from 'altcha-lib';
 import { validateReport } from '../report/validate.ts';
+import { solveAltcha } from './altcha-client.ts';
 import { parseSitesFile } from './sites-file.ts';
 
 /**
@@ -52,6 +54,10 @@ const { values } = parseArgs({
     sites: { type: 'string', default: 'local/sites.txt' },
     'dev-vars': { type: 'string', default: 'worker/.dev.vars' },
     'timeout-s': { type: 'string', default: '180' },
+    // Session C9, `--step c9-cpu`: the tail of a round connects late and its events lag (A5, C1): wait before the first
+    // request and after the last one, so the tail started just before sees them all.
+    'pre-wait-s': { type: 'string', default: '0' },
+    'post-wait-s': { type: 'string', default: '0' },
   },
 });
 
@@ -150,8 +156,19 @@ interface Started {
   final: Record<string, unknown> | null;
 }
 
-async function startScan(target: Target, quick = false): Promise<Started> {
-  const answer = await call(BASE, 'POST', '/api/scans', quick ? 'start-quick' : 'start', { url: target.url }, quick ? { 'x-lab-force': 'quick' } : {});
+/**
+ * Session C9 (backlog of C3): every start and every lead carries the solution of an ALTCHA challenge of the lab API, as
+ * the page sends it. The challenge is an API request of its own with a label, so its CPU can be read from the tail.
+ */
+async function altchaPayload(kind = 'challenge'): Promise<string> {
+  const answer = await call(BASE, 'GET', '/api/challenge', kind);
+  if (answer.status !== 200 || answer.json === null) throw new Error(`GET /api/challenge: HTTP ${answer.status} ${answer.text.slice(0, 160)}`);
+  return solveAltcha(answer.json as unknown as Challenge);
+}
+
+async function startScan(target: Target, quick = false, kind?: string): Promise<Started> {
+  const altcha = await altchaPayload(kind === undefined ? 'challenge' : `${kind}-challenge`);
+  const answer = await call(BASE, 'POST', '/api/scans', kind ?? (quick ? 'start-quick' : 'start'), { url: target.url, altcha }, quick ? { 'x-lab-force': 'quick' } : {});
   const id = typeof answer.json?.['id'] === 'string' ? (answer.json['id'] as string) : '';
   const token = typeof answer.json?.['cancelToken'] === 'string' ? (answer.json['cancelToken'] as string) : null;
   console.log(`${target.label}: start HTTP ${answer.status}${answer.json?.['cached'] === true ? ' (cached)' : ''}, place ${String(answer.json?.['queuePosition'] ?? '-')}${id === '' ? `, ${answer.text.slice(0, 160)}` : ''}`);
@@ -527,7 +544,77 @@ async function stepLaunches(): Promise<void> {
   console.log(JSON.stringify({ day: q?.day ?? null, browsers, launchFailures: q?.launchFailures ?? [], sessions: after }, null, 1));
   await save('summary.json', { run: RUN, runStart, scans: all.map((s) => ({ label: s.target.label, id: s.id, startStatus: s.startStatus, startedAt: s.startedAt - runStart, doneAt: s.doneAt === null ? null : s.doneAt - runStart, status: s.final?.['status'] ?? null })), facts, launch: launch?.json ?? null, day: q?.day ?? null, browsers, launchFailures: q?.launchFailures ?? [], sessions: after, limits: limits.json });
 }
-const steps: Record<string, () => Promise<void>> = { sites: stepSites, compare: stepCompare, tracker: stepTracker, reader: stepReader, errors: stepErrors, cpu: stepCpu, 'cpu-summary': stepCpuSummary, 'do-summary': stepDoSummary, launches: stepLaunches };
+/**
+ * Session C9: one round of the CPU of the API Worker with the requests that changed since C1, right after a deploy of the
+ * lab API Worker (so the first request is the first of a fresh instance), under a tail of its own:
+ *   node scanner/src/local/c1-lab.ts --dir c9 --step c9-cpu --run c9-r1 --base … --pages … --tracker …
+ * A challenge, a start with its solution (the quick check of the pages Worker, no browser), a second start cancelled at
+ * once, the status until done, the cancel of the finished scan, a challenge and a lead with its solution (invented values;
+ * the lab has no Telegram secrets, so the lead is stored without a notification). Saved: `local/<dir>/<run>/calls.json`.
+ */
+async function stepC9Cpu(): Promise<void> {
+  const show = (a: Answer | undefined) => {
+    if (a !== undefined) console.log(`${a.label}: HTTP ${a.status} isolate ${a.isolate ?? '-'} #${a.served ?? '-'} ${a.ms} ms${a.status >= 400 ? ` ${a.text.slice(0, 160)}` : ''}`);
+  };
+  await sleep(Number(values['pre-wait-s']) * 1000);
+  const solution = await altchaPayload('challenge-first');
+  show(calls.at(-1));
+  const started = await call(BASE, 'POST', '/api/scans', 'start', { url: `${PAGES}/`, altcha: solution }, { 'x-lab-force': 'quick' });
+  show(started);
+  const id = typeof started.json?.['id'] === 'string' ? (started.json['id'] as string) : '';
+  const token = typeof started.json?.['cancelToken'] === 'string' ? (started.json['cancelToken'] as string) : '';
+  if (id === '') throw new Error(`start answered HTTP ${started.status}`);
+  const second = await startScan({ label: 'tracker', url: `${TRACKER}/` }, true, 'start-second');
+  show(calls.at(-2));
+  show(calls.at(-1));
+  show(await call(BASE, 'POST', `/api/scans/${second.id}/cancel`, 'cancel-waiting', { token: second.token }));
+  for (let i = 0; i < 30; i += 1) {
+    const status = await call(BASE, 'GET', `/api/scans/${id}`, 'status');
+    show(status);
+    if (status.json?.['status'] === 'done' || status.json?.['status'] === 'error') break;
+    await sleep(1_000);
+  }
+  show(await call(BASE, 'GET', `/api/scans/${second.id}`, 'status'));
+  show(await call(BASE, 'POST', `/api/scans/${id}/cancel`, 'cancel-done', { token }));
+  const leadSolution = await altchaPayload('challenge-lead');
+  show(calls.at(-1));
+  show(await call(BASE, 'POST', '/api/leads', 'lead', { name: 'Labor Beispiel', email: 'labor@beispiel.example', website: `${PAGES}/`, message: 'Labortest der Sitzung C9, erfundene Angaben.', report: id, altcha: leadSolution }));
+  await mkdir(OUT, { recursive: true });
+  await writeFile(resolve(OUT, 'calls.json'), `${JSON.stringify(calls.map((c) => ({ label: c.label, status: c.status, isolate: c.isolate, served: c.served, at: c.at, ms: c.ms, body: c.json === null ? null : Object.fromEntries(Object.entries(c.json).filter(([k]) => ['status', 'state', 'cached', 'queuePosition', 'error', 'ok'].includes(k))) })), null, 2)}\n`);
+  console.log(`saved ${RUN}/calls.json (${calls.length} API requests)`);
+  await sleep(Number(values['post-wait-s']) * 1000);
+}
+
+/** `--dir c9 --step c9-summary`: every request of the rounds `c9-r*` with the event of its own tail (`<round>/tail.jsonl`), by kind. */
+async function stepC9Summary(): Promise<void> {
+  const { readdir } = await import('node:fs/promises');
+  const base = resolve('local', values.dir);
+  const rounds = (await readdir(base)).filter((d) => /^c9-r\d+$/.test(d)).sort();
+  const category = (kind: string): string => (kind.includes('challenge') ? 'challenge' : kind.startsWith('start') ? 'start' : kind.startsWith('cancel') ? 'cancel' : kind);
+  const rows: { round: string; label: string; kind: string; category: string; status: number; served: number | null; cpu: number | null; wall: number | null; outcome: string | null }[] = [];
+  for (const round of rounds) {
+    const text = await readFile(resolve(base, round, 'tail.jsonl'), 'utf8').catch(() => '');
+    const tail = text.split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l) as Tail);
+    const byLabel = new Map(tail.filter((t) => t.label !== null).map((t) => [t.label as string, t]));
+    const list = JSON.parse(await readFile(resolve(base, round, 'calls.json'), 'utf8')) as { label: string; status: number; served: number | null }[];
+    for (const c of list) {
+      const kind = c.label.replace(/^c9-r\d+-\d+-/, '');
+      const t = byLabel.get(c.label);
+      rows.push({ round, label: c.label, kind, category: category(kind), status: c.status, served: c.served, cpu: t?.cpuTime ?? null, wall: t?.wallTime ?? null, outcome: t?.outcome ?? null });
+    }
+  }
+  const out: Record<string, unknown> = {};
+  for (const cat of [...new Set(rows.map((r) => r.category))]) {
+    const list = rows.filter((r) => r.category === cat);
+    const cpus = list.map((r) => r.cpu).filter((c): c is number => c !== null);
+    out[cat] = { requests: list.length, matched: cpus.length, max: cpus.length > 0 ? Math.max(...cpus) : null, over8: cpus.filter((c) => c > 8).length, values: [...cpus].sort((x, y) => x - y), statuses: [...new Set(list.map((r) => r.status))] };
+  }
+  const firsts = rows.filter((r) => r.served === 1).map((r) => ({ round: r.round, kind: r.kind, cpu: r.cpu }));
+  console.log(JSON.stringify({ rounds, categories: out, firstOfFreshInstance: firsts, outcomes: [...new Set(rows.map((r) => r.outcome))], unmatched: rows.filter((r) => r.cpu === null).map((r) => r.label) }, null, 1));
+  await writeFile(resolve(base, 'cpu-summary.json'), `${JSON.stringify({ rows, categories: out, firsts }, null, 2)}\n`);
+}
+
+const steps: Record<string, () => Promise<void>> = { sites: stepSites, compare: stepCompare, tracker: stepTracker, reader: stepReader, errors: stepErrors, cpu: stepCpu, 'cpu-summary': stepCpuSummary, 'do-summary': stepDoSummary, launches: stepLaunches, 'c9-cpu': stepC9Cpu, 'c9-summary': stepC9Summary };
 const run = steps[values.step ?? ''];
 if (run === undefined) throw new Error(`--step ${Object.keys(steps).join('|')}`);
 await run();

@@ -1818,13 +1818,68 @@ Session C8 by the brief of stage C, 18:18 to about 19:40 (about 1 hour 20 minute
 - The home page: `npm run preview:examples`, http://127.0.0.1:3000/ (the second sentence under "Ihre Website, nachgemessen."); the Datenschutzerklärung: http://127.0.0.1:3000/datenschutz, section "Empfänger".
 - The package: `docs/review-package.md` (part 1 first). The measurements: `docs/measurements/c8.md`.
 
+## C9: deploy preparation (01.12.2026)
+
+Session C9 by the brief of stage C, 22:07 to about 23:15 (about 1 hour 10 minutes). Branch `c9-deploy`, **merged into `main`** at the end. Nothing of production was deployed and the real database was not created; on Cloudflare only the lab of step 9 (four lab Workers and a lab D1, then the lab launcher Worker for two minutes), all deleted and checked. No listed site opened, nothing pushed. One helper (Sonnet, read only) summed up the open legal points (step 11) before the lab; none during the lab and the final run.
+
+### Steps 1 and 2: Node 26 (249f01b)
+
+- Fedor's answer 1: `.nvmrc` and `.node-version` 26.13.1, `engines` `>=26.13.1 <27` in the root and the three workspaces, `engine-strict` kept. The lockfile changed only in the four `engines` entries of the root and the workspaces (npm reads them from the lockfile; `npm install --package-lock-only` changed nothing more). Every other package with `engines.node` allows 26.13.1, except the optional `sharp-win32-ia32` of another platform.
+- `npm ci` with `engine-strict`: 272 packages in 45 s, without a way around it; wrangler 4.166.0 and esbuild work without the postinstall scripts that npm 11.20 did not run. `npm test` 1,896 of 1,896 right after.
+- `@pa11y/html_codesniffer`: only in the root's `devDependencies` (`"dev": true` in the lockfile), imported only by `scanner/src/local/htmlcs-compare.ts`; the dry run finds it in neither bundle nor in `web/out` (below). `@types/node` stays 24.19.2 (backlog).
+- Fedor's three answers in `docs/decisions.md`.
+
+### Steps 3 and 4: the configuration, `npm run d1:set-id`, `npm run deploy` (9063f22)
+
+- `web/scripts/deploy-config.ts`: the two Workers and their order, the public address, the six migrations, the four secrets each on its Worker (RATE_LIMIT_SECRET and ALTCHA_HMAC_KEY on the scan Worker, required; the two Telegram secrets on the API Worker, optional). The configs already had the right values (the scan Worker without `workers_dev` and `preview_urls`, the API Worker without `preview_urls`, the D1 binding, the crons); their comments now point to the runbook. The D1 id stays the placeholder.
+- `npm run d1:set-id -- <id>`: the form of a D1 id (not the placeholder), both configs, read again afterwards; nothing written when a file is not as expected. `--lab`: git-ignored copies of the four lab configs.
+- `npm run deploy`: the placeholders of the owner file and the legal sources (before the build), the D1 id, `npm run build:web`, the keys on the scan Worker (`wrangler secret list`; without them nothing is deployed), the scan Worker, the API Worker; stops at the first error. `--dry-run` (the draft build and both bundles into a temp folder, searched for HTML_CodeSniffer), `--lab`.
+- Run here: `npm run deploy` stops at the 11 placeholders of the owner file (exit 1, no other command); `d1:set-id` refuses a wrong id and the placeholder.
+
+### Steps 5 and 6: `npm run secrets:put` (a31d7d3), `npm run smoke` (1023291)
+
+- `secrets:put`: the two keys made (32 random bytes as 64 hex characters, different, new each run), never printed or written to a file; the Telegram secrets from `worker/.dev.vars` or one line that they are skipped; one `wrangler secret bulk` per Worker with the values on the standard input; wrangler's log in a folder of the run, searched for the values and deleted. Order: `secrets:put` first (wrangler makes an empty draft without an address for a Worker that does not exist yet), then `deploy`, which refuses without the keys: tried in the lab.
+- `smoke`: the ten pages and the 404 page (status, German HTML, the five headers), http:// to https://, `/api/challenge`; GET only, no check started. Against `npm run dev:local`: 13 of 13 checks.
+
+### Step 7: "Stand: Dezember 2026" (f502936)
+
+- The three legal pages; "So prüfen wir" and "Für Agenturen" keep November (their texts did not change). The review package written again: 931 texts as before.
+
+### Step 8: the runbook (23296e8)
+
+- `docs/deploy.md` in English, `local/deploy-ru.md` in Russian (not in git): cmd, one command per step, what Fedor sees and what to do otherwise, with the lines of the commands and of wrangler as seen in the lab; the rollback; the push only with `git -C D:\dev\website-check push origin main`.
+
+### Step 9: the lab on Cloudflare (2eb3c82, d7b8d7e; `docs/measurements/c9.md`)
+
+- Lab D1 with `--jurisdiction=eu` (`d1 info`: `"jurisdiction": "eu"`), migrations 0001 to 0006 in order, four lab Workers; the three drivers send an ALTCHA solution.
+- The order: `secrets:put -- --lab` before the Workers existed (drafts without an address, 404/1042), then `deploy -- --lab`; right after, `/api/challenge` 200 three times; the lab scan Worker without an address (404).
+- **CPU of the API Worker**, 3 rounds on fresh instances, 30 of 30 requests with their tail event, outcome `ok`: challenge 0 to 2 ms (9 requests), start with the solution 0 to 2 (6), status 0 to 2 (6), cancel 0 to 1 (6), lead 2 to 4 (3); the first requests of fresh instances 1 to 2 ms; **0 above 8 ms**. Telegram is not set in the lab: the three leads were stored with `not-configured`.
+- Three full checks as tabs of one browser (our three fixture hosts): one session of 20.3 s, three reports `complete` and valid. **Browser time of the session: 20.3 s.**
+- **http:// on workers.dev:** a lab Worker deployed for two minutes answered http:// itself (no redirect to https://). Our scanner would report "keine Weiterleitung auf HTTPS" for our public address; `npm run smoke` shows it as its one known problem; `docs/backlog.md` (Our own site) has the ways; Fedor decides.
+- Deleted: the five lab Workers (404/1042, code 10007 each), the lab D1 (`d1 list`: `[]`), `LAB_TOKEN` out of `worker/.dev.vars`, the generated configs.
+
+### Steps 10 and 11
+
+- `worker/.dev.vars` holds no `TELEGRAM_*`: no real message; the first one is C10.
+- The open legal points (C4, C5, C6, C7, C8) are listed for Fedor in the report of C9; no text changed.
+
+### Numbers against the merge condition of C9 (final run 22:46 to 23:10, one check after the other, nothing else running)
+
+Logs `local/runs/c9-final-*`.
+- Dry run of both Workers: passes (scan Worker 2,155.7 KiB, gzip 522.1 KiB; API Worker 42.4 KiB, gzip 12.9 KiB; 0 files with HTML_CodeSniffer in the bundles and in the 77 files of `web/out`).
+- `npm test` 1,933 of 1,933 (99 files; 1,896 plus 37 of C9: `deploy.test.ts` 21, `secrets-put.test.ts` 11, `smoke.test.ts` 5); `typecheck` no errors.
+- `test:integration`: scanner 93 of 93, worker 70 of 70.
+- `build:web:draft` passes (12 pages, 25 rules, the longest line 1,600 characters); `build:web` fails only on the 11 fields of the owner file and `web/out` (16 files), the replacement of 30.11.2026.
+- `check:report` Problems 0 (142 pages with the CSP of production, 0 CSP violations, 0 requests to other hosts); `check:scan` Problems 0 (110 pages, 0 CSP violations, 0 requests to other hosts).
+- `visual` 0.000 % on every comparison (C9 changed no designed page); `motion` 0 differences in the animation lists, every frame 0.000 %; `a11y` Problems 0, 0 CSP violations, 0 requests to other hosts; `self-scan` Problems 0.
+- The lab deleted and its absence checked: yes. CPU at most 8 ms on every request: yes (at most 4 ms). The tests of steps 3 to 5 pass.
+- Leak search over the full list (319 strings) for the 8 commits of `main..c9-deploy` before this one: the 7 hits in added lines and the 1 in a message are the public address of the site decided by Fedor; the uuid in 9063f22 is the invented id of the tests; the lab database id, the version ids and the account's e-mail address are in no commit and no tracked file. No "Site NN". `git ls-files local` is empty.
+
 ## Next
 
-- Fedor: send part 1 of `docs/review-package.md` ("Vor dem Start", 679 texts, 450 of them drafts) to the native speaker before the launch, part 2 after it; C11 takes the corrections.
-- Fedor: Node on the laptop: back to 24.15 or the pin raised to 26 (`docs/backlog.md`, Local development and tests).
-- Fedor, when convenient (before C9): create the bot with BotFather, write it a message, put `TELEGRAM_BOT_TOKEN` into `worker/.dev.vars`, run `npm run telegram:chat-id` and put the id there as `TELEGRAM_CHAT_ID` (`docs/backlog.md`, C5); with both there, a session can send the one real test message "Neue Anfrage #test".
-- Fedor, when convenient: fill in `web/content/owner.json` (name, postal address, the usual e-mail address, phone "" as decided, USt-IdNr. or "", the provider of the mailbox, the supervisory authority) and commit it; `npm run build:web` lists what is still open (now only the owner file).
-- Fedor: push `main` (the merge of `c8-quality`).
-- Next session by the brief of stage C: C9 (deploy preparation; also the date "Stand" of the legal pages).
-- Fedor, as he decides (C1, answer 1): the dynamic port range back to the Windows default (`netsh int ipv4 set dynamicport tcp start=49152 num=16384` as administrator, also for udp and ipv6). The tests and checks no longer need it. (01.12.2026: a slip of the agent in C5 ran this command, with a backslash at the end of its last argument and without administrator rights; Windows answered "Параметр задан неверно." (the parameter is wrong), and `netsh int ipv4 show dynamicport tcp` still shows start 1024, 13,977 ports; C7, step 1.)
-- Fedor, before the launch (stage C, C9 runbook): create the real D1 database **with the EU jurisdiction** (`--jurisdiction=eu`, all six migrations) and put its id into both configs, set `RATE_LIMIT_SECRET` and `ALTCHA_HMAC_KEY` on the scan Worker and `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` on the API Worker; deploy the scan Worker first, then the API Worker, right after `npm run build:web`. The measurements before the launch are in `docs/backlog.md`.
+- Fedor, before the deploy: decide the redirect from http:// (`docs/backlog.md`, Our own site, C9; the proposal is (a): the API Worker answers http:// for the pages with 301, a short session with a lab check).
+- Fedor: fill in `web/content/owner.json` and commit it, then follow `docs/deploy.md` (or `local/deploy-ru.md`): `wrangler whoami`, the database with `--jurisdiction=eu`, `npm run d1:set-id -- <id>` and its commit, the migrations, optionally the Telegram bot, `npm run secrets:put`, `npm run deploy`, `npm run smoke`, `npm run leads`.
+- Fedor: send part 1 of `docs/review-package.md` ("Vor dem Start") to the native speaker before the launch, part 2 after it; C11 takes the corrections.
+- Fedor: push `main` (the merge of `c9-deploy`).
+- Next session by the brief of stage C: C10 (after Fedor's deploy), or first the fix of the redirect if Fedor chooses (a).
+- Fedor, as he decides (C1, answer 1): the dynamic port range back to the Windows default (`netsh int ipv4 set dynamicport tcp start=49152 num=16384` as administrator, also for udp and ipv6). The tests and checks no longer need it.

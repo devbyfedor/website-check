@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Website-Check DE: free website checker for German businesses",
   "engines": {
-    "node": ">=24.15.0 <25"
+    "node": ">=26.13.1 <27"
   },
   "workspaces": [
     "scanner",
@@ -37,7 +37,11 @@
     "lighthouse": "node web/scripts/lighthouse.ts",
     "leads": "node scanner/src/local/leads.ts",
     "telegram:chat-id": "node scanner/src/local/telegram-chat-id.ts",
-    "review:package": "node web/scripts/review-package.ts"
+    "review:package": "node web/scripts/review-package.ts",
+    "d1:set-id": "node web/scripts/d1-set-id.ts",
+    "secrets:put": "node web/scripts/secrets-put.ts",
+    "deploy": "node web/scripts/deploy.ts",
+    "smoke": "node web/scripts/smoke.ts"
   },
   "devDependencies": {
     "@pa11y/html_codesniffer": "2.6.0",
