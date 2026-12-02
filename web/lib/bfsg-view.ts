@@ -102,8 +102,9 @@ export const BFSG_QUESTIONS: [BfsgQuestion, BfsgQuestion, BfsgQuestion] = [
     n: 2,
     title: 'Haben Sie 10 oder mehr Beschäftigte?',
     // Session C7 (Fedor, 01.12.2026; draft): part-time staff count by their share (docs/rules-sources.md, "BFSG page").
+    // Session C9a (Fedor, 02.12.2026; draft): apprentices are not counted (Annex of 2003/361/EG, Art. 5).
     // The reference: "Gezählt werden alle Beschäftigten, auch in Teilzeit." (web/scripts/image-diff.ts, BFSG_DECIDED_TEXTS).
-    text: 'Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit.',
+    text: 'Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit. Auszubildende zählen nicht mit.',
     across: 'Ja',
     down: 'Nein',
   },

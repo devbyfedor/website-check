@@ -1792,6 +1792,14 @@ The first three points were decided by Fedor on 01.12.2026 (section "Session C8"
 - The texts of "Bitte selbst prüfen" stay in part 2 of the review package ("Nach dem Start"; Fedor, message of C9, answer 2). `npm run review:package` after the date: still 931 texts (part 1 679, part 2 252); only the date and the line numbers of `web/lib/legal-texts.ts` changed.
 - The open legal points of C4, C5, C7 and C8 are unchanged; the report of C9 lists them for Fedor with options (no text changed).
 
+## Session C9a (02.12.2026): Fedor's decisions on the open legal points of C9
+
+**Every text here is a draft**, not legal advice; the native speaker reviews the German.
+
+- BFSG page, question 2, hint (Fedor, message of C9a, answer 2): "Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit. Auszubildende zählen nicht mit." The new second sentence follows Art. 5 of the Annex of Recommendation 2003/361/EG, by which the BFSG's micro-enterprise counts its staff (`docs/rules-sources.md`, "Statements of the BFSG page"; the wording of the article was not read automatically in C9a, see there). Reference: "Gezählt werden alle Beschäftigten, auch in Teilzeit."; `npm run visual`, `motion` and `a11y` put the decided text into the reference (`BFSG_DECIDED_TEXTS`). Status: Entwurf.
+- `leadfeeder`, field `name` (not shown to visitors, in the report JSON): "Leadfeeder (formerly Dealfront)" (Fedor, point 9 of the report of C9; section "Session C7" above).
+- Points 1 to 7 and 11 of the report of C9 stay as they are, drafts until the native speaker's review; no paid review by a lawyer (zero budget). Point 10, the check of Cloudflare's documents again on the day of the launch, is in the plan of C10 (`docs/progress.md`).
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/

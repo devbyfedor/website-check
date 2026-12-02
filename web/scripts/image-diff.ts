@@ -142,11 +142,12 @@ export function decidedDimming(css: string): number {
 // Session C7 (Fedor, 01.12.2026, a deviation from the reference, docs/decisions.md): three texts of the BFSG page say
 // what the law says more exactly (docs/rules-sources.md, "BFSG page"). npm run visual, motion and a11y put them into
 // the reference together with the dimmed cards (the file in design/ stays as it is; visual prints the number against
-// the unchanged reference too), and the unit test of the page compares its text with the reference so changed.
+// the unchanged reference too), and the unit test of the page compares its text with the reference so changed. Session
+// C9a (Fedor, 02.12.2026, draft): the hint of question 2 also says that apprentices are not counted.
 export const BFSG_DECIDED_TEXTS = [
   {
     reference: 'Gezählt werden alle Beschäftigten, auch in Teilzeit.',
-    decided: 'Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit.',
+    decided: 'Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit. Auszubildende zählen nicht mit.',
   },
   {
     reference: 'Ist einer der beiden Werte niedriger, gelten Sie als Kleinstunternehmen.',
