@@ -1800,6 +1800,23 @@ The first three points were decided by Fedor on 01.12.2026 (section "Session C8"
 - `leadfeeder`, field `name` (not shown to visitors, in the report JSON): "Leadfeeder (formerly Dealfront)" (Fedor, point 9 of the report of C9; section "Session C7" above).
 - Points 1 to 7 and 11 of the report of C9 stay as they are, drafts until the native speaker's review; no paid review by a lawyer (zero budget). Point 10, the check of Cloudflare's documents again on the day of the launch, is in the plan of C10 (`docs/progress.md`).
 
+## Session C10 (02.12.2026): the facts about Cloudflare checked again on the live day
+
+No text changed (Fedor's message of C10). The facts of the section "Session C7" (`docs/rules-sources.md`, "Cloudflare in the Datenschutzerklärung") read again on Cloudflare's current pages on 02.12.2026 by two helpers (Sonnet, read only; 11 pages, every one HTTP 200), plus the data location of Durable Objects and the DNS over HTTPS endpoint, which the Datenschutzerklärung also states. **Every fact holds; no difference changes a sentence of `/datenschutz`.** The Datenschutzerklärung stays a draft until the native speaker's review.
+
+- Address "Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA": holds (Privacy Policy, effective 4 November 2025, header and section "Contact information"; Annex 1 of the Data Processing Addendum writes "Street").
+- The Data Processing Addendum incorporated into the Self-Serve Subscription Agreement (last updated 12 September 2025, section 6.1), the free services part of the same agreement (section 2.6): holds. The addendum is now **version 6.4, effective 3 April 2026** (C7 named no version; the date is before C7, so nothing changed since).
+- GDPR page: holds in substance; its words are "no action is required to ensure that the appropriate cross-border data transfer mechanisms are in place" (because the addendum is incorporated), and the standard contractual clauses apply "should these certifications lapse".
+- Standard contractual clauses of Implementing Decision 2021/914, modules two and three (addendum, sections 1.1(g) and 6.2): holds.
+- EU-U.S. Data Privacy Framework: holds by the data of the list (participant 5666, "Cloudflare, Inc.", EU-US certification "Active", the date 15.09.2027); the page of the list itself needs JavaScript and was not read as text.
+- Retention of the data of a page visit, no fixed period (Privacy Policy, section 11): holds.
+- Network data (Self-Serve Subscription Agreement; the clause is in **section 2.5.5** under the heading 2.5, which `docs/rules-sources.md` cites as 2.5) and Cloudflare as controller except for Customer Logs and some account data (Privacy Policy, section 6): holds.
+- 1.1.1.1 under the Privacy Policy, the truncated IP address deleted within 25 hours: holds ("Last updated March 27, 2024" as in C7).
+- D1 Time Travel, 7 days on the Workers Free plan: holds. The jurisdiction of D1 only at creation: holds.
+- Durable Objects in the jurisdiction "eu" "only run and store data within a region": holds.
+- DNS over HTTPS at `https://cloudflare-dns.com/dns-query`: holds.
+- Two notes for the review, no text changed: (1) the page on the data location of Durable Objects says that an object's id "will be logged outside of the specified jurisdiction for billing and debugging purposes"; our one queue object has a fixed name and its id says nothing about a visitor, but the sentence "auf Rechenzentren in der EU beschränkt" is about running and storing, not about Cloudflare's logs. (2) The page on the data location of D1 says that Workers reach a database restricted to the EU from anywhere: the report is stored in the EU, and the API Worker that reads it for a visitor runs where Cloudflare answers the visitor; the Datenschutzerklärung says "Datenbank …, die auf die EU beschränkt ist" about the storage only.
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/
