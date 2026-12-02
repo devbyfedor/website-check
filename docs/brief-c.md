@@ -1,6 +1,6 @@
 # Website-Check DE: brief for stage C (launch readiness)
 
-**Status:** v1 of the stage C brief, written on 26 November 2026 from Fedor's answers in the chat. Points marked "(proposed)" were suggested by Claude in the chat and stand unless Fedor changes them. Stage C: in progress (C1 and C2 done on 26.11.2026, C3 on 27.11.2026, C4 on 30.11.2026, C6, C5, C7, C8 and C9 on 01.12.2026).
+**Status:** v1 of the stage C brief, written on 26 November 2026 from Fedor's answers in the chat. Points marked "(proposed)" were suggested by Claude in the chat and stand unless Fedor changes them. Stage C: in progress (C1 and C2 done on 26.11.2026, C3 on 27.11.2026, C4 on 30.11.2026, C6, C5, C7, C8 and C9 on 01.12.2026, C9a outside the list on 02.12.2026).
 
 **Log**
 - 26.11.2026: written. Sessions C1 (measurements on Cloudflare) and C2 (fixes from the measurements) ran before this brief existed; they are listed below.
@@ -10,6 +10,7 @@
 - 01.12.2026: Fedor's decisions of 30.11.2026 replace the open point of the owner decisions: the site starts on `website-check.devbyfedor-dev.workers.dev` without a domain, the notification is a Telegram bot with only "Neue Anfrage #<number>" and the time, Fedor reads leads with `npm run leads`. C6 done (merged into `main` at the start of C5). C5 is on its branch until Fedor has looked at the form and its states.
 - 01.12.2026: C5 merged at the start of C7; C7 done; C8 done (merged into `main`, `docs/measurements/c8.md`). Stage C continues with C9.
 - 01.12.2026: C9 done (merged into `main`): the runbook `docs/deploy.md` (in Russian in `local/`), `npm run d1:set-id`, `secrets:put`, `deploy`, `smoke`, the lab `docs/measurements/c9.md`. The lab found that workers.dev does not redirect http:// to https://, which the goal of this stage names; Fedor decides the fix before the deploy (`docs/backlog.md`). Stage C continues with C10 after Fedor's deploy.
+- 02.12.2026: session C9a, outside the list of sessions of this brief (Fedor's message): the redirect from http:// to https:// before the deploy by Fedor's choice (a), the API Worker runs first for the pages (`docs/decisions.md`, the lab `docs/measurements/c9a.md`); the hint of question 2 of the BFSG page (apprentices are not counted, draft) and the field `name` of `leadfeeder`; Fedor's decisions on the open legal points of C9 (`docs/decisions.md`). `.history/` and `desktop.ini` in `.gitignore`. Stage C continues with C10 after Fedor's deploy.
 
 Read this file completely before every stage C session, together with `docs/brief.md` (brief v1) and `design/README.md`. Brief v1 still applies in full: context, owner decisions, product rules, architecture, test sites, process, boundaries and the report format. This file adds the decisions, sessions and merge conditions of stage C. Where the two differ, this file wins for stage C. The session message tells you which session to do. Do that session and only that session.
 
