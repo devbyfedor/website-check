@@ -1919,11 +1919,43 @@ Logs `local/runs/c9a-final-*`.
 - Leak search over the full list (321 strings), the tracked files and the 8 commits of `main..c9a-redirect` before this one: the 4 hits in added lines and the 2 more in tracked files are `devbyfedor-dev.workers.dev` of the public address decided by Fedor and of the lab address; 0 in messages; the lab database id in no commit and no tracked file; no "Site NN" added. `git ls-files local`, `.history` and `.dev.vars`: empty.
 - The lab deleted and its absence checked: yes.
 
+## C10: checks on the live address (02.12.2026)
+
+Session C10 by the brief of stage C, 19:43 to about 20:40 (about 1 hour). Branch `c10-live`, **merged into `main`** at the end. Only files in `docs/` changed; nothing deployed, nothing pushed, the production database only read. Numbers in `docs/measurements/c10.md`. No listed site opened on this computer (its browser refused 0 requests to other hosts, none was made). Two helpers (Sonnet, read only) for step 7, after the measurements. Another project's development server and Fedor's Chrome were open on the computer during the session (no Trafalgar measurements).
+
+### The main finding: the live home page runs none of its scripts
+
+- On production `GET /` sends two CSP policies in one header (the page's own and the one of the rule `/*`); Chrome stable 158 and Chromium 159 enforce both, 7 of the 9 inline scripts are blocked, React does not start ("Minified React error #412"), and "Website prüfen" submits the form natively to `/?url=…` without starting a check. Every other page has one policy and works. The saved snapshots of the lab of C9a show the same on Cloudflare before and after C9a; local `wrangler dev` sends one policy, so no check of the project saw it. **A visitor cannot start a check from the live site.** Not fixed (this session changes no code); `docs/backlog.md`, before the launch, with three ways.
+- The checks of steps 2 and 3 were therefore started through the API with the requests of the form; the scan screen and the report in Chrome stable.
+
+### Steps (each committed)
+
+- Step 1: `npm run motion` once: passes; the home frame "switch + 0.08 s" at 390 px has the 23 pixels in the strict count again (0 in the normal count). Cause found by a probe, not fixed: the reference's first paint (two loads of `start.html` differ by the same 23 pixels; with the fresh paint that `motion.ts` gives paused pages, 0 in 16 loads). Also once 306 strict pixels in two frames of the report at 1440 px. Both in `docs/backlog.md`.
+- The rule of the three real checks, committed at 19:52 before the run: one site per group, the shortest homepage plus Impressum time of C8; Sites 07, 24 and 29.
+- Step 2: our scanner on the live address: `complete`, HTTPS and the redirect `pass`, 5 of 5 headers counted, 0 services, 0 accessibility violations, the three legal links found without a manual check, system `unknown`, **0 findings**, 3 manual checks (Handelsregister and USt-IdNr, which our Impressum does not name; the contrast on the grid).
+- Step 3: three real checks on production: two `complete` (systems detected right; one with 4 findings, one with 1), one `failed` by `timeout` from the browser in Sweden (not repeated). One complete check found 2 services that the local run of C8 did not; the site sent different HTML to the browser in Sweden (the request answered 200, started by the parser). Browser time at most 51 s in the session (the times of the status plus 1 s per close).
+- Step 4: lead **number 1** through the live form in Chrome stable ("Danke, Ihre Anfrage ist angekommen." after 6.0 s); the production D1 read once: the row, `notice_error` empty, rows written 0.
+- Step 5: the console of Chrome stable 158.0.8127.107 on 13 live addresses: **7 CSP violations, all on the home page**, 0 elsewhere; 0 Permissions-Policy warnings (a control page shows the method sees one); 40 features Chrome knows and our header does not name, for Fedor (`docs/backlog.md`).
+- Step 6: Lighthouse 13.6.0 on 11 live pages, three runs each, medians: accessibility 100 everywhere; desktop performance 99 to 100, best practices 100 except the home page (92, the console errors of the finding); mobile performance 85 to 96 (the report 85).
+- Step 7: the facts about Cloudflare of the Datenschutzerklärung on 11 current pages: all hold, no text changed; the addendum is version 6.4; two notes for the review (`docs/content-drafts.md`, "Session C10").
+- Step 8: a reset of the connection over http:// is not repeated and becomes the hint "Unter http:// nicht erreichbar", never the finding "keine Weiterleitung auf HTTPS", but neither a repeat nor "bitte manuell prüfen"; not fixed, `docs/backlog.md`.
+- Step 9: `npm run build:web` passes in full (12 pages, 25 rules, the longest line 1,600 characters, no placeholder left); the replacement of 30.11.2026 no longer applies.
+- Fedor's answers (the apprentices sentence checked against the source on 02.12.2026, the API over http:// keeps 403) in `docs/decisions.md` and `docs/rules-sources.md`.
+- The history of the branch was rewritten once before the merge by the rule of finding 93 (never pushed): two commits had put the system and the findings next to the labels of the three sites; only those lines and one message changed (`git diff` of the old and the new branch: 8 lines of `docs/measurements/c10.md`).
+
+### Numbers against the merge condition of C10
+
+- The numbers in `docs/measurements/c10.md`: yes (steps 1 to 8, the browser time).
+- Only files in `docs/` changed: yes (`git diff --stat main..c10-live`: `docs/backlog.md`, `docs/content-drafts.md`, `docs/decisions.md`, `docs/measurements/c10.md`, `docs/progress.md`, `docs/rules-sources.md`, `docs/brief-c.md`).
+- Leak search over the full list (328 strings: the list of C9a with the C8 values, plus 8 values of the three production reports of listed sites; the owner file's values and the D1 id not counted, by Fedor), the tracked files and the 10 commits of `main..c10-live` before this one: the 2 hits in added lines and the 3 new ones in tracked files are `devbyfedor-dev.workers.dev` of the public address; 0 in messages. The rule of finding 93: a label next to plain numbers or in the list of the sample only, in the added lines and the messages. `git ls-files local`: empty.
+- Browser of Cloudflare at most 2 minutes: at most 51 s.
+
 ## Next
 
-- Fedor: fill in `web/content/owner.json` and commit it, then follow `docs/deploy.md` (or `local/deploy-ru.md`): `wrangler whoami`, the database with `--jurisdiction=eu`, `npm run d1:set-id -- <id>` and its commit, the migrations, optionally the Telegram bot, `npm run secrets:put`, `npm run deploy`, `npm run smoke` (now 0 problems expected), `npm run leads`.
+- **Fedor, at once:** the live home page cannot start a check (above). Until the fix the site should not be announced; Fedor decides whether to roll back (it would not help: the lab of C9a shows the same before C9a) or wait for the fix.
+- Next session (a fix session, before C11): the home page's CSP on production (`docs/backlog.md`, the three ways), with a lab on Cloudflare that runs a browser (the console of the home page, the form starting a check) before Fedor's deploy, and a check of the deployed site with a browser after it (`smoke` or `self-scan` counting the CSP policies of every page); in the same session, if Fedor agrees, the reset over http:// (one more request, then "bitte manuell prüfen").
+- Fedor: compare the Telegram message "Neue Anfrage #1" (20:03:59 Berlin) and look at Cloudflare's own count of the browser time of the day in the dashboard (this session: at most 51 s by the times of the status).
+- Fedor: decide whether the Permissions-Policy names some of the 40 features Chrome 158 knows (`docs/backlog.md`).
 - Fedor: send part 1 of `docs/review-package.md` ("Vor dem Start") to the native speaker before the launch, part 2 after it; C11 takes the corrections.
-- Fedor: push `main` (the merges of `c9-deploy` and `c9a-redirect`).
-- Next session by the brief of stage C: C10, after Fedor's deploy. Its plan: our scanner on the public address (HTTPS, the redirect, five headers, 0 findings); three real checks of listed sites on production and one lead with its notification; the console of Chrome on every public page; Lighthouse on the live pages; and, on the day of the launch (Fedor's decision on point 10 of C9), the facts about Cloudflare of the Datenschutzerklärung checked again against Cloudflare's current pages (`docs/content-drafts.md`, "Session C7").
-- Fedor, when convenient: open the German text of Art. 5 of the Annex of 2003/361/EG in a browser (EUR-Lex, CELEX 32003H0361) to confirm the sentence on apprentices (`docs/rules-sources.md`); the native speaker reads the hint anyway.
+- Fedor: push `main` (the merges of `c9-deploy`, `c9a-redirect` and `c10-live`).
 - Fedor, as he decides (C1, answer 1): the dynamic port range back to the Windows default (`netsh int ipv4 set dynamicport tcp start=49152 num=16384` as administrator, also for udp and ipv6). The tests and checks no longer need it.
