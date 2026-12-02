@@ -202,6 +202,11 @@ describe('npm run deploy (C9, step 4)', () => {
 
   it('with the placeholder D1 id it stops before the build', async () => {
     const root = repoCopy(FILLED_OWNER);
+    // Session C10a: the real configs hold the id of Fedor's database since 02.12.2026; the copy gets the placeholder back.
+    for (const config of [PRODUCTION.api.config, PRODUCTION.scanner.config]) {
+      const file = resolve(root, config);
+      writeFileSync(file, readFileSync(file, 'utf8').replace(/"database_id":\s*"[^"]*"/, `"database_id": "${PLACEHOLDER_D1_ID}"`));
+    }
     const r = recorder();
     expect(await runDeploy({ root, mode: 'production', run: r.run, log: r.log })).toBe(1);
     expect(r.steps).toEqual([]);
