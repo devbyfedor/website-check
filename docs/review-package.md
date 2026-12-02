@@ -1995,95 +1995,95 @@ The decision scheme "Gilt das BFSG für Sie?": three yes/no questions, the four 
    `web/lib/bfsg-view.ts:97 (BFSG_QUESTIONS[0].text)` · reference: final, no review needed
 
 576. «Nein»  
-   `web/lib/bfsg-view.ts:98 (BFSG_QUESTIONS[0].across)`, `web/lib/bfsg-view.ts:108 (BFSG_QUESTIONS[1].down)`, `web/lib/bfsg-view.ts:117 (BFSG_QUESTIONS[2].down)`, `web/lib/bfsg-view.ts:140 (BFSG_TEXTS.no)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:98 (BFSG_QUESTIONS[0].across)`, `web/lib/bfsg-view.ts:109 (BFSG_QUESTIONS[1].down)`, `web/lib/bfsg-view.ts:118 (BFSG_QUESTIONS[2].down)`, `web/lib/bfsg-view.ts:141 (BFSG_TEXTS.no)` · reference: final, no review needed
 
 577. «Ja»  
-   `web/lib/bfsg-view.ts:99 (BFSG_QUESTIONS[0].down)`, `web/lib/bfsg-view.ts:107 (BFSG_QUESTIONS[1].across)`, `web/lib/bfsg-view.ts:116 (BFSG_QUESTIONS[2].across)`, `web/lib/bfsg-view.ts:139 (BFSG_TEXTS.yes)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:99 (BFSG_QUESTIONS[0].down)`, `web/lib/bfsg-view.ts:108 (BFSG_QUESTIONS[1].across)`, `web/lib/bfsg-view.ts:117 (BFSG_QUESTIONS[2].across)`, `web/lib/bfsg-view.ts:140 (BFSG_TEXTS.yes)` · reference: final, no review needed
 
 578. «Haben Sie 10 oder mehr Beschäftigte?»  
    `web/lib/bfsg-view.ts:103 (BFSG_QUESTIONS[1].title)` · reference: final, no review needed
 
-*Note: part-time staff count by their share (docs/rules-sources.md, "BFSG page"). The reference: "Gezählt werden alle Beschäftigten, auch in Teilzeit." (web/scripts/image-diff.ts, BFSG_DECIDED_TEXTS).*
+*Note: part-time staff count by their share (docs/rules-sources.md, "BFSG page"). Session C9a (Fedor, 02.12.2026; draft): apprentices are not counted (Annex of 2003/361/EG, Art. 5).*
 
-579. «Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit.»  
-   `web/lib/bfsg-view.ts:106 (BFSG_QUESTIONS[1].text)` · draft: please review
+579. «Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit. Auszubildende zählen nicht mit.»  
+   `web/lib/bfsg-view.ts:107 (BFSG_QUESTIONS[1].text)` · draft: please review
 
 580. «Liegen Jahresumsatz und Jahresbilanzsumme beide über 2 Millionen Euro?»  
-   `web/lib/bfsg-view.ts:112 (BFSG_QUESTIONS[2].title)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:113 (BFSG_QUESTIONS[2].title)` · reference: final, no review needed
 
 *Note: the words of § 2 Nr. 17 BFSG, "höchstens 2 Millionen Euro". The reference: "Ist einer der beiden Werte niedriger, gelten Sie als Kleinstunternehmen."*
 
 581. «Liegt einer der beiden Werte bei höchstens 2 Millionen Euro, gelten Sie als Kleinstunternehmen.»  
-   `web/lib/bfsg-view.ts:115 (BFSG_QUESTIONS[2].text)` · draft: please review
+   `web/lib/bfsg-view.ts:116 (BFSG_QUESTIONS[2].text)` · draft: please review
 
 582. «Gilt in der Regel nicht»  
-   `web/lib/bfsg-view.ts:122 (BFSG_EXITS[0].title)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:123 (BFSG_EXITS[0].title)` · reference: final, no review needed
 
 583. «Das BFSG betrifft Angebote an Verbraucher. Barrierefreiheit hilft trotzdem allen Besuchern.»  
-   `web/lib/bfsg-view.ts:122 (BFSG_EXITS[0].text)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:123 (BFSG_EXITS[0].text)` · reference: final, no review needed
 
 584. «Das BFSG gilt für Sie»  
-   `web/lib/bfsg-view.ts:123 (BFSG_EXITS[1].title)`, `web/lib/bfsg-view.ts:124 (BFSG_EXITS[2].title)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:124 (BFSG_EXITS[1].title)`, `web/lib/bfsg-view.ts:125 (BFSG_EXITS[2].title)` · reference: final, no review needed
 
 585. «Ihr Online-Angebot muss seit dem 28. Juni 2025 barrierefrei sein.»  
-   `web/lib/bfsg-view.ts:123 (BFSG_EXITS[1].text)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:124 (BFSG_EXITS[1].text)` · reference: final, no review needed
 
 586. «Sie liegen über beiden Schwellen für Kleinstunternehmen.»  
-   `web/lib/bfsg-view.ts:124 (BFSG_EXITS[2].text)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:125 (BFSG_EXITS[2].text)` · reference: final, no review needed
 
 587. «Sie sind ausgenommen»  
-   `web/lib/bfsg-view.ts:126 (BFSG_EXITS[3].title)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:127 (BFSG_EXITS[3].title)` · reference: final, no review needed
 
 588. «Als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht für Sie. Datenschutz und Impressum betreffen Sie trotzdem.»  
-   `web/lib/bfsg-view.ts:127 (BFSG_EXITS[3].text)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:128 (BFSG_EXITS[3].text)` · reference: final, no review needed
 
 *Note: The other texts of the page, in the order of the page.*
 
 589. «BFSG-Prüfschema, Website-Check DE»  
-   `web/lib/bfsg-view.ts:133 (BFSG_TEXTS.title)` · draft: please review
+   `web/lib/bfsg-view.ts:134 (BFSG_TEXTS.title)` · draft: please review
 
 590. «Gilt das BFSG für Sie?»  
-   `web/lib/bfsg-view.ts:134 (BFSG_TEXTS.heading)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:135 (BFSG_TEXTS.heading)` · reference: final, no review needed
 
 591. «Das Barrierefreiheitsstärkungsgesetz gilt seit dem 28. Juni 2025. Drei Fragen, eine klare Antwort. Wir sagen Ihnen ehrlich, wenn es Sie nicht betrifft.»  
-   `web/lib/bfsg-view.ts:135 (BFSG_TEXTS.lead)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:136 (BFSG_TEXTS.lead)` · reference: final, no review needed
 
 592. «Prüfschema»  
-   `web/lib/bfsg-view.ts:136 (BFSG_TEXTS.schemeHeading)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:137 (BFSG_TEXTS.schemeHeading)` · reference: final, no review needed
 
 593. «Beantworten Sie die Fragen von oben nach unten.»  
-   `web/lib/bfsg-view.ts:137 (BFSG_TEXTS.schemeHint)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:138 (BFSG_TEXTS.schemeHint)` · reference: final, no review needed
 
 594. «Frage»  
-   `web/lib/bfsg-view.ts:138 (BFSG_TEXTS.question)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:139 (BFSG_TEXTS.question)` · reference: final, no review needed
 
 595. «Neu beginnen»  
-   `web/lib/bfsg-view.ts:141 (BFSG_TEXTS.reset)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:142 (BFSG_TEXTS.reset)` · reference: final, no review needed
 
 596. «Gut zu wissen»  
-   `web/lib/bfsg-view.ts:142 (BFSG_TEXTS.goodToKnow)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:143 (BFSG_TEXTS.goodToKnow)` · reference: final, no review needed
 
 *Note: the products of the closed list of § 1 Abs. 2 BFSG. The reference: "Stellen Sie selbst Produkte her, etwa Geräte mit Bildschirm oder E-Book-Reader, gelten zusätzliche Regeln."*
 
 597. «Stellen Sie selbst Produkte her, die das Gesetz abschließend aufzählt, etwa Computer und Smartphones für Verbraucher, Selbstbedienungsterminals oder E-Book-Lesegeräte, gelten zusätzliche Regeln.»  
-   `web/lib/bfsg-view.ts:146 (BFSG_TEXTS.notes[0])` · draft: please review
+   `web/lib/bfsg-view.ts:147 (BFSG_TEXTS.notes[0])` · draft: please review
 
 *Note: The other texts of the page, in the order of the page.*
 
 598. «Auch wenn das Gesetz Sie nicht betrifft: Datenschutz und Impressum gelten für jede geschäftliche Website.»  
-   `web/lib/bfsg-view.ts:147 (BFSG_TEXTS.notes[1])` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:148 (BFSG_TEXTS.notes[1])` · reference: final, no review needed
 
 599. «Keine Rechtsberatung. Grundlage sind das Barrierefreiheitsstärkungsgesetz und die Leitlinien des Bundesministeriums für Arbeit und Soziales.»  
-   `web/lib/bfsg-view.ts:148 (BFSG_TEXTS.notes[2])` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:149 (BFSG_TEXTS.notes[2])` · reference: final, no review needed
 
 600. «Wie barrierefrei ist Ihre Seite?»  
-   `web/lib/bfsg-view.ts:150 (BFSG_TEXTS.checkHeading)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:151 (BFSG_TEXTS.checkHeading)` · reference: final, no review needed
 
 601. «Die Schnellprüfung zeigt die sechs häufigsten Fehler und wie Sie sie beheben.»  
-   `web/lib/bfsg-view.ts:151 (BFSG_TEXTS.checkText)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:152 (BFSG_TEXTS.checkText)` · reference: final, no review needed
 
 602. «Website prüfen»  
-   `web/lib/bfsg-view.ts:152 (BFSG_TEXTS.checkLink)` · reference: final, no review needed
+   `web/lib/bfsg-view.ts:153 (BFSG_TEXTS.checkLink)` · reference: final, no review needed
 
 ### Information pages: "So prüfen wir" (/methode), "Für Agenturen" (/agenturen), 404 page, descriptions
 

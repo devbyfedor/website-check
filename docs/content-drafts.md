@@ -1745,7 +1745,7 @@ The four changed places stand in the texts of session C4 above.
 
 - Changed (Fedor, 01.12.2026): "etracker Analytics" to "etracker analytics"; "Pinterest Tag" to "Pinterest-Tag" (Pinterest's German help); "Userlike" to "Lime Connect (ehemals Userlike)" (userlike.com leads to Lime Connect); "Jetpack CDN" to "Jetpack Site Accelerator"; "unpkg" to "UNPKG"; "Google reCAPTCHA" to "reCAPTCHA".
 - Not confirmed, kept as they are (Fedor): Hotjar (hotjar.com leads to Contentsquare, "Hotjar by Contentsquare"), Yandex Metrica (the brand's page names only the Russian "Яндекс Метрика"), X Pixel and X (the pages of x.com refused the automated reads).
-- Noted: the field `name` of `leadfeeder` ("Leadfeeder / Dealfront Web Visitors", not shown to visitors) is out of date; the brand now writes "Leadfeeder (formerly Dealfront)".
+- Noted: the field `name` of `leadfeeder` ("Leadfeeder / Dealfront Web Visitors", not shown to visitors) is out of date; the brand now writes "Leadfeeder (formerly Dealfront)". Changed in C9a (Fedor's decision on point 9 of the report of C9): `name` is "Leadfeeder (formerly Dealfront)"; `shortName` "Leadfeeder" and `provider` "Dealfront" stay.
 - Status: Entwurf
 
 ### The package for the native speaker
@@ -1791,6 +1791,14 @@ The first three points were decided by Fedor on 01.12.2026 (section "Session C8"
 - The date of the three legal pages (Impressum, Datenschutzerklärung, Erklärung zur Barrierefreiheit; `web/lib/legal-texts.ts`): "Stand: Dezember 2026" instead of "Stand: November 2026" (Fedor, message of C9; the Datenschutzerklärung changed on 01.12.2026 in C5, C7 and C8). "So prüfen wir" and "Für Agenturen" keep "Stand: November 2026" (`web/lib/info-texts.ts`): their texts did not change in December. Status: Entwurf.
 - The texts of "Bitte selbst prüfen" stay in part 2 of the review package ("Nach dem Start"; Fedor, message of C9, answer 2). `npm run review:package` after the date: still 931 texts (part 1 679, part 2 252); only the date and the line numbers of `web/lib/legal-texts.ts` changed.
 - The open legal points of C4, C5, C7 and C8 are unchanged; the report of C9 lists them for Fedor with options (no text changed).
+
+## Session C9a (02.12.2026): Fedor's decisions on the open legal points of C9
+
+**Every text here is a draft**, not legal advice; the native speaker reviews the German.
+
+- BFSG page, question 2, hint (Fedor, message of C9a, answer 2): "Gezählt werden alle Beschäftigten, Teilzeitkräfte anteilig nach ihrer Arbeitszeit. Auszubildende zählen nicht mit." The new second sentence follows Art. 5 of the Annex of Recommendation 2003/361/EG, by which the BFSG's micro-enterprise counts its staff (`docs/rules-sources.md`, "Statements of the BFSG page"; the wording of the article was not read automatically in C9a, see there). Reference: "Gezählt werden alle Beschäftigten, auch in Teilzeit."; `npm run visual`, `motion` and `a11y` put the decided text into the reference (`BFSG_DECIDED_TEXTS`). Status: Entwurf.
+- `leadfeeder`, field `name` (not shown to visitors, in the report JSON): "Leadfeeder (formerly Dealfront)" (Fedor, point 9 of the report of C9; section "Session C7" above).
+- Points 1 to 7 and 11 of the report of C9 stay as they are, drafts until the native speaker's review; no paid review by a lawyer (zero budget). Point 10, the check of Cloudflare's documents again on the day of the launch, is in the plan of C10 (`docs/progress.md`).
 
 ## Sources
 

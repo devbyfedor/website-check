@@ -159,9 +159,8 @@ If wrangler asks to switch on a paid plan or to enter a payment method: answer n
 npm run smoke
 ```
 
-You see: one `ok` line for each of the ten pages and the 404 page (`HTTP 200, German HTML, 5 of 5 headers`), `/api/challenge: HTTP 200, a challenge, not cached`, and the line of http://. It starts no check of a website and uses no browser minute.
-Known today: `!!  http://: HTTP …, expected a redirect to https://website-check.devbyfedor-dev.workers.dev/` (probably HTTP 200: the page itself over http://) and `Problems: 1 (passed 12).` The lab of C9 showed that workers.dev answers http:// itself and does not redirect it to https:// (browsers never ask a `.dev` address over http://, but our own scanner and other checkers do). Until that is fixed (a question of the report of C9), this one line is expected; every other line must be `ok`.
-Other `!!` lines: a page without one of the headers, or a wrong status, means the deploy of step 7 is not the one live; run `npm run deploy` again. `/api/challenge: HTTP 503` means the scan Worker has no key: step 6, then step 7. Anything else: send me the output.
+You see: one `ok` line for each of the ten pages and the 404 page (`HTTP 200, German HTML, 5 of 5 headers`), `ok  http:// → https://: HTTP 301 to https://website-check.devbyfedor-dev.workers.dev/`, `/api/challenge: HTTP 200, a challenge, not cached`, and at the end `Passed: 13 checks.`: 0 problems. It starts no check of a website and uses no browser minute.
+Any `!!` line is a problem. `!!  http://: HTTP 200 …` means the version live is older than the redirect of C9a; run `npm run deploy` again. A page without one of the headers, or a wrong status, means the deploy of step 7 is not the one live; run `npm run deploy` again. `/api/challenge: HTTP 503` means the scan Worker has no key: step 6, then step 7. Anything else: send me the output.
 
 ## 9. Read the leads
 

@@ -1,5 +1,6 @@
 import { cleanupRateLimit } from './api/rate-limit.ts';
 import { API_HEADERS, createApi } from './api/router.ts';
+import { API_CSP, SITE_HEADERS } from './api/site-headers.ts';
 import type { StartInput } from './api/start.ts';
 import { notifyLead, TELEGRAM_API, telegramConfig } from './api/telegram.ts';
 import { VisitorLimiter } from './api/visitor-limits.ts';
@@ -21,6 +22,12 @@ import { endStuckScans, purgeExpired } from './db/store.ts';
 
 export interface Env {
   DB: D1Database;
+  /**
+   * Session C9a: the static site (web/out, `assets.binding` in `wrangler.jsonc`). This Worker runs first for every page
+   * (`run_worker_first`) and hands a page asked over https:// to the assets unchanged (`handleFetch`). Missing in unit tests
+   * that bind no assets: a page then gets the API's own 404.
+   */
+  ASSETS?: Fetcher;
   /** The queue (`ScanQueueObject` of the scan Worker, binding with `script_name`), reached in the EU jurisdiction. Missing in unit tests: a start then answers 503. */
   SCAN_QUEUE?: DurableObjectNamespace;
   /** Local `wrangler dev` only: "1" uses the plain namespace (workerd has no jurisdictions) for loopback requests. */
@@ -129,6 +136,67 @@ export async function handleRequest(request: Request, env: Env, options: { rateP
   return api(request);
 }
 
+/**
+ * Session C9a: the hosts of local `wrangler dev` (`npm run dev:local`, `npm run self-scan`, the tests), which speak only
+ * http://. A request to Cloudflare never has one of them as its host (Cloudflare routes by the host name), so they never
+ * pass a request over http:// on the public address.
+ */
+const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+/** The API's addresses: the paths the Worker ran for before C9a (`run_worker_first: ["/api/*"]`). */
+export function isApiPath(pathname: string): boolean {
+  return pathname.startsWith('/api/');
+}
+
+/**
+ * Session C9a: a page asked over http:// goes permanently to the same host, path and query over https:// (the default
+ * port: workers.dev answers https:// on 443). No body; the security headers of the site as on every other answer (a browser
+ * ignores Strict-Transport-Security over http://, it holds from the https:// answer).
+ */
+export function httpsRedirect(url: URL): Response {
+  const target = new URL(url.href);
+  target.protocol = 'https:';
+  target.port = '';
+  target.hash = '';
+  return new Response(null, {
+    status: 301,
+    headers: {
+      location: target.href,
+      'strict-transport-security': SITE_HEADERS['Strict-Transport-Security'],
+      'x-content-type-options': SITE_HEADERS['X-Content-Type-Options'],
+      'referrer-policy': SITE_HEADERS['Referrer-Policy'],
+      'permissions-policy': SITE_HEADERS['Permissions-Policy'],
+      'x-frame-options': SITE_HEADERS['X-Frame-Options'],
+      'content-security-policy': API_CSP,
+    },
+  });
+}
+
+/**
+ * Session C9a: the API over http:// is refused, not redirected (reason in docs/decisions.md): a client that sends a start or
+ * a lead over http:// has already sent it unencrypted, and a redirect would let that mistake work silently every time. Our
+ * pages call the API by a relative address from an https:// page, so they never ask it over http://.
+ */
+export function httpApiRefusal(): Response {
+  return new Response(JSON.stringify({ error: 'https-required' }), { status: 403, headers: API_HEADERS });
+}
+
+/**
+ * Session C9a: the Worker's entry for every request it runs first for (`run_worker_first` in `wrangler.jsonc`: everything
+ * but `/_next/*`, the favicon and the icon). Over http:// on a public host a page (also the 404 page of an unknown address)
+ * gets the redirect to https:// and the API the refusal, whatever the method. Over https:// (and on the loopback of local
+ * `wrangler dev`) the API goes to `handleRequest` as before and every other path to the static assets unchanged: the asset
+ * Worker answers it as it did without this Worker (the same file, status, `_headers` rules with the CSP of the page, 404
+ * page, its own redirects such as `/methode.html` to `/methode`, 405 for other methods).
+ */
+export async function handleFetch(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  const api = isApiPath(url.pathname);
+  if (url.protocol === 'http:' && !LOOPBACK_HOSTS.has(url.hostname)) return api ? httpApiRefusal() : httpsRedirect(url);
+  if (api || env.ASSETS === undefined) return handleRequest(request, env);
+  return env.ASSETS.fetch(request);
+}
+
 /** The hourly cron (`wrangler.jsonc`): the salts and visitor rows of earlier days, and scans stuck for half an hour. */
 export const HOURLY_CRON = '0 * * * *';
 /** Session C4: the daily cron of the retention, 02:30 UTC (03:30 in Berlin in winter): reports and leads older than 30 days. */
@@ -158,6 +226,6 @@ export async function scheduled(controller: ScheduledController, env: Env): Prom
 }
 
 export default {
-  fetch: (request: Request, env: Env): Promise<Response> => handleRequest(request, env),
+  fetch: (request: Request, env: Env): Promise<Response> => handleFetch(request, env),
   scheduled,
 } satisfies ExportedHandler<Env>;

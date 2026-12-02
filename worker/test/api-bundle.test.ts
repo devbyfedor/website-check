@@ -136,6 +136,8 @@ describe('wrangler configs of the two Workers (A5 part 4)', () => {
   const pairs = [
     { api: 'wrangler.jsonc', scanner: 'wrangler.scanner.jsonc', apiMain: 'src/index.ts' },
     { api: 'wrangler.lab-e2e.jsonc', scanner: 'wrangler.lab-e2e-scanner.jsonc', apiMain: 'src/lab/e2e.ts' },
+    // Session C9a: the lab of the redirect, our site with the production entry in front of it.
+    { api: 'wrangler.lab-site.jsonc', scanner: 'wrangler.lab-e2e-scanner.jsonc', apiMain: 'src/lab/site.ts' },
   ];
   for (const pair of pairs) {
     it(`${pair.api} binds the queue object of ${pair.scanner}`, () => {
@@ -165,11 +167,13 @@ describe('wrangler configs of the two Workers (A5 part 4)', () => {
     });
   }
 
-  it('the production API Worker serves the static site and runs only for /api/* (session B2 part 2)', () => {
+  it('the production API Worker serves the static site and, since session C9a, runs first for every page and the API', () => {
     const api = parseJsonc(resolve(WORKER_ROOT, 'wrangler.jsonc')) as Record<string, any>;
-    expect(api['assets']).toEqual({ directory: '../web/out', not_found_handling: '404-page', run_worker_first: ['/api/*'] });
-    expect(api['assets']['binding']).toBeUndefined();
+    // Only the files of the build (scripts, styles, fonts, the ALTCHA worker) and the two icons go to the assets directly.
+    expect(api['assets']).toEqual({ directory: '../web/out', binding: 'ASSETS', not_found_handling: '404-page', run_worker_first: ['/*', '!/_next/*', '!/favicon.ico', '!/icon.svg'] });
     expect((parseJsonc(resolve(WORKER_ROOT, 'wrangler.scanner.jsonc')) as Record<string, any>)['assets']).toBeUndefined();
+    // The lab of C9a checks exactly this routing.
+    expect((parseJsonc(resolve(WORKER_ROOT, 'wrangler.lab-site.jsonc')) as Record<string, any>)['assets']).toEqual(api['assets']);
   });
 
   it('only the production API Worker has the crons: the hourly cleanup and, since session C4, the daily retention', () => {

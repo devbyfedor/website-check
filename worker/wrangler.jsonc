@@ -25,12 +25,17 @@
     "traces": { "enabled": false }
   },
   // Session B2 part 2: the site itself (the static export of `web/`, `npm run build:web`) is served by Workers Static
-  // Assets from this Worker, so pages and API share one host; only `/api/*` runs the Worker (static requests are free
-  // and do not count as Worker requests). The scan screen `/pruefung?id=…` is the file `pruefung.html`.
+  // Assets from this Worker, so pages and API share one host. The scan screen `/pruefung?id=…` is the file `pruefung.html`.
+  // Session C9a (Fedor's choice (a), docs/decisions.md): workers.dev answers http:// itself, so this Worker runs first for
+  // every page and for the API: over http:// a page gets 301 to https:// and the API 403, over https:// the page goes to
+  // the assets unchanged through the binding ASSETS (`handleFetch` in src/app.ts). Only the files of the build (`/_next/*`:
+  // scripts, styles, fonts, the ALTCHA worker) and the two icons go to the assets directly, without a Worker request; one
+  // page view costs one Worker request (the page), as counted in docs/decisions.md.
   "assets": {
     "directory": "../web/out",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/*", "!/_next/*", "!/favicon.ico", "!/icon.svg"]
   },
   // Hourly: delete the salts of earlier days and rate-limit events older than an hour, also without traffic,
   // and end scans stuck for half an hour. Daily at 02:30 UTC (session C4): delete reports and leads older than

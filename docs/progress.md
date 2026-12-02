@@ -1875,11 +1875,55 @@ Logs `local/runs/c9-final-*`.
 - The lab deleted and its absence checked: yes. CPU at most 8 ms on every request: yes (at most 4 ms). The tests of steps 3 to 5 pass.
 - Leak search over the full list (319 strings) for the 8 commits of `main..c9-deploy` before this one: the 7 hits in added lines and the 1 in a message are the public address of the site decided by Fedor; the uuid in 9063f22 is the invented id of the tests; the lab database id, the version ids and the account's e-mail address are in no commit and no tracked file. No "Site NN". `git ls-files local` is empty.
 
+## C9a: the redirect from http:// to https://, two small legal points (02.12.2026)
+
+Session C9a, outside the list of the brief of stage C (Fedor's message), 15:43 to about 17:15 (about 1 hour 30 minutes). Branch `c9a-redirect`, **merged into `main`** at the end. Nothing of production was deployed; on Cloudflare only the lab of step 2 (a lab D1, the lab scan Worker and the lab site Worker), deleted and checked. No listed site opened, nothing pushed. One helper (Sonnet, read only) tried the sources of the BFSG hint before the lab (EUR-Lex and the Commission refused automated reads); none during the lab and the final run.
+
+### Step 0: `.history/` and `desktop.ini` (00b7836)
+
+- Both in `.gitignore`; `git status` showed neither afterwards, `git ls-files .history` empty. The content of `.history/` was not read.
+
+### Step 1: the redirect (c66cde7)
+
+- Fedor's choice (a). `worker/wrangler.jsonc`: the assets binding `ASSETS` and `run_worker_first: ["/*", "!/_next/*", "!/favicon.ico", "!/icon.svg"]`. `handleFetch` in `worker/src/app.ts`: over http:// on a public host a page (and the 404 page of an unknown address) gets 301 to the same path and query over https://, the API 403 `https-required` (why not a redirect: `docs/decisions.md`); over https:// and on the loopback of local `wrangler dev` the API goes to `handleRequest` as before and every other path to `env.ASSETS.fetch` unchanged. The `_headers` rules apply to an answer through the binding too (the asset Worker's code, read in wrangler's copy, and the lab).
+- Tests: `worker/test/https-redirect.test.ts` (21: redirect GET and HEAD of 18 addresses with and without a query, the port, the headers of the redirect, the refusal of the API for four methods, the pass-through to the assets, the loopback, the routing rules) and the config test of `api-bundle.test.ts`.
+- Local `wrangler dev`, the old and the new `assets` block: the warm snapshots (56 answers) equal; `npm run smoke -- --base http://127.0.0.1:8787` 13 of 13; one Worker request per page view on all ten pages.
+
+### Step 2: the lab (`docs/measurements/c9a.md`; a982523)
+
+- `website-check-lab` with our site (the draft build) first with the routing of `main`, then with C9a; the lab scan Worker behind it; the API's writes behind the lab token (`worker/src/lab/site.ts`, `worker/wrangler.lab-site.jsonc`, driver `web/scripts/redirect-lab.ts`).
+- Before: http:// answered the page itself (HTTP 200), smoke `Problems: 1`.
+- Over https:// before and after: 56 answers, 0 differences (status, body, every header but `date` and its like; warm snapshots, since `cf-cache-status` is MISS on the first request after a deploy).
+- After: http:// 301 to https:// on every page address and the 404 page, GET and HEAD, the API 403 (48 of 48; in two other runs one request each got no answer, `ECONNRESET`: 2 of 444 http:// requests with Node's fetch, 0 of 150 with curl); smoke 13 of 13, 0 problems.
+- Our scanner on the lab address (one full check): HTTPS, the redirect and 5 of 5 headers counted, 0 findings, 0 services; 5 manual checks (4 Impressum fields of the placeholders, the contrast undecided by axe on the grid, known since B1 part 2). Browser: 7.5 s.
+- CPU: 200 requests in 10 rounds, 188 with their tail event, at most 1 ms; the three rounds on fresh instances with one second between requests 60 of 60. The 12 without an event (rounds at full pace) ran in the Worker; two tails at once missed the same ones.
+- One page view costs one Worker request (tail: 10 events for 10 pages).
+- Deleted and checked (error 1042, code 10007 for the four lab names, `d1 list` `[]`); the lab token out of `worker/.dev.vars`.
+
+### Steps 3 to 5 (7a1d4d5, 31853aa, eb82988)
+
+- `docs/deploy.md` and `local/deploy-ru.md`, step 8: `npm run smoke` must show 0 problems with the line `ok  http:// → https://: HTTP 301 …`; the line of the expected error is gone.
+- `leadfeeder`: `name` "Leadfeeder (formerly Dealfront)".
+- BFSG page, question 2: "… Auszubildende zählen nicht mit." (draft); the source in `docs/rules-sources.md` (Annex of 2003/361/EG, Art. 5), with the note that no automated read of its wording succeeded in C9a; `BFSG_DECIDED_TEXTS` puts it into the reference; `npm run review:package` (931 texts).
+- Fedor's decisions in `docs/decisions.md`; C9a in the log of `docs/brief-c.md`.
+
+### Numbers against the merge condition of C9a (final run 16:33 to 17:06, one check after the other, nothing else running)
+
+Logs `local/runs/c9a-final-*`.
+- Lab: the redirect from http:// on every page and on the 404 page: yes (48 of 48; 2 requests of 444 without any answer, above). Over https:// the answers before and after the fix the same: 56 of 56. Smoke 0 problems. Our scanner counted the redirect: yes. CPU at most 8 ms on every request: at most 1 ms (188 of 200 with their event, the three fresh rounds 60 of 60). Browser at most 1 minute: 7.5 s.
+- Dry run of both Workers: passes (scan Worker 2,155.7 KiB, gzip 522.1 KiB; API Worker 43.8 KiB, gzip 13.3 KiB, with `env.ASSETS`; 0 files with HTML_CodeSniffer in the bundles and in the 77 files of `web/out`).
+- `npm test` 1,955 of 1,955 (100 files); `test:integration` scanner 93 of 93, worker 70 of 70; `typecheck` no errors.
+- `build:web:draft` passes (12 pages, 25 rules, the longest line 1,600 characters); `build:web` fails only on the 11 fields of the owner file and `web/out` (16 files): `web/content/owner.json` still holds the placeholders, so the replacement of 30.11.2026 applies.
+- `check:report` Problems 0 (142 pages with the CSP of production, 0 CSP violations, 0 requests to other hosts); `check:scan` Problems 0 (110 pages, 0 CSP violations, 0 requests to other hosts).
+- `visual`: the BFSG page 0 pixels against the reference with the new sentence at 1440 and 390 px, in the start state and at the end of all four paths; home, scan screen and report 0.000 %. `motion` passes (every frame 0.000 %, 0 differences in the animation lists, 0 CSP violations); one frame of the home page at 390 px, 0.08 s after a layer switch, has 23 pixels in the strict count (0 in C9) in both of two runs; C9a changed nothing of the home page (`git diff main -- web/`: the BFSG text, its decided copy, the lab script). `a11y` Problems 0, 0 CSP violations, 0 requests to other hosts; `self-scan` Problems 0.
+- Leak search over the full list (321 strings), the tracked files and the 8 commits of `main..c9a-redirect` before this one: the 4 hits in added lines and the 2 more in tracked files are `devbyfedor-dev.workers.dev` of the public address decided by Fedor and of the lab address; 0 in messages; the lab database id in no commit and no tracked file; no "Site NN" added. `git ls-files local`, `.history` and `.dev.vars`: empty.
+- The lab deleted and its absence checked: yes.
+
 ## Next
 
-- Fedor, before the deploy: decide the redirect from http:// (`docs/backlog.md`, Our own site, C9; the proposal is (a): the API Worker answers http:// for the pages with 301, a short session with a lab check).
-- Fedor: fill in `web/content/owner.json` and commit it, then follow `docs/deploy.md` (or `local/deploy-ru.md`): `wrangler whoami`, the database with `--jurisdiction=eu`, `npm run d1:set-id -- <id>` and its commit, the migrations, optionally the Telegram bot, `npm run secrets:put`, `npm run deploy`, `npm run smoke`, `npm run leads`.
+- Fedor: fill in `web/content/owner.json` and commit it, then follow `docs/deploy.md` (or `local/deploy-ru.md`): `wrangler whoami`, the database with `--jurisdiction=eu`, `npm run d1:set-id -- <id>` and its commit, the migrations, optionally the Telegram bot, `npm run secrets:put`, `npm run deploy`, `npm run smoke` (now 0 problems expected), `npm run leads`.
 - Fedor: send part 1 of `docs/review-package.md` ("Vor dem Start") to the native speaker before the launch, part 2 after it; C11 takes the corrections.
-- Fedor: push `main` (the merge of `c9-deploy`).
-- Next session by the brief of stage C: C10 (after Fedor's deploy), or first the fix of the redirect if Fedor chooses (a).
+- Fedor: push `main` (the merges of `c9-deploy` and `c9a-redirect`).
+- Next session by the brief of stage C: C10, after Fedor's deploy. Its plan: our scanner on the public address (HTTPS, the redirect, five headers, 0 findings); three real checks of listed sites on production and one lead with its notification; the console of Chrome on every public page; Lighthouse on the live pages; and, on the day of the launch (Fedor's decision on point 10 of C9), the facts about Cloudflare of the Datenschutzerklärung checked again against Cloudflare's current pages (`docs/content-drafts.md`, "Session C7").
+- Fedor, when convenient: open the German text of Art. 5 of the Annex of 2003/361/EG in a browser (EUR-Lex, CELEX 32003H0361) to confirm the sentence on apprentices (`docs/rules-sources.md`); the native speaker reads the hint anyway.
 - Fedor, as he decides (C1, answer 1): the dynamic port range back to the Windows default (`netsh int ipv4 set dynamicport tcp start=49152 num=16384` as administrator, also for udp and ipv6). The tests and checks no longer need it.

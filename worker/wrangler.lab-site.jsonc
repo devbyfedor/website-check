@@ -1,0 +1,41 @@
+// Lab Worker of session C9a (Fedor's permission in the session message): our own site (web/out) with the production entry
+// of the API Worker in front of it, to check the redirect from http:// on workers.dev before the launch
+// (docs/measurements/c9a.md). The name is the one of the lab API Worker, so `npm run secrets:put -- --lab` puts LAB_TOKEN on
+// it; the lab scan Worker is `wrangler.lab-e2e-scanner.jsonc` (its copy of `npm run d1:set-id -- <id> --lab`). The
+// `assets` block is the one of `wrangler.jsonc` (a unit test compares them); the phase before the fix is a git-ignored copy
+// with `run_worker_first: ["/api/*"]`, no binding and `LAB_PHASE` "before". Deploy with a git-ignored copy
+// `wrangler.lab-site.local.jsonc` that holds the id of the lab database; deleted at the end of the session:
+//   npx wrangler delete -c worker/wrangler.lab-site.local.jsonc
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "website-check-lab",
+  "main": "src/lab/site.ts",
+  "compatibility_date": "2026-11-21",
+  // The same flags as the production API Worker (`wrangler.jsonc`): no `nodejs_compat`.
+  "workers_dev": true,
+  "preview_urls": false,
+  // Nothing is kept: no Workers Logs, no traces (wrangler tail still shows CPU and wall time live).
+  "observability": {
+    "enabled": false,
+    "logs": { "enabled": false, "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
+  "assets": {
+    "directory": "../web/out",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/*", "!/_next/*", "!/favicon.ico", "!/icon.svg"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "SCAN_QUEUE", "class_name": "ScanQueueObject", "script_name": "website-check-lab-scanner" }]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "website-check-lab-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": { "LAB_RATE_PER_HOUR": "40", "LAB_PHASE": "after" }
+}
