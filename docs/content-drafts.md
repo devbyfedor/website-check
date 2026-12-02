@@ -1745,7 +1745,7 @@ The four changed places stand in the texts of session C4 above.
 
 - Changed (Fedor, 01.12.2026): "etracker Analytics" to "etracker analytics"; "Pinterest Tag" to "Pinterest-Tag" (Pinterest's German help); "Userlike" to "Lime Connect (ehemals Userlike)" (userlike.com leads to Lime Connect); "Jetpack CDN" to "Jetpack Site Accelerator"; "unpkg" to "UNPKG"; "Google reCAPTCHA" to "reCAPTCHA".
 - Not confirmed, kept as they are (Fedor): Hotjar (hotjar.com leads to Contentsquare, "Hotjar by Contentsquare"), Yandex Metrica (the brand's page names only the Russian "Яндекс Метрика"), X Pixel and X (the pages of x.com refused the automated reads).
-- Noted: the field `name` of `leadfeeder` ("Leadfeeder / Dealfront Web Visitors", not shown to visitors) is out of date; the brand now writes "Leadfeeder (formerly Dealfront)".
+- Noted: the field `name` of `leadfeeder` ("Leadfeeder / Dealfront Web Visitors", not shown to visitors) is out of date; the brand now writes "Leadfeeder (formerly Dealfront)". Changed in C9a (Fedor's decision on point 9 of the report of C9): `name` is "Leadfeeder (formerly Dealfront)"; `shortName` "Leadfeeder" and `provider` "Dealfront" stay.
 - Status: Entwurf
 
 ### The package for the native speaker
