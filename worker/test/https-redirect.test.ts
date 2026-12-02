@@ -178,7 +178,7 @@ describe('C10a: an answer of the assets without a CSP gets the CSP and the Refer
         expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
         expect(response.headers.get('etag')).toBe('"e"');
         expect(response.headers.get('x-frame-options')).toBe('DENY');
-        if (method === 'GET' && status !== 304) expect(await response.text()).toBe('body');
+        if (method === 'GET') expect(await response.text()).toBe('body');
         expect(asked.map((r) => `${r.method} ${r.url}`)).toEqual([`${method} https://${HOST}${path}`, `HEAD https://${HOST}/404`]);
       });
     }
