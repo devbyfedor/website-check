@@ -31,4 +31,7 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+desktop.ini
+# Local history of a VS Code extension: copies of saved files, also of worker/.dev.vars with secrets (session C9a)
+.history/
 *.log
