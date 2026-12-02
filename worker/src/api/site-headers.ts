@@ -1,7 +1,8 @@
 // The security headers of our own site (session B5 part 2, Fedor): the pages (Workers Static Assets, the file `_headers`
 // that web/scripts/security-headers.ts writes at build time) and the answers of the API (router.ts) send the same
 // values, so that our scanner counts all five headers of the brief and no other site can frame ours. Worker code: no
-// Node built-ins (the build script imports this file too).
+// Node built-ins (the build script and the local static server import this file too). Session C10a: a page's own CSP and
+// Referrer-Policy come only from its own rule, never from `/*` (`PAGE_OWN_HEADERS`).
 
 /** Two years; the site and the API only speak HTTPS on Cloudflare. A browser ignores the header on http://127.0.0.1. */
 export const HSTS = 'max-age=63072000; includeSubDomains';
@@ -66,6 +67,39 @@ export const SITE_HEADERS = {
   'Permissions-Policy': PERMISSIONS_POLICY,
   'X-Frame-Options': 'DENY',
 } as const;
+
+/**
+ * Session C10a: the headers a page sets for itself in `_headers` (web/scripts/security-headers.ts), never the rule `/*`.
+ * On Cloudflare a header of `/*` that the rule of `/` removed with `! Content-Security-Policy` was still sent (two CSPs on
+ * the home page, docs/measurements/c10.md), so no rule removes anything any more: a header comes from `/*` or from the rule
+ * of the path, never from both.
+ */
+export const PAGE_OWN_HEADERS = ['Content-Security-Policy', 'Referrer-Policy'] as const;
+
+/** Session C10a: the headers of the rule `/*`, the same on every answer of the assets: SITE_HEADERS without the page's own. */
+export const SHARED_HEADERS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(SITE_HEADERS).filter(([name]) => !(PAGE_OWN_HEADERS as readonly string[]).includes(name)),
+);
+
+/** Session C10a: the address whose CSP and Referrer-Policy an answer without its own gets: the 404 page (rule `/404`). */
+export const FALLBACK_PAGE = '/404';
+
+/**
+ * Session C10a: whether an answer of the assets gets the CSP and the Referrer-Policy of the 404 page. Only an answer
+ * without a CSP of its own, and only 2xx (the data files `*.txt` of the pages, which no rule names) or 404 (the 404 page of
+ * an unknown address): never a redirect or a 304, whose headers a browser may merge into a page it keeps in its cache.
+ */
+export function needsFallbackHeaders(status: number, headers: Headers): boolean {
+  return !headers.has('content-security-policy') && ((status >= 200 && status < 300) || status === 404);
+}
+
+/** Session C10a: copies the CSP and the Referrer-Policy of `fallback` (the answer of `/404`) onto `headers` where missing. */
+export function fillPageHeaders(headers: Headers, fallback: Headers): void {
+  for (const name of PAGE_OWN_HEADERS) {
+    const value = fallback.get(name);
+    if (value !== null && !headers.has(name)) headers.set(name, value);
+  }
+}
 
 /** The CSP of an answer of the API (JSON): nothing may load, nobody may frame it. */
 export const API_CSP = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";

@@ -1,6 +1,6 @@
 import { cleanupRateLimit } from './api/rate-limit.ts';
 import { API_HEADERS, createApi } from './api/router.ts';
-import { API_CSP, SITE_HEADERS } from './api/site-headers.ts';
+import { API_CSP, FALLBACK_PAGE, fillPageHeaders, needsFallbackHeaders, SITE_HEADERS } from './api/site-headers.ts';
 import type { StartInput } from './api/start.ts';
 import { notifyLead, TELEGRAM_API, telegramConfig } from './api/telegram.ts';
 import { VisitorLimiter } from './api/visitor-limits.ts';
@@ -185,16 +185,34 @@ export function httpApiRefusal(): Response {
  * Session C9a: the Worker's entry for every request it runs first for (`run_worker_first` in `wrangler.jsonc`: everything
  * but `/_next/*`, the favicon and the icon). Over http:// on a public host a page (also the 404 page of an unknown address)
  * gets the redirect to https:// and the API the refusal, whatever the method. Over https:// (and on the loopback of local
- * `wrangler dev`) the API goes to `handleRequest` as before and every other path to the static assets unchanged: the asset
- * Worker answers it as it did without this Worker (the same file, status, `_headers` rules with the CSP of the page, 404
- * page, its own redirects such as `/methode.html` to `/methode`, 405 for other methods).
+ * `wrangler dev`) the API goes to `handleRequest` as before and every other path to the static assets (`servePage`): the
+ * asset Worker answers it as it did without this Worker (the same file, status, `_headers` rules with the CSP of the page,
+ * 404 page, its own redirects such as `/methode.html` to `/methode`, 405 for other methods); since C10a an answer without a
+ * CSP of its own gets the one of the 404 page.
  */
 export async function handleFetch(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const api = isApiPath(url.pathname);
   if (url.protocol === 'http:' && !LOOPBACK_HOSTS.has(url.hostname)) return api ? httpApiRefusal() : httpsRedirect(url);
   if (api || env.ASSETS === undefined) return handleRequest(request, env);
-  return env.ASSETS.fetch(request);
+  return servePage(request, env.ASSETS);
+}
+
+/**
+ * Session C10a: the answer of the assets for a path the Worker runs first for. A page has its own CSP and Referrer-Policy
+ * from its rule in `_headers` and is passed on untouched. An answer that no rule gave a CSP (an unknown address with the
+ * 404 page, a data file `*.txt` of a page; `needsFallbackHeaders`) gets the CSP and the Referrer-Policy of the 404 page,
+ * read from the assets' own answer to `/404` (one more request to the assets, no request to the internet): before C10a the
+ * rule `/*` gave them, together with a CSP that Cloudflare did not remove from the home page (docs/decisions.md).
+ */
+export async function servePage(request: Request, assets: Fetcher): Promise<Response> {
+  const response = await assets.fetch(request);
+  if (!needsFallbackHeaders(response.status, response.headers)) return response;
+  const page = await assets.fetch(new Request(new URL(FALLBACK_PAGE, request.url), { method: 'HEAD' }));
+  await page.body?.cancel().catch(() => undefined);
+  const headers = new Headers(response.headers);
+  fillPageHeaders(headers, page.headers);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 /** The hourly cron (`wrangler.jsonc`): the salts and visitor rows of earlier days, and scans stuck for half an hour. */

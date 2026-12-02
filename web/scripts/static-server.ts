@@ -5,11 +5,13 @@
 // Session B5 part 2: the app's answers (the mount `/`, and a path no mount has) carry the headers of `_headers` in its
 // folder, read the way Workers Static Assets reads them (wrangler's parser and asset worker): the rules in their order,
 // a path with `*` as a splat, `! Name` removes a header an earlier rule set, a header an earlier rule set is appended
-// to. So every check sees the Content-Security-Policy of production; the reference and the font files get none.
+// to. So every check sees the Content-Security-Policy of production; the reference and the font files get none. Session
+// C10a: and an answer without a CSP gets the one of the 404 page, as the API Worker gives it (`servedHeadersFor`).
 import { createServer, type Server } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { holdBadPorts } from '@website-check/scanner/ports';
+import { FALLBACK_PAGE, fillPageHeaders, needsFallbackHeaders } from '../../worker/src/api/site-headers.ts';
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -73,6 +75,17 @@ export function headersFor(rules: readonly HeaderRule[], path: string): Headers 
   return headers;
 }
 
+/**
+ * Session C10a: the headers production sends for a path of our site: the rules of `_headers` (the asset worker) and, for
+ * an answer without a CSP of its own (2xx or 404, `needsFallbackHeaders`), the CSP and the Referrer-Policy of the 404 page
+ * (the API Worker, `servePage` in worker/src/app.ts).
+ */
+export function servedHeadersFor(rules: readonly HeaderRule[], path: string, status: number): Headers {
+  const headers = headersFor(rules, path);
+  if (needsFallbackHeaders(status, headers)) fillPageHeaders(headers, headersFor(rules, FALLBACK_PAGE));
+  return headers;
+}
+
 export interface Mount {
   prefix: string; // '/' or '/__name/'
   dir: string;
@@ -127,7 +140,7 @@ export async function startStaticServer(mounts: Mount[], options: ServerOptions 
       // no _headers: the app's answers carry no headers of their own
     }
   }
-  const appHeaders = (urlPath: string): Record<string, string> => Object.fromEntries(headersFor(rules, urlPath).entries());
+  const appHeaders = (urlPath: string, status: number): Record<string, string> => Object.fromEntries(servedHeadersFor(rules, urlPath, status).entries());
   const server: Server = createServer((req, res) => {
     const urlPath = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
     void (async () => {
@@ -140,7 +153,7 @@ export async function startStaticServer(mounts: Mount[], options: ServerOptions 
       const hit = await resolve(normalized, urlPath);
       if (!hit) {
         if (options.notFoundFile) {
-          res.writeHead(404, { ...appHeaders(urlPath), 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+          res.writeHead(404, { ...appHeaders(urlPath, 404), 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
           res.end(await readFile(options.notFoundFile));
           return;
         }
@@ -150,7 +163,7 @@ export async function startStaticServer(mounts: Mount[], options: ServerOptions 
       }
       const body = await readFile(hit.file);
       res.writeHead(200, {
-        ...(hit.mount.prefix === '/' ? appHeaders(urlPath) : {}),
+        ...(hit.mount.prefix === '/' ? appHeaders(urlPath, 200) : {}),
         'content-type': TYPES[extname(hit.file).toLowerCase()] ?? 'application/octet-stream',
         'cache-control': 'no-store',
       });

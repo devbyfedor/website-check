@@ -2,8 +2,15 @@
 // Static Assets sends (the API Worker sends its own, worker/src/api/router.ts). Every page gets the security headers of
 // the site (worker/src/api/site-headers.ts) and a Content-Security-Policy of its own, with the SHA-256 of each inline
 // script of Next.js and of each inline style of its HTML (`'unsafe-hashes'` for style attributes); no `unsafe-inline`
-// and no `unsafe-eval`. The rule `/*` holds the headers of every path and the CSP of 404.html (Workers serve it for an
-// unknown path); the rule of a page removes that CSP (`! Content-Security-Policy`) and sets its own.
+// and no `unsafe-eval`.
+//
+// Session C10a: no rule removes a header (`!`), and no header is set by two rules for the same path. Before, `/*` held the
+// CSP of 404.html and the rule of each page removed it and set its own; on Cloudflare the removal did not work for `/`, so
+// the home page had two CSPs and its inline scripts were blocked (docs/measurements/c10.md). Now `/*` holds only the headers
+// that are the same on every answer (`SHARED_HEADERS`); the rule of each page sets its own CSP and Referrer-Policy; the
+// files of the build and the icons, which the assets serve without the Worker, get the CSP and the Referrer-Policy of
+// 404.html from rules of their own; and an answer no rule gives a CSP (an unknown address with the 404 page, the data
+// files `*.txt`) gets them from the API Worker, which runs first for every such path (`handleFetch`, worker/src/app.ts).
 //
 // Limits of Workers Static Assets (wrangler 4, `parseHeaders`): at most 100 rules, at most 2,000 characters per line;
 // a longer line is dropped without a word. The production build fails above either limit; the example build (never
@@ -11,7 +18,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { pageCsp, SITE_HEADERS } from '../../worker/src/api/site-headers.ts';
+import { pageCsp, SHARED_HEADERS, SITE_HEADERS } from '../../worker/src/api/site-headers.ts';
 
 export const MAX_RULES = 100;
 export const MAX_LINE = 2000;
@@ -75,10 +82,42 @@ export function routesOf(file: string): string[] {
  */
 const PAGE_HEADERS: Record<string, readonly string[]> = {
   '/pruefung': ['X-Robots-Tag: noindex, nofollow'],
-  '/bericht': ['X-Robots-Tag: noindex, nofollow', '! Referrer-Policy', 'Referrer-Policy: no-referrer'],
+  '/bericht': ['X-Robots-Tag: noindex, nofollow', 'Referrer-Policy: no-referrer'],
   // Session C7 (Fedor's answer 1 of C5): the lead form, reached from a report with its id in the address.
   '/anfrage': ['X-Robots-Tag: noindex, nofollow'],
 };
+
+/** Session C10a: the files of the build and the icons, served by the assets without the Worker (`run_worker_first`). */
+export const DIRECT_PATHS: readonly string[] = ['/_next/*', '/favicon.ico', '/icon.svg'];
+
+/**
+ * Session C10a: the problems of a `_headers` text that Cloudflare would not apply as written: a rule that removes a header
+ * (`!`), and a header that two rules set for the same path (Cloudflare joins the values with a comma: two CSPs are two
+ * policies, and a browser enforces both). `paths`: the addresses to try against every rule (pages, unknown addresses).
+ */
+export function headerRuleProblems(text: string, paths: readonly string[]): string[] {
+  const problems: string[] = [];
+  const rules: { path: string; names: string[] }[] = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (line === '' || line.startsWith('#')) continue;
+    if (line.startsWith('/')) rules.push({ path: line, names: [] });
+    else if (line.startsWith('!')) problems.push(`the rule ${rules.at(-1)?.path ?? '?'} removes a header (${line}): Cloudflare does not do that for every path`);
+    else rules.at(-1)?.names.push(line.slice(0, line.indexOf(':')).trim().toLowerCase());
+  }
+  const matches = (pattern: string, path: string) => new RegExp(`^${pattern.split('*').map((p) => p.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(path);
+  for (const path of paths) {
+    const seen = new Map<string, string>();
+    for (const rule of rules.filter((r) => matches(r.path, path))) {
+      for (const name of rule.names) {
+        const first = seen.get(name);
+        if (first !== undefined) problems.push(`${path}: ${name} from the rules ${first} and ${rule.path}`);
+        else seen.set(name, rule.path);
+      }
+    }
+  }
+  return problems;
+}
 
 export interface HeadersResult {
   file: string;
@@ -96,21 +135,31 @@ export async function writeHeaders(outDir: string): Promise<HeadersResult> {
   }
   files.sort();
   const notFound = files.find((f) => f === '404.html');
-  if (notFound === undefined) throw new Error('web/out/404.html is missing: the rule /* needs its CSP');
+  if (notFound === undefined) throw new Error('web/out/404.html is missing: the files of the build and the 404 answers need its CSP');
+  const referrer = SITE_HEADERS['Referrer-Policy'];
+  const notFoundCsp = pageCsp(inlineHashes(await readFile(join(outDir, notFound), 'utf8')));
   const lines: string[] = [
-    '# Written by web/scripts/security-headers.ts after `next build` (session B5 part 2): do not edit, build again.',
-    '# Every path: the security headers of the site and the CSP of 404.html; every page: its own CSP with the hashes',
-    '# of its inline scripts and styles (no unsafe-inline, no unsafe-eval).',
+    '# Written by web/scripts/security-headers.ts after `next build` (session B5 part 2, C10a): do not edit, build again.',
+    '# Every path: the headers that are the same everywhere. Every page: its own CSP (the hashes of its inline scripts and',
+    '# styles; no unsafe-inline, no unsafe-eval) and its Referrer-Policy. No rule removes a header, and no header comes',
+    '# from two rules. The files of the build and the icons: the CSP of 404.html; other answers without a CSP get it from',
+    '# the API Worker (worker/src/app.ts).',
     '/*',
-    ...Object.entries(SITE_HEADERS).map(([k, v]) => `  ${k}: ${v}`),
-    `  Content-Security-Policy: ${pageCsp(inlineHashes(await readFile(join(outDir, notFound), 'utf8')))}`,
+    ...Object.entries(SHARED_HEADERS).map(([k, v]) => `  ${k}: ${v}`),
   ];
   let rules = 1;
+  for (const path of DIRECT_PATHS) {
+    lines.push(path, `  Referrer-Policy: ${referrer}`, `  Content-Security-Policy: ${notFoundCsp}`);
+    rules += 1;
+  }
+  const routes: string[] = [];
   for (const file of files) {
     const csp = pageCsp(inlineHashes(await readFile(join(outDir, file), 'utf8')));
     for (const route of routesOf(file)) {
       const extra = PAGE_HEADERS[route.replace(/\.html$/, '')] ?? [];
-      lines.push(route, ...extra.map((l) => `  ${l}`), '  ! Content-Security-Policy', `  Content-Security-Policy: ${csp}`);
+      const own = extra.some((l) => l.startsWith('Referrer-Policy:')) ? [] : [`Referrer-Policy: ${referrer}`];
+      lines.push(route, ...[...extra, ...own].map((l) => `  ${l}`), `  Content-Security-Policy: ${csp}`);
+      routes.push(route);
       rules += 1;
     }
   }
@@ -121,5 +170,6 @@ export async function writeHeaders(outDir: string): Promise<HeadersResult> {
   const problems: string[] = [];
   if (rules > MAX_RULES) problems.push(`${rules} rules, Workers Static Assets reads at most ${MAX_RULES}`);
   if (longest > MAX_LINE) problems.push(`a line of ${longest} characters, Workers Static Assets drops lines over ${MAX_LINE}`);
+  problems.push(...headerRuleProblems(text, [...routes, '/_next/static/x.js', '/favicon.ico', '/icon.svg', '/c10a-unbekannt', '/index.txt']));
   return { file: target, pages: files.length, rules, longest, problems };
 }

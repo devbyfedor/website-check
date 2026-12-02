@@ -92,8 +92,9 @@ try {
   for (const [k, v] of pageHeaders) if (v === null) problems.push(`the home page has no ${k}`);
   if ((home.headers.get('content-security-policy') ?? '').includes(',')) problems.push('the home page has two CSPs (the rule /* and its own)');
   // Session C6: an unknown address, also below a folder, answers the German 404 page with status 404 (Workers Static
-  // Assets, `not_found_handling: "404-page"`) and the headers of the rule /*, whose CSP allows exactly the inline scripts
-  // and styles of that page; the links of the header lead to the pages of C6.
+  // Assets, `not_found_handling: "404-page"`) and the headers of the rule /*, and (since C10a, from the API Worker) the CSP
+  // of the 404 page, which allows exactly the inline scripts and styles of that page; the links of the header lead to the
+  // pages of C6.
   for (const path of ['/gibt-es-nicht', '/ordner/gibt-es-nicht']) {
     const missing = await fetch(`${site.origin}${path}`);
     const html = await missing.text();

@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { checkCsp, checkHsts, checkPermissionsPolicy, checkReferrerPolicy, checkXcto } from '@website-check/scanner';
 import { pageCsp, PERMISSIONS_POLICY, SITE_HEADERS } from '../../worker/src/api/site-headers';
-import { inlineHashes, MAX_LINE, routesOf, writeHeaders } from '../scripts/security-headers';
-import { headersFor, parseHeaderRules } from '../scripts/static-server';
+import { headerRuleProblems, inlineHashes, MAX_LINE, routesOf, writeHeaders } from '../scripts/security-headers';
+import { headersFor, parseHeaderRules, servedHeadersFor } from '../scripts/static-server';
 
 // Session B5 part 2: the security headers of our own pages (web/scripts/security-headers.ts writes web/out/_headers
 // after the build; web/scripts/static-server.ts applies it in every check the way Workers Static Assets does).
@@ -60,9 +60,23 @@ describe('the _headers file', () => {
       expect(home.get('content-security-policy')).toBe(pageCsp(inlineHashes('<script>home()</script>')));
       expect(home.get('strict-transport-security')).toBe(SITE_HEADERS['Strict-Transport-Security']);
       expect(home.get('x-frame-options')).toBe('DENY');
-      const unknown = headersFor(rules, '/gibt-es-nicht');
+      // Session C10a: an unknown address gets no CSP from the rules (no rule removes a header any more); the API Worker
+      // gives it the one of the 404 page, as servedHeadersFor does for the checks.
+      expect(headersFor(rules, '/gibt-es-nicht').has('content-security-policy')).toBe(false);
+      const unknown = servedHeadersFor(rules, '/gibt-es-nicht', 404);
       expect(unknown.get('content-security-policy')).toContain(sha('nf()'));
       expect(unknown.get('content-security-policy')).toContain("'unsafe-hashes'");
+      expect(unknown.get('referrer-policy')).toBe(SITE_HEADERS['Referrer-Policy']);
+      expect(unknown.get('strict-transport-security')).toBe(SITE_HEADERS['Strict-Transport-Security']);
+      expect(servedHeadersFor(rules, '/index.txt', 200).get('content-security-policy')).toBe(unknown.get('content-security-policy'));
+      expect(servedHeadersFor(rules, '/index.html', 307).has('content-security-policy')).toBe(true);
+      expect(servedHeadersFor(rules, '/alt.html', 307).has('content-security-policy')).toBe(false);
+      // The files of the build and the icons come from the assets without the Worker: rules of their own.
+      for (const path of ['/_next/static/chunks/a.js', '/favicon.ico', '/icon.svg']) {
+        const direct = headersFor(rules, path);
+        expect(direct.get('content-security-policy'), path).toBe(unknown.get('content-security-policy'));
+        expect(direct.get('referrer-policy'), path).toBe(SITE_HEADERS['Referrer-Policy']);
+      }
       const report = headersFor(rules, '/bericht');
       expect(report.get('referrer-policy')).toBe('no-referrer');
       expect(report.get('x-robots-tag')).toBe('noindex, nofollow');
@@ -75,9 +89,29 @@ describe('the _headers file', () => {
         expect(lead.get('content-security-policy')).toBe(pageCsp(inlineHashes('<script>lead()</script>')));
       }
       expect(home.has('x-robots-tag')).toBe(false);
+      // Session C10a: one value of each header on every path, never a removal.
+      const text = await readFile(join(dir, '_headers'), 'utf8');
+      expect(text.split('\n').filter((l) => l.trim().startsWith('!'))).toEqual([]);
+      for (const path of ['/', '/index.html', '/bericht', '/bericht.html', '/anfrage', '/404', '/gibt-es-nicht', '/_next/x.js', '/favicon.ico']) {
+        for (const status of [200, 404]) {
+          const h = servedHeadersFor(rules, path, status);
+          for (const [name, value] of h) expect(value.includes(', ') && name !== 'permissions-policy' && name !== 'x-robots-tag', `${path} ${name}: ${value}`).toBe(false);
+        }
+      }
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  it('C10a: names a removal and a header that two rules set for one path, the mistake of the home page on Cloudflare', () => {
+    const before = '/*\n  Referrer-Policy: a\n  Content-Security-Policy: nf\n/\n  ! Content-Security-Policy\n  Content-Security-Policy: home\n/bericht\n  Referrer-Policy: no-referrer\n';
+    expect(headerRuleProblems(before, ['/', '/bericht', '/x'])).toEqual([
+      'the rule / removes a header (! Content-Security-Policy): Cloudflare does not do that for every path',
+      '/: content-security-policy from the rules /* and /',
+      '/bericht: referrer-policy from the rules /* and /bericht',
+    ]);
+    const after = '/*\n  X-Frame-Options: DENY\n/_next/*\n  Content-Security-Policy: nf\n/\n  Content-Security-Policy: home\n';
+    expect(headerRuleProblems(after, ['/', '/_next/a.js', '/x'])).toEqual([]);
   });
 
   it('counts with our own scanner: CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, and HSTS over HTTPS', () => {
