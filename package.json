@@ -14,7 +14,7 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "vitest run --config scanner/vitest.integration.config.ts && vitest run --config worker/vitest.integration.config.ts",
+    "test:integration": "vitest run --config scanner/vitest.integration.config.ts && vitest run --config worker/vitest.integration.config.ts && vitest run --config web/vitest.integration.config.ts",
     "typecheck": "tsc -p scanner && tsc -p worker && npm run typecheck --workspace web",
     "scan:local": "node scanner/src/local/run-sites.ts",
     "explain": "node scanner/src/local/explain.ts",
@@ -41,7 +41,8 @@
     "d1:set-id": "node web/scripts/d1-set-id.ts",
     "secrets:put": "node web/scripts/secrets-put.ts",
     "deploy": "node web/scripts/deploy.ts",
-    "smoke": "node web/scripts/smoke.ts"
+    "smoke": "node web/scripts/smoke.ts",
+    "smoke:browser": "node web/scripts/smoke-browser.ts"
   },
   "devDependencies": {
     "@pa11y/html_codesniffer": "2.6.0",

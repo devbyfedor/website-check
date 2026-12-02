@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { pageCsp } from '../../worker/src/api/site-headers.ts';
 import { PUBLIC_ORIGIN } from '../scripts/deploy-config.ts';
-import { FIVE_HEADERS, smoke, SMOKE_PAGES, SMOKE_UNKNOWN, type Fetch } from '../scripts/smoke.ts';
+import { cspCheck, cspPolicies, FIVE_HEADERS, smoke, SMOKE_PAGES, SMOKE_UNKNOWN, type Fetch } from '../scripts/smoke.ts';
 
 /**
  * Session C9, step 6 of the session message: `npm run smoke` after the deploy. Pages, the five headers, the redirect to
@@ -76,6 +78,30 @@ describe('npm run smoke (C9, step 6)', () => {
     const result = await smoke('http://127.0.0.1:8787', site.fetch);
     expect(result.problems).toEqual([]);
     expect(result.lines).toContain('http:// → https://: not checked (a local http:// address)');
+  });
+
+  it('C10a: names a page with two CSP policies (the home page on Cloudflare in C10) and inline code outside its CSP', async () => {
+    const sha = (s: string) => `sha256-${createHash('sha256').update(s, 'utf8').digest('base64')}`;
+    const page = '<!DOCTYPE html><html lang="de"><head><script>start()</script></head><body><p style="margin:0">Seite</p></body></html>';
+    const own = pageCsp({ scripts: [sha('start()')], styles: [], attributes: [sha('margin:0')] });
+    const other = pageCsp({ scripts: [sha('nf()')], styles: [], attributes: [] });
+    const site = fakeSite((u) => {
+      if (u.protocol !== 'https:') return undefined;
+      if (u.pathname === '/') return new Response(page, { headers: { ...HEADERS, 'content-security-policy': `${own}, ${other}` } });
+      if (u.pathname === '/bfsg') return new Response(page, { headers: { ...HEADERS, 'content-security-policy': other } });
+      if (u.pathname === '/methode') return new Response(page, { headers: { ...HEADERS, 'content-security-policy': own } });
+      return undefined;
+    });
+    const result = await smoke(PUBLIC_ORIGIN, site.fetch);
+    expect(result.problems).toEqual(['/: 2 CSP policies, expected exactly 1; 2 of 2 inline hashes outside CSP policy 2', '/bfsg: 2 of 2 inline hashes outside CSP policy 1']);
+    expect(result.lines).toContain('/methode: HTTP 200, German HTML, 5 of 5 headers, 1 CSP with all 2 inline hashes');
+  });
+
+  it('C10a: counts the policies of a CSP header', () => {
+    expect(cspPolicies(null)).toEqual([]);
+    expect(cspPolicies("default-src 'none'; script-src 'self'")).toHaveLength(1);
+    expect(cspPolicies("default-src 'none', script-src 'self' 'sha256-a'")).toHaveLength(2);
+    expect(cspCheck("script-src 'self'", '<p>keine Inline-Skripte</p>')).toEqual({ problems: [], inline: 0 });
   });
 
   it('every page of the site is in the list', async () => {

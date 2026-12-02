@@ -3,6 +3,9 @@
 //   - every page answers 200 with HTML in German, and an unknown address the German 404 page with status 404;
 //   - each of them carries the five security headers (Strict-Transport-Security, Content-Security-Policy,
 //     X-Content-Type-Options, Referrer-Policy, Permissions-Policy);
+//   - session C10a: each of them has exactly one CSP policy, and it names every inline script and style of the page by
+//     its hash (on Cloudflare the home page had two in C10, and its scripts did not run); a browser sees the rest
+//     (`npm run smoke:browser`, web/scripts/smoke-browser.ts);
 //   - http:// is redirected to https:// (not checked for a local http:// address);
 //   - GET /api/challenge answers 200 with an ALTCHA challenge (the scan Worker has its key) and is not cached.
 //
@@ -10,6 +13,7 @@
 //   npm run smoke -- --base http://127.0.0.1:8787  another one (`npm run dev:local`)
 import { pathToFileURL } from 'node:url';
 import { PUBLIC_ORIGIN } from './deploy-config.ts';
+import { inlineHashes } from './security-headers.ts';
 
 /** The pages of the site (web/app), by their addresses. */
 export const SMOKE_PAGES: readonly string[] = ['/', '/bfsg', '/methode', '/agenturen', '/impressum', '/datenschutz', '/barrierefreiheit', '/anfrage', '/pruefung', '/bericht'];
@@ -20,6 +24,31 @@ export const SMOKE_UNKNOWN = '/c9-smoke-unbekannt';
 export const FIVE_HEADERS: readonly string[] = ['strict-transport-security', 'content-security-policy', 'x-content-type-options', 'referrer-policy', 'permissions-policy'];
 
 export type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
+
+/**
+ * Session C10a: the policies of a CSP header. Two headers (or two rules of `_headers`) arrive joined by a comma, and a
+ * browser enforces each policy: an inline script runs only if every one allows it. A policy itself holds no comma.
+ */
+export function cspPolicies(value: string | null): string[] {
+  return (value ?? '').split(',').map((p) => p.trim()).filter((p) => p !== '');
+}
+
+/**
+ * Session C10a: what `npm run smoke` says about the CSP of a page: exactly one policy, and every inline script, style
+ * element and style attribute of the HTML (`inlineHashes`, the same reading as the build) is named in it by its hash.
+ */
+export function cspCheck(value: string | null, html: string): { problems: string[]; inline: number } {
+  const policies = cspPolicies(value);
+  const hashes = inlineHashes(html);
+  const wanted = [...hashes.scripts, ...hashes.styles, ...hashes.attributes];
+  const problems: string[] = [];
+  if (policies.length !== 1) problems.push(`${policies.length} CSP policies, expected exactly 1`);
+  for (const [i, policy] of policies.entries()) {
+    const outside = wanted.filter((h) => !policy.includes(`'${h}'`));
+    if (outside.length > 0) problems.push(`${outside.length} of ${wanted.length} inline hashes outside CSP policy ${i + 1}`);
+  }
+  return { problems, inline: wanted.length };
+}
 
 export interface SmokeResult {
   lines: string[];
@@ -49,8 +78,11 @@ export async function smoke(base: string, fetchFn: Fetch = fetch): Promise<Smoke
     if (!type.startsWith('text/html')) own.push(`content-type ${type || 'none'}`);
     if (!german) own.push('no <html lang="de">');
     if (missing.length > 0) own.push(`without ${missing.join(', ')}`);
+    // Session C10a: exactly one CSP, and it allows every inline script and style of the page (C10: two on the home page).
+    const csp = cspCheck(response.headers.get('content-security-policy'), text);
+    if (response.headers.has('content-security-policy')) own.push(...csp.problems);
     if (own.length > 0) problems.push(`${path}: ${own.join('; ')}`);
-    else lines.push(`${path}: HTTP ${response.status}, German HTML, 5 of 5 headers`);
+    else lines.push(`${path}: HTTP ${response.status}, German HTML, 5 of 5 headers, 1 CSP with all ${csp.inline} inline hashes`);
   };
 
   for (const path of SMOKE_PAGES) await page(path, 200);
