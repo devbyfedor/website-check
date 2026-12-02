@@ -50,7 +50,7 @@
     {
       "binding": "DB",
       "database_name": "website-check",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "72976a51-de14-49ab-9c4e-a58e5a7ad248",
       "migrations_dir": "migrations"
     }
   ]
