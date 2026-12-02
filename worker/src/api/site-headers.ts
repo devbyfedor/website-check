@@ -10,14 +10,18 @@ export const HSTS = 'max-age=63072000; includeSubDomains';
 /**
  * Every feature the site does not use is off; the copy buttons of the report write to the clipboard of our own page.
  * Only features that Chromium 159 knows: an unknown one logs a warning in the console ("Unrecognized feature"), so the
- * Privacy Sandbox features (attribution-reporting, browsing-topics, join-ad-interest-group, private-aggregation,
- * run-ad-auction, shared-storage, shared-storage-select-url), interest-cohort, ambient-light-sensor and smart-card are
- * left out; a browser that does not know a feature does not offer it either.
+ * Privacy Sandbox features (attribution-reporting, join-ad-interest-group, private-aggregation, run-ad-auction,
+ * shared-storage, shared-storage-select-url), ambient-light-sensor and smart-card are left out; a browser that does not
+ * know a feature does not offer it either. Session C10a (Fedor's answer 3): browsing-topics, interest-cohort and the five
+ * features of Chrome's built-in AI (language-detector, language-model, on-device-speech-recognition, summarizer,
+ * translator) are off too, all known to Chrome stable 158 (C10, `docs/measurements/c10.md`); the Client Hints (`ch-*`)
+ * and the other features Chrome knows stay at their default.
  */
 export const PERMISSIONS_FEATURES_OFF = [
   'accelerometer',
   'autoplay',
   'bluetooth',
+  'browsing-topics',
   'camera',
   'captured-surface-control',
   'clipboard-read',
@@ -34,11 +38,15 @@ export const PERMISSIONS_FEATURES_OFF = [
   'hid',
   'identity-credentials-get',
   'idle-detection',
+  'interest-cohort',
   'keyboard-map',
+  'language-detector',
+  'language-model',
   'local-fonts',
   'magnetometer',
   'microphone',
   'midi',
+  'on-device-speech-recognition',
   'otp-credentials',
   'payment',
   'picture-in-picture',
@@ -50,7 +58,9 @@ export const PERMISSIONS_FEATURES_OFF = [
   'serial',
   'speaker-selection',
   'storage-access',
+  'summarizer',
   'sync-xhr',
+  'translator',
   'unload',
   'usb',
   'web-share',
