@@ -18,6 +18,13 @@
 //   node web/scripts/redirect-lab.ts view --base <origin> [--out <file>]
 //       one view of each page in Chromium (a fresh context each): every request to our host, and which of them run the
 //       Worker by the rules of `worker/wrangler.jsonc`
+//   node web/scripts/redirect-lab.ts flow --base <https origin> --target <address> [--out <file>]
+//       session C10a: the home page in Chrome stable as a visitor uses it (React, the layer buttons, "Website prüfen" with
+//       the address, the scan screen up to "Bericht öffnen", the report), with the lab token on every request; starts
+//       one check of the address (only our own fixtures and our own site)
+//   node web/scripts/redirect-lab.ts limits --base <https origin> [--out <file>]
+//       session C10a: Browser Run's sessions of the lab account with their seconds (`/lab/limits`, behind the token)
+//   (session C10a: `cpu` and `cpu-summary` write and read the folder `--dir`, default local/c9a)
 //
 // The lab token is read from worker/.dev.vars when it is there and never printed or saved.
 import { createHash } from 'node:crypto';
@@ -183,7 +190,7 @@ async function httpCheck(origin: string): Promise<{ lines: string[]; problems: s
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** One CPU round: pages over https:// and http://, each request with its label. The first is the first of the instance. */
-async function cpuRound(origin: string, run: string, preWaitS: number, postWaitS: number, gapMs: number): Promise<void> {
+async function cpuRound(origin: string, run: string, preWaitS: number, postWaitS: number, gapMs: number, dir = 'local/c9a'): Promise<void> {
   const https = new URL(origin);
   const http = `http://${https.host}`;
   const plan: { base: string; method: string; path: string; kind: string }[] = [];
@@ -220,10 +227,10 @@ async function cpuRound(origin: string, run: string, preWaitS: number, postWaitS
     console.log(`${label}: HTTP ${response.status} isolate ${calls.at(-1)?.isolate ?? '-'} #${calls.at(-1)?.served ?? '-'} ${Date.now() - at} ms`);
     await sleep(gapMs);
   }
-  const out = resolve(ROOT, 'local', 'c9a', run);
+  const out = resolve(ROOT, dir, run);
   await mkdir(out, { recursive: true });
   await writeFile(resolve(out, 'calls.json'), `${JSON.stringify(calls, null, 2)}\n`);
-  console.log(`saved local/c9a/${run}/calls.json (${calls.length} requests); waiting ${postWaitS} s for the tail`);
+  console.log(`saved ${dir}/${run}/calls.json (${calls.length} requests); waiting ${postWaitS} s for the tail`);
   await sleep(postWaitS * 1000);
 }
 
@@ -310,6 +317,122 @@ async function view(origin: string): Promise<Record<string, unknown>> {
   return { origin: new URL(origin).protocol, rules: config.assets.run_worker_first, pages };
 }
 
+/**
+ * Session C10a: the home page of the lab in Chrome stable as a visitor uses it. React has started (the form's submit
+ * handler), the four layer buttons switch in turn, "Website prüfen" with `target` starts a check (the ALTCHA challenge
+ * solved in the page), the scan screen reaches "Bericht öffnen", and the report opens with its last sentence. The lab
+ * keeps a start behind its token, so the token goes with every request (it is read from worker/.dev.vars and never
+ * printed); every request to another host is refused and counted. CSP violations, errors of the page and
+ * Permissions-Policy warnings are collected on every page of the way.
+ */
+async function flow(origin: string, target: string): Promise<Record<string, unknown>> {
+  const token = await labToken();
+  const local = new URL(origin).hostname === '127.0.0.1';
+  if (token === null && !local) throw new Error('no LAB_TOKEN in worker/.dev.vars (npm run secrets:put -- --lab)');
+  const { chromium } = await import('playwright');
+  const { classify, listen, reactOf } = await import('./smoke-browser.ts');
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const steps: { step: string; ok: boolean; at: number; detail?: string }[] = [];
+  const started = Date.now();
+  const step = (name: string, ok: boolean, detail?: string) => {
+    steps.push({ step: name, ok, at: Date.now() - started, ...(detail !== undefined ? { detail } : {}) });
+    console.log(`  ${ok ? 'ok' : '!!'}  ${name}${detail !== undefined ? `: ${detail}` : ''} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
+  };
+  const foreign: string[] = [];
+  const messages: Awaited<Parameters<typeof listen>[1]> = [];
+  let scanId: string | null = null;
+  try {
+    const context = await browser.newContext({ locale: 'de-DE', timezoneId: 'Europe/Berlin', viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+    if (token !== null) await context.setExtraHTTPHeaders({ authorization: `Bearer ${token}` });
+    await context.route('**/*', async (route) => {
+      const url = route.request().url();
+      if (new URL(url).origin === origin) await route.continue();
+      else {
+        foreign.push(url.slice(0, 200));
+        await route.abort('blockedbyclient');
+      }
+    });
+    await context.addInitScript(() => {
+      const w = window as unknown as { __wcCsp?: string[] };
+      w.__wcCsp ??= [];
+      document.addEventListener('securitypolicyviolation', (e) => w.__wcCsp?.push(`${e.effectiveDirective} ${e.blockedURI || 'inline'}`));
+    });
+    const page = await context.newPage();
+    await listen(await context.newCDPSession(page), messages);
+    const violations: string[] = [];
+    const collect = async () => violations.push(...(await page.evaluate(() => (window as unknown as { __wcCsp?: string[] }).__wcCsp ?? []).catch(() => [])));
+    await page.goto(`${origin}/`, { waitUntil: 'networkidle', timeout: 30_000 });
+    const react = await reactOf(page);
+    step('home: React started (the submit handler of the form)', react.started);
+    const pressed: string[] = [];
+    for (const n of [2, 3, 4, 1]) {
+      await page.locator('button[aria-pressed]').nth(n - 1).click();
+      await page.waitForTimeout(400);
+      pressed.push(await page.evaluate(() => Array.from(document.querySelectorAll('button[aria-pressed]'), (b) => (b.getAttribute('aria-pressed') === 'true' ? '1' : '0')).join('')));
+    }
+    step('home: the four layer buttons switch', pressed.join(' ') === '0100 0010 0001 1000', pressed.join(' '));
+    await collect();
+    await page.locator('input[name="url"]').fill(target);
+    await page.getByRole('button', { name: 'Website prüfen' }).click();
+    await page.waitForURL(/\/pruefung\?id=/, { timeout: 30_000 });
+    scanId = new URL(page.url()).searchParams.get('id');
+    step('"Website prüfen" started a check: the scan screen', scanId !== null, `id of ${scanId?.length ?? 0} characters`);
+    const open = page.getByRole('link', { name: /Bericht öffnen/ });
+    await open.waitFor({ state: 'visible', timeout: 120_000 });
+    const status = ((await page.locator('[role="status"]').allInnerTexts().catch(() => [])) as string[]).join(' | ').replace(/\s+/g, ' ').slice(0, 300);
+    step('the scan screen reached "Bericht öffnen"', true, status);
+    await collect();
+    await open.click();
+    await page.waitForURL(/\/bericht\?id=/, { timeout: 30_000 });
+    await page.getByText('Automatische Schnellprüfung. Keine Rechtsberatung und kein vollständiges Audit.').first().waitFor({ state: 'visible', timeout: 30_000 });
+    step('the report opened with its last sentence', true, (await page.locator('h1').first().innerText().catch(() => '')).slice(0, 120));
+    await page.waitForTimeout(1_000);
+    await collect();
+    await context.close();
+    const sorted = messages.map((m) => ({ ...m, kind: classify(m, { url: '', status: 200 }) }));
+    const count = (kind: string) => sorted.filter((m) => m.kind === kind).length;
+    const cspIssues = sorted.filter((m) => m.kind === 'csp' && m.source === 'issue').length;
+    const csp = Math.max(violations.length, cspIssues, count('csp') - cspIssues);
+    step('0 CSP violations on the way', csp === 0, `${csp}`);
+    step('0 errors of the page on the way', count('error') === 0, `${count('error')}${count('error') > 0 ? `: ${sorted.filter((m) => m.kind === 'error').map((m) => m.text.slice(0, 100)).join(' | ')}` : ''}`);
+    step('0 Permissions-Policy warnings on the way', count('permissions-policy') === 0, `${count('permissions-policy')}`);
+    step('0 requests to other hosts', foreign.length === 0, `${foreign.length}`);
+  } catch (error) {
+    step('the way broke off', false, (error as Error).message.split('\n')[0]);
+  } finally {
+    await browser.close();
+  }
+  let report: Record<string, unknown> | null = null;
+  if (scanId !== null) {
+    const answer = await fetch(`${origin}/api/scans/${scanId}/report`, { signal: AbortSignal.timeout(20_000) });
+    const json = (await answer.json().catch(() => null)) as { report?: Record<string, unknown> } | Record<string, unknown> | null;
+    const r = (json !== null && 'report' in json ? json.report : json) as Record<string, unknown> | null;
+    const security = (r?.['security'] ?? null) as { https?: string; httpRedirect?: string; headersPresent?: number; headersTotal?: number } | null;
+    report = r === null ? null : {
+      state: r['state'] ?? null,
+      mode: (r['scan'] as { mode?: string } | undefined)?.mode ?? null,
+      counts: r['counts'] ?? null,
+      https: security?.https ?? null,
+      redirect: security?.httpRedirect ?? null,
+      headers: security === null ? null : `${security.headersPresent} of ${security.headersTotal}`,
+      findings: ((r['findings'] as { kind: string; textId: string }[] | undefined) ?? []).map((f) => `${f.kind} ${f.textId}`),
+    };
+    console.log(`report: ${JSON.stringify(report)}`);
+  }
+  return { origin, target, steps, foreign, report, passed: steps.every((s) => s.ok) };
+}
+
+/** Session C10a: Browser Run's history of the lab (the lab endpoint `/lab/limits` behind the token): every session with its seconds. */
+async function limits(origin: string): Promise<Record<string, unknown>> {
+  const token = await labToken();
+  if (token === null) throw new Error('no LAB_TOKEN in worker/.dev.vars');
+  const answer = await fetch(`${origin}/lab/limits`, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(20_000) });
+  const json = (await answer.json()) as { history?: { startTime?: number; endTime?: number | null; closeReasonText?: string }[]; limits?: Record<string, unknown> };
+  const history = (json.history ?? []).map((h) => ({ start: h.startTime === undefined ? null : new Date(h.startTime).toISOString(), seconds: h.endTime && h.startTime ? (h.endTime - h.startTime) / 1000 : null, close: h.closeReasonText ?? null }));
+  const total = history.reduce((sum, h) => sum + (h.seconds ?? 0), 0);
+  return { status: answer.status, sessions: history.length, totalSeconds: Math.round(total * 1000) / 1000, open: history.filter((h) => h.seconds === null).length, history, limits: json.limits ?? null };
+}
+
 async function save(file: string | undefined, data: unknown): Promise<void> {
   if (file === undefined) return;
   const path = resolve(ROOT, file);
@@ -320,7 +443,7 @@ async function save(file: string | undefined, data: unknown): Promise<void> {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { base: { type: 'string' }, out: { type: 'string' }, run: { type: 'string' }, dir: { type: 'string', default: 'local/c9a' }, 'pre-wait-s': { type: 'string', default: '15' }, 'post-wait-s': { type: 'string', default: '35' }, 'gap-ms': { type: 'string', default: '0' } },
+    options: { base: { type: 'string' }, out: { type: 'string' }, run: { type: 'string' }, target: { type: 'string' }, dir: { type: 'string', default: 'local/c9a' }, 'pre-wait-s': { type: 'string', default: '15' }, 'post-wait-s': { type: 'string', default: '35' }, 'gap-ms': { type: 'string', default: '0' } },
   });
   const [mode, ...rest] = positionals;
   const base = (values.base ?? '').replace(/\/$/, '');
@@ -345,7 +468,16 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.log(`http://: ${lines.length} as expected, ${problems.length} problems.`);
     process.exit(problems.length === 0 ? 0 : 1);
   } else if (mode === 'cpu' && base !== '' && values.run !== undefined && /^cpu-r\d+$/.test(values.run)) {
-    await cpuRound(base, values.run, Number(values['pre-wait-s']), Number(values['post-wait-s']), Number(values['gap-ms']));
+    await cpuRound(base, values.run, Number(values['pre-wait-s']), Number(values['post-wait-s']), Number(values['gap-ms']), values.dir);
+  } else if (mode === 'flow' && base !== '' && values.target !== undefined && /^https?:\/\//.test(values.target)) {
+    const result = await flow(base, values.target);
+    await save(values.out, result);
+    console.log(result['passed'] === true ? 'Flow passed.' : 'Flow: problems (above).');
+    process.exit(result['passed'] === true ? 0 : 1);
+  } else if (mode === 'limits' && base !== '') {
+    const result = await limits(base);
+    await save(values.out, result);
+    console.log(JSON.stringify(result, null, 1));
   } else if (mode === 'cpu-summary') {
     await cpuSummary(values.dir);
   } else if (mode === 'view' && base !== '') {

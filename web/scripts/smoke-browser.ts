@@ -76,7 +76,8 @@ export function pageProblems(r: PageResult, expectedStatus: number): string[] {
   return problems;
 }
 
-async function listen(cdp: CDPSession, into: BrowserMessage[]): Promise<void> {
+/** Collects the messages of the browser for one page (also used by the lab driver of C10a, redirect-lab.ts `flow`). */
+export async function listen(cdp: CDPSession, into: BrowserMessage[]): Promise<void> {
   cdp.on('Log.entryAdded', (e: { entry: { level: string; text: string; url?: string } }) => into.push({ source: 'log', level: e.entry.level, text: e.entry.text, ...(e.entry.url !== undefined ? { url: e.entry.url } : {}) }));
   cdp.on('Runtime.consoleAPICalled', (e: { type: string; args: { value?: unknown; description?: string }[] }) => {
     const level = e.type === 'error' || e.type === 'assert' ? 'error' : e.type === 'warning' ? 'warning' : 'info';
@@ -92,7 +93,7 @@ async function listen(cdp: CDPSession, into: BrowserMessage[]): Promise<void> {
 }
 
 /** React's keys on the form (React 19 puts its props on every element it hydrated) and its submit handler. */
-async function reactOf(page: Page): Promise<{ started: boolean; layerSwitch: boolean }> {
+export async function reactOf(page: Page): Promise<{ started: boolean; layerSwitch: boolean }> {
   const started = await page.evaluate(() => {
     const form = document.querySelector('form') as (HTMLFormElement & Record<string, unknown>) | null;
     if (form === null) return false;
