@@ -69,8 +69,9 @@ describe('the _headers file', () => {
       expect(unknown.get('referrer-policy')).toBe(SITE_HEADERS['Referrer-Policy']);
       expect(unknown.get('strict-transport-security')).toBe(SITE_HEADERS['Strict-Transport-Security']);
       expect(servedHeadersFor(rules, '/index.txt', 200).get('content-security-policy')).toBe(unknown.get('content-security-policy'));
-      expect(servedHeadersFor(rules, '/index.html', 307).has('content-security-policy')).toBe(true);
-      expect(servedHeadersFor(rules, '/alt.html', 307).has('content-security-policy')).toBe(false);
+      expect(servedHeadersFor(rules, '/index.html', 307).get('content-security-policy')).toBe(home.get('content-security-policy'));
+      expect(servedHeadersFor(rules, '/methode/', 307).get('content-security-policy')).toBe(unknown.get('content-security-policy'));
+      expect(servedHeadersFor(rules, '/alt.html', 304).has('content-security-policy')).toBe(false);
       // The files of the build and the icons come from the assets without the Worker: rules of their own.
       for (const path of ['/_next/static/chunks/a.js', '/favicon.ico', '/icon.svg']) {
         const direct = headersFor(rules, path);

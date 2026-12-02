@@ -77,7 +77,7 @@ export function headersFor(rules: readonly HeaderRule[], path: string): Headers 
 
 /**
  * Session C10a: the headers production sends for a path of our site: the rules of `_headers` (the asset worker) and, for
- * an answer without a CSP of its own (2xx or 404, `needsFallbackHeaders`), the CSP and the Referrer-Policy of the 404 page
+ * an answer without a CSP of its own (2xx, a redirect or 404, never 304; `needsFallbackHeaders`), the CSP and the Referrer-Policy of the 404 page
  * (the API Worker, `servePage` in worker/src/app.ts).
  */
 export function servedHeadersFor(rules: readonly HeaderRule[], path: string, status: number): Headers {

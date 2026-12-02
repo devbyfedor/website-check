@@ -201,7 +201,8 @@ export async function handleFetch(request: Request, env: Env): Promise<Response>
 /**
  * Session C10a: the answer of the assets for a path the Worker runs first for. A page has its own CSP and Referrer-Policy
  * from its rule in `_headers` and is passed on untouched. An answer that no rule gave a CSP (an unknown address with the
- * 404 page, a data file `*.txt` of a page; `needsFallbackHeaders`) gets the CSP and the Referrer-Policy of the 404 page,
+ * 404 page, a data file `*.txt` of a page, a redirect of the assets; never a 304, `needsFallbackHeaders`) gets the CSP and
+ * the Referrer-Policy of the 404 page,
  * read from the assets' own answer to `/404` (one more request to the assets, no request to the internet): before C10a the
  * rule `/*` gave them, together with a CSP that Cloudflare did not remove from the home page (docs/decisions.md).
  */

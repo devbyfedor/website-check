@@ -168,7 +168,7 @@ describe('C10a: an answer of the assets without a CSP gets the CSP and the Refer
       return new Response(status === 304 || request.method === 'HEAD' ? null : 'body', { status, headers: { 'x-frame-options': 'DENY', 'etag': '"e"', ...extra } });
     });
 
-  for (const [status, path] of [[404, '/c10a-unbekannt'], [404, '/unbekannt/tiefer?x=1'], [200, '/index.txt'], [200, '/bfsg/__next.bfsg.__PAGE__.txt']] as const) {
+  for (const [status, path] of [[404, '/c10a-unbekannt'], [404, '/unbekannt/tiefer?x=1'], [200, '/index.txt'], [200, '/bfsg/__next.bfsg.__PAGE__.txt'], [307, '/methode/'], [301, '/alt']] as const) {
     for (const method of ['GET', 'HEAD']) {
       it(`${method} ${path} (${status}): the 404 page's CSP and Referrer-Policy, everything else of the answer kept`, async () => {
         const { binding, asked } = assets(status);
@@ -178,7 +178,7 @@ describe('C10a: an answer of the assets without a CSP gets the CSP and the Refer
         expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
         expect(response.headers.get('etag')).toBe('"e"');
         expect(response.headers.get('x-frame-options')).toBe('DENY');
-        if (method === 'GET') expect(await response.text()).toBe('body');
+        if (method === 'GET' && status !== 304) expect(await response.text()).toBe('body');
         expect(asked.map((r) => `${r.method} ${r.url}`)).toEqual([`${method} https://${HOST}${path}`, `HEAD https://${HOST}/404`]);
       });
     }
@@ -191,8 +191,8 @@ describe('C10a: an answer of the assets without a CSP gets the CSP and the Refer
     expect(response.headers.get('content-security-policy')).toBe(NOT_FOUND_CSP);
   });
 
-  for (const status of [301, 304, 307, 405, 412]) {
-    it(`an answer ${status} without a CSP is passed on untouched (a browser may merge a 304 into the page it keeps)`, async () => {
+  for (const status of [304, 405, 412, 500]) {
+    it(`an answer ${status} without a CSP is passed on untouched (a browser merges a 304 into the page it keeps)`, async () => {
       const { binding, asked } = assets(status);
       const response = await handleFetch(new Request(`https://${HOST}/methode.html`), env(binding));
       expect(response.status).toBe(status);

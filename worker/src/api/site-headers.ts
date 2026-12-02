@@ -95,12 +95,15 @@ export const SHARED_HEADERS: Readonly<Record<string, string>> = Object.fromEntri
 export const FALLBACK_PAGE = '/404';
 
 /**
- * Session C10a: whether an answer of the assets gets the CSP and the Referrer-Policy of the 404 page. Only an answer
- * without a CSP of its own, and only 2xx (the data files `*.txt` of the pages, which no rule names) or 404 (the 404 page of
- * an unknown address): never a redirect or a 304, whose headers a browser may merge into a page it keeps in its cache.
+ * Session C10a: whether an answer of the assets gets the CSP and the Referrer-Policy of the 404 page, as the rule `/*` gave
+ * them before. Only an answer without a CSP of its own, and only 2xx (the data files `*.txt` of the pages, which no rule
+ * names), a redirect of the assets (`/methode/` to `/methode`; its Referrer-Policy applies to the request that follows it)
+ * or 404 (the 404 page of an unknown address); never a 304, whose headers a browser merges into the page it keeps in its
+ * cache, and no other error.
  */
 export function needsFallbackHeaders(status: number, headers: Headers): boolean {
-  return !headers.has('content-security-policy') && ((status >= 200 && status < 300) || status === 404);
+  const redirect = status >= 300 && status < 400 && status !== 304;
+  return !headers.has('content-security-policy') && ((status >= 200 && status < 300) || redirect || status === 404);
 }
 
 /** Session C10a: copies the CSP and the Referrer-Policy of `fallback` (the answer of `/404`) onto `headers` where missing. */
