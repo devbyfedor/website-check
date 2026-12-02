@@ -1,15 +1,15 @@
 {
-  "name": "[PLATZHALTER: Vor- und Nachname]",
-  "street": "[PLATZHALTER: Straße und Hausnummer]",
-  "postalCode": "[PLATZHALTER: Postleitzahl, fünf Ziffern]",
-  "city": "[PLATZHALTER: Ort]",
-  "email": "[PLATZHALTER: E-Mail-Adresse für Anfragen]",
-  "phone": "[PLATZHALTER: Telefonnummer, oder leer lassen]",
-  "vatId": "[PLATZHALTER: USt-IdNr. (DE und 9 Ziffern), oder leer lassen]",
-  "emailProvider": "[PLATZHALTER: Anbieter des E-Mail-Postfachs mit Sitz, in einer Zeile]",
+  "name": "Fedir Shkolnyi",
+  "street": "Ingolstädter Straße 49",
+  "postalCode": "92318",
+  "city": "Neumarkt i.d.OPf.",
+  "email": "fidot111222@gmail.com",
+  "phone": "",
+  "vatId": "",
+  "emailProvider": "Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland",
   "supervisoryAuthority": {
-    "name": "[PLATZHALTER: Name der zuständigen Datenschutz-Aufsichtsbehörde]",
-    "address": "[PLATZHALTER: Anschrift der Behörde in einer Zeile]",
-    "website": "[PLATZHALTER: Internetadresse der Behörde, mit https://]"
+    "name": "Bayerisches Landesamt für Datenschutzaufsicht",
+    "address": "Promenade 18, 91522 Ansbach",
+    "website": "https://www.lda.bayern.de"
   }
 }
