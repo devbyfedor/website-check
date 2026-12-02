@@ -2,8 +2,8 @@
 // of the API Worker in front of it, to check the redirect from http:// on workers.dev before the launch
 // (docs/measurements/c9a.md). The name is the one of the lab API Worker, so `npm run secrets:put -- --lab` puts LAB_TOKEN on
 // it; the lab scan Worker is `wrangler.lab-e2e-scanner.jsonc` (its copy of `npm run d1:set-id -- <id> --lab`). The
-// `assets` block is the one of `wrangler.jsonc` (a unit test compares them); the phase before the fix is a git-ignored copy
-// with `run_worker_first: ["/api/*"]`, no binding and `LAB_PHASE` "before". Deploy with a git-ignored copy
+// `assets` block is the one of `wrangler.jsonc` (a unit test compares them). Session C10a: the phase before the fix is a
+// git-ignored copy whose `assets.directory` is the build of `main` and whose `LAB_PHASE` is "before". Deploy with a git-ignored copy
 // `wrangler.lab-site.local.jsonc` that holds the id of the lab database; deleted at the end of the session:
 //   npx wrangler delete -c worker/wrangler.lab-site.local.jsonc
 {

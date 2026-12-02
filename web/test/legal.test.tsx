@@ -30,6 +30,29 @@ const FILLED: Owner = {
   supervisoryAuthority: { name: 'Landesamt für Datenschutz Musterland', address: 'Amtsweg 1, 12345 Musterstadt', website: 'https://datenschutz.example/' },
 };
 
+/**
+ * Session C10a: the owner file as C4 committed it, every field a placeholder. Fedor has filled in the real file since
+ * (02.12.2026); the tests of the placeholders use this copy, and the tests of the real file hold in either state.
+ */
+const TEMPLATE: Owner = {
+  name: '[PLATZHALTER: Vor- und Nachname]',
+  street: '[PLATZHALTER: Straße und Hausnummer]',
+  postalCode: '[PLATZHALTER: Postleitzahl, fünf Ziffern]',
+  city: '[PLATZHALTER: Ort]',
+  email: '[PLATZHALTER: E-Mail-Adresse für Anfragen]',
+  phone: '[PLATZHALTER: Telefonnummer, oder leer lassen]',
+  vatId: '[PLATZHALTER: USt-IdNr. (DE und 9 Ziffern), oder leer lassen]',
+  emailProvider: '[PLATZHALTER: Anbieter des E-Mail-Postfachs mit Sitz, in einer Zeile]',
+  supervisoryAuthority: {
+    name: '[PLATZHALTER: Name der zuständigen Datenschutz-Aufsichtsbehörde]',
+    address: '[PLATZHALTER: Anschrift der Behörde in einer Zeile]',
+    website: '[PLATZHALTER: Internetadresse der Behörde, mit https://]',
+  },
+};
+
+/** Whether the real owner file still holds a placeholder (C4 to C9a) or is filled in (since 02.12.2026). */
+const OWNER_OPEN = JSON.stringify(OWNER).includes('[PLATZHALTER');
+
 const html = (page: LegalPage, owner: Owner): string => renderToStaticMarkup(<LegalScreen page={page} owner={owner} />);
 
 /** The text of the markup about as the browser's innerText gives it: a line per block and per <br>. */
@@ -85,10 +108,10 @@ describe('the three pages', () => {
   });
 
   it('show a placeholder as it is, never as a link', () => {
-    const m = html(IMPRESSUM, OWNER);
+    const m = html(IMPRESSUM, TEMPLATE);
     expect(m).toContain('[PLATZHALTER: Vor- und Nachname]');
     expect(m).not.toContain('href="mailto:');
-    expect(html(DATENSCHUTZ, OWNER)).not.toMatch(/href="\[PLATZHALTER/);
+    expect(html(DATENSCHUTZ, TEMPLATE)).not.toMatch(/href="\[PLATZHALTER/);
   });
 
   it('our own scanner finds the fields of the filled Impressum and the three links of the footer as certain', () => {
@@ -107,9 +130,16 @@ describe('the three pages', () => {
 });
 
 describe('the owner file', () => {
-  it('holds placeholders until Fedor fills it in: every field, the two optional ones too', () => {
-    expect(ownerWarnings(OWNER)).toEqual([]);
-    expect(ownerProblems(OWNER)).toEqual([
+  it('the file in the repository: every field a placeholder, or filled in without a problem (Fedor, 02.12.2026)', () => {
+    const problems = ownerProblems(OWNER);
+    if (OWNER_OPEN) expect(problems.length).toBeGreaterThan(0);
+    else expect(problems).toEqual([]);
+    expect(problems.filter((p) => !p.includes(': placeholder ['))).toEqual([]);
+  });
+
+  it('the template holds placeholders until Fedor fills it in: every field, the two optional ones too', () => {
+    expect(ownerWarnings(TEMPLATE)).toEqual([]);
+    expect(ownerProblems(TEMPLATE)).toEqual([
       'name: placeholder [PLATZHALTER: Vor- und Nachname]',
       'street: placeholder [PLATZHALTER: Straße und Hausnummer]',
       'postalCode: placeholder [PLATZHALTER: Postleitzahl, fünf Ziffern]',
@@ -200,11 +230,11 @@ describe('the production build fails while a placeholder is left (web/scripts/ne
     expect(rc.problems[0]).toMatch(/^web\/content\/owner\.json: /);
   });
 
-  it('in the repository today: only the eleven fields of the owner file (the channel of the lead notifications is written since C5)', async () => {
+  it('in the repository today: no placeholder but those of the owner file while it is open (the channel of the lead notifications is written since C5)', async () => {
     const report = await placeholderReport(ROOT, join(ROOT, 'web', 'test', 'no-such-out-folder'));
-    expect(report.problems.filter((p) => p.startsWith(`${OWNER_FILE}: `))).toHaveLength(11);
+    expect(report.problems.filter((p) => p.startsWith(`${OWNER_FILE}: `))).toHaveLength(OWNER_OPEN ? 11 : 0);
     expect(report.problems.filter((p) => !p.startsWith(`${OWNER_FILE}: `))).toEqual([]);
-    expect(placeholderExit(report, 'production')).toBe(1);
+    expect(placeholderExit(report, 'production')).toBe(OWNER_OPEN ? 1 : 0);
     // Every source the gate searches exists (a renamed file would leave its placeholders unsearched).
     expect(LEGAL_SOURCES.filter((s) => !existsSync(join(ROOT, s)))).toEqual([]);
   });

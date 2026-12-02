@@ -1817,6 +1817,17 @@ No text changed (Fedor's message of C10). The facts of the section "Session C7" 
 - DNS over HTTPS at `https://cloudflare-dns.com/dns-query`: holds.
 - Two notes for the review, no text changed: (1) the page on the data location of Durable Objects says that an object's id "will be logged outside of the specified jurisdiction for billing and debugging purposes"; our one queue object has a fixed name and its id says nothing about a visitor, but the sentence "auf Rechenzentren in der EU beschränkt" is about running and storing, not about Cloudflare's logs. (2) The page on the data location of D1 says that Workers reach a database restricted to the EU from anywhere: the report is stored in the EU, and the API Worker that reads it for a visitor runs where Cloudflare answers the visitor; the Datenschutzerklärung says "Datenbank …, die auf die EU beschränkt ist" about the storage only.
 
+## Session C10a (02.12.2026): a reset of the connection over http://
+
+Fedor's answer 2 of the session message: a reset of the connection over http:// is repeated once; if the repeat fails too, the redirect is "bitte manuell prüfen" with a reason of its own. A refused connection (`ECONNREFUSED`) stays "Unter http:// nicht erreichbar".
+
+### `security-http-redirect-reset`
+
+- Title: Weiterleitung auf https:// unklar (the same title as `security-http-redirect-manual`)
+- Text: Unter http:// ist die Verbindung zu Ihrem Server zweimal abgebrochen, bevor eine Antwort kam. Ob eine Weiterleitung auf https:// eingerichtet ist, konnten wir deshalb nicht feststellen. Fragen Sie Ihren Hoster danach; ein Test im eigenen Browser sagt wenig, weil manche Browser von sich aus auf https:// wechseln.
+- Used when: the request over http:// was reset (or broken off) and its one repeat failed too, by a reset, a refusal or another failure of the connection; `params.reason` is `connection-reset`. In the list "Bitte selbst prüfen" (kind `manual`): no finding, no risk, not in the priorities. Where it is: `web/lib/report-checks-texts.ts`; in `docs/review-package.md`.
+- Status: Entwurf
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/

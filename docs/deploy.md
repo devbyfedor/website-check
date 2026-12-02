@@ -159,8 +159,17 @@ If wrangler asks to switch on a paid plan or to enter a payment method: answer n
 npm run smoke
 ```
 
-You see: one `ok` line for each of the ten pages and the 404 page (`HTTP 200, German HTML, 5 of 5 headers`), `ok  http:// → https://: HTTP 301 to https://website-check.devbyfedor-dev.workers.dev/`, `/api/challenge: HTTP 200, a challenge, not cached`, and at the end `Passed: 13 checks.`: 0 problems. It starts no check of a website and uses no browser minute.
-Any `!!` line is a problem. `!!  http://: HTTP 200 …` means the version live is older than the redirect of C9a; run `npm run deploy` again. A page without one of the headers, or a wrong status, means the deploy of step 7 is not the one live; run `npm run deploy` again. `/api/challenge: HTTP 503` means the scan Worker has no key: step 6, then step 7. Anything else: send me the output.
+You see: one `ok` line for each of the ten pages and the 404 page (`HTTP 200, German HTML, 5 of 5 headers, 1 CSP with all … inline hashes`; the 404 page `HTTP 404`), `ok  http:// → https://: HTTP 301 to https://website-check.devbyfedor-dev.workers.dev/`, `/api/challenge: HTTP 200, a challenge, not cached`, and at the end `Passed: 13 checks.`: 0 problems. It starts no check of a website and uses no browser minute.
+Any `!!` line is a problem. `!!  http://: HTTP 200 …` means the version live is older than the redirect of C9a; run `npm run deploy` again. `!!  /: 2 CSP policies, expected exactly 1 …` (or `… inline hashes outside CSP policy …`) means the version live is older than session C10a, whose fix gives every page one CSP; run `npm run deploy` again. A page without one of the headers, or a wrong status, means the deploy of step 7 is not the one live; run `npm run deploy` again. `/api/challenge: HTTP 503` means the scan Worker has no key: step 6, then step 7. Anything else: send me the output.
+
+Then the same pages in Chrome (session C10a), as a visitor opens them:
+
+```
+npm run smoke:browser
+```
+
+You see: `Browser: 158.…` (the Chrome installed on the laptop, opened without a window), one `ok` line for each of the ten pages and the 404 page (`0 CSP violations, 0 errors, 0 Permissions-Policy warnings, 0 other hosts`; the home page also `React started, the layer buttons switch`), and at the end `Passed: 11 pages.` It takes about half a minute. It never presses "Website prüfen" and sends no form: it starts no check of a website, uses no browser minute of Cloudflare and writes nothing.
+Any `!!` line is a problem; the lines below it show the first messages of the browser. `!!  /: … CSP violations; React did not start …` is the mistake C10 found on the live home page (no visitor can start a check): run `npm run deploy` again, and if it stays, send me the output. If Chrome is not installed, `npm run smoke:browser -- --chromium` uses the browser of the project's tests instead.
 
 ## 9. Read the leads
 
@@ -170,6 +179,30 @@ npm run leads
 
 You see: `No new leads.` right after the launch; later each new lead with its number, time, name, e-mail, website, message and the link of the report.
 If it says `wrangler d1 execute failed` with wrangler's error below it: not logged in (step 2), or the id in `worker/wrangler.jsonc` is not the database's (step 3).
+
+## Deploy again when only the code changed
+
+Written in session C10a. After the first deploy the database, its tables and the secrets stay; a new version of the code (for example the merge of a fix session) needs only these commands, one after the other:
+
+```
+cd /d D:\dev\website-check
+git switch main
+git status
+npx wrangler whoami
+npm run deploy
+npm run smoke
+npm run smoke:browser
+git -C D:\dev\website-check push origin main
+```
+
+- `git switch main` and `git status`: the merge of the session is on `main`, and `git status` says `nothing to commit, working tree clean`. If it lists files, stop and send me the list.
+- If `package-lock.json` changed in the merge (`git log -1 --stat` names it), run `npm ci` before the deploy.
+- `npx wrangler whoami`: step 2.
+- `npm run deploy`: step 7. It builds the site again and deploys both Workers in the right order.
+- `npm run smoke` and `npm run smoke:browser`: step 8, both with 0 problems.
+- Not needed again: steps 1, 3, 5 and 6. Step 4 only when the session report says that it added a migration (a new file in `worker/migrations`); then step 4 before `npm run deploy`.
+- If `smoke` or `smoke:browser` shows a problem that another deploy does not fix: roll back (below) and send me the output.
+- The push: last, only after both checks passed (Push, below).
 
 ## Roll back
 
@@ -187,7 +220,7 @@ The scan Worker, if a deploy of it caused the problem:
 npx wrangler rollback -c worker/wrangler.scanner.jsonc
 ```
 
-You see: wrangler shows the version it goes back to, asks `Please provide an optional message for this rollback` (Enter keeps "Rollback") and `Are you sure you want to deploy this Worker Version to 100% of traffic?` (answer `y`); if a secret changed since that version, it lists the secret and asks once more (answer `y`). Then `Worker Version … has been deployed to 100% of traffic.` Run `npm run smoke` afterwards.
+You see: wrangler shows the version it goes back to, asks `Please provide an optional message for this rollback` (Enter keeps "Rollback") and `Are you sure you want to deploy this Worker Version to 100% of traffic?` (answer `y`); if a secret changed since that version, it lists the secret and asks once more (answer `y`). Then `Worker Version … has been deployed to 100% of traffic.` Run `npm run smoke` and `npm run smoke:browser` afterwards (a version older than C10a shows the two CSPs of the home page again).
 On the very first deploy there is no earlier version. To take the site offline then, delete the API Worker (the database and the scan Worker stay):
 
 ```

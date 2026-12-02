@@ -172,6 +172,12 @@ export const CHECK_TEXTS: Partial<Record<TextId, CheckText>> = {
     title: 'Weiterleitung auf https:// unklar',
     text: 'Fragen Sie Ihren Hoster, ob eine Weiterleitung von http:// auf https:// eingerichtet ist. Ein Test im eigenen Browser sagt wenig, weil manche Browser von sich aus auf https:// wechseln.',
   },
+  // Session C10a (draft): the request over http:// and its one repeat were both broken off (connection reset), so the check
+  // could not tell whether the site redirects to https://. A manual check, never a finding.
+  'security-http-redirect-reset': {
+    title: 'Weiterleitung auf https:// unklar',
+    text: 'Unter http:// ist die Verbindung zu Ihrem Server zweimal abgebrochen, bevor eine Antwort kam. Ob eine Weiterleitung auf https:// eingerichtet ist, konnten wir deshalb nicht feststellen. Fragen Sie Ihren Hoster danach; ein Test im eigenen Browser sagt wenig, weil manche Browser von sich aus auf https:// wechseln.',
+  },
   'security-http-redirect-in-page': {
     title: 'Weiterleitung auf https:// erst im Browser',
     text: 'Nötig ist hier nichts. Sauberer ist eine dauerhafte Weiterleitung des Servers (Statuscode 301); bei vielen Hostern ist das eine Einstellung im Kundenbereich.',

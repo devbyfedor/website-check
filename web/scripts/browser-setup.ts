@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { BrowserContext, Page, Response } from 'playwright';
-import { headersFor, parseHeaderRules, startStaticServer, type HeaderRule, type StaticServer } from './static-server.ts';
+import { parseHeaderRules, servedHeadersFor, startStaticServer, type HeaderRule, type StaticServer } from './static-server.ts';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const OUT_DIR = join(ROOT, 'web', 'out');
@@ -96,14 +96,14 @@ export function productionHeaderRules(): HeaderRule[] {
   return rules;
 }
 
-const DOCUMENTS: Promise<{ path: string; csp: string | undefined }>[] = [];
+const DOCUMENTS: Promise<{ path: string; status: number; csp: string | undefined }>[] = [];
 
 export function watchDocuments(context: BrowserContext, origin: string): void {
   context.on('response', (response: Response) => {
     if (response.request().resourceType() !== 'document') return;
     const url = new URL(response.url());
     if (url.origin !== origin || url.pathname.startsWith('/__')) return;
-    DOCUMENTS.push(response.allHeaders().then((h) => ({ path: url.pathname, csp: h['content-security-policy'] })));
+    DOCUMENTS.push(response.allHeaders().then((h) => ({ path: url.pathname, status: response.status(), csp: h['content-security-policy'] })));
   });
 }
 
@@ -113,7 +113,8 @@ export async function documentHeaderProblems(rules: readonly HeaderRule[]): Prom
   const problems: string[] = [];
   const paths = new Map<string, number>();
   for (const d of docs) {
-    const want = headersFor(rules, d.path).get('content-security-policy') ?? undefined;
+    // Session C10a: as production sends it, the 404 page's CSP for an unknown address included (servedHeadersFor).
+    const want = servedHeadersFor(rules, d.path, d.status).get('content-security-policy') ?? undefined;
     if (want === undefined) problems.push(`${d.path}: no CSP in the production rules`);
     else if (d.csp !== want) problems.push(`${d.path}: ${d.csp === undefined ? 'no CSP' : 'a CSP other than production'} on the page`);
     paths.set(d.path, (paths.get(d.path) ?? 0) + 1);

@@ -170,12 +170,13 @@ function describeAnimations(kind: 'CSSAnimation' | 'CSSTransition'): AnimationIn
     });
 }
 
-// Runs in the page (session B5 part 1): clicks a button (by its index among the buttons of the page), waits until the
+// Runs in the page (session B5 part 1): clicks a button (by its index among the buttons of the page that match the
+// selector; session C10a: also the layer buttons of the home page, `button[aria-pressed]`), waits until the
 // page has applied the answer (the reference at once, React in a microtask after the click), then pauses every
 // transition the change started at its beginning and keeps them for `freezeClicked`. Returns how many there are,
 // or -1 without such a button.
-async function clickAndPause(index: number): Promise<number> {
-  const button = document.querySelectorAll('button')[index];
+async function clickAndPause([selector, index]: readonly [string, number]): Promise<number> {
+  const button = document.querySelectorAll(selector)[index];
   if (!(button instanceof HTMLButtonElement)) return -1;
   await new Promise<void>((done) => {
     const observer = new MutationObserver(() => {
@@ -269,20 +270,25 @@ async function open(
   const page = await context.newPage();
   await page.goto(url, { waitUntil: 'networkidle' });
   await settle(page);
-  if (paused) {
-    // Lays the page out and paints it once more from scratch, now that every font is loaded. Without it
-    // the reference often painted the bottom borders of two steps of the scan screen 1 px off its own
-    // still state (0.119 % of the page at 1440 px, the app matching the still state); probably because
-    // the reference gets its fonts after the first paint, when those steps already had a layer of their
-    // own. The animations are paused and set to each moment afterwards, so starting them again changes nothing.
-    await page.evaluate(() => {
-      document.body.style.display = 'none';
-      void document.body.offsetHeight;
-      document.body.style.display = '';
-    });
-    await nextFrames(page);
-  }
+  if (paused) await freshPaint(page);
   return { context, page, blocked };
+}
+
+/**
+ * Lays the page out and paints it once more from scratch, now that every font is loaded. Without it the reference often
+ * painted the bottom borders of two steps of the scan screen 1 px off its own still state (0.119 % of the page at
+ * 1440 px, the app matching the still state); probably because the reference gets its fonts after the first paint, when
+ * those steps already had a layer of their own. Hiding the body starts its CSS animations again: on a page paused from
+ * the start (`pauseFromStart`) they are set to each moment afterwards, and before the layer switch of the home page they
+ * are finished right after it, so that changes nothing.
+ */
+async function freshPaint(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    document.body.style.display = 'none';
+    void document.body.offsetHeight;
+    document.body.style.display = '';
+  });
+  await nextFrames(page);
 }
 
 async function shot(page: Page, selector: string | null, region?: string): Promise<PNG> {
@@ -419,12 +425,24 @@ async function checkPage(browser: Browser, origin: string, spec: PageSpec, width
   await refF.context.close();
   await appF.context.close();
 
-  // 3. Home: the layer switch, all reveal animations finished, then a click on layer 2.
+  // 3. Home: the layer switch, all reveal animations finished, then a click on layer 2. Session C10a: first the drawing
+  // is scrolled into the window and the page laid out and painted afresh (`freshPaint`; the reveal animations it starts
+  // again are finished right after), then the click and the pause happen in one task of the page (`clickAndPause`, as on
+  // the BFSG page), before the first frame after the click. Before, the drawing at 390 px was below the window until the
+  // screenshot scrolled to it, after the reveal animations had run in real time, and Playwright clicked and the
+  // transitions were paused a moment later: from load to load the software compositor blended the two half-transparent
+  // notes one step differently (23 pixels in the strict count at 390 px, 0.08 s, in C9a and C10; 0 in the normal count).
+  // This does not make the strict count of that frame 0 every time: in two full runs of C10a 0 once and 23 once, and in
+  // the probes of C10a the 23 (or 1 pixel at 0.16 s) came in single loads of either page in every way tried
+  // (docs/backlog.md). The normal count is 0 in every run.
   let layerSummary: Record<string, unknown> = {};
   if (spec.layers) {
     for (const p of [ref.page, app.page]) {
+      await p.locator(DRAWING).scrollIntoViewIfNeeded();
+      await nextFrames(p);
+      await freshPaint(p);
       await p.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
-      await p.locator('button[aria-pressed]').nth(1).click();
+      if ((await p.evaluate(clickAndPause, ['button[aria-pressed]', 1] as const)) < 0) failures++;
     }
     const refTr = await ref.page.evaluate(describeAnimations, 'CSSTransition' as const);
     const appTr = await app.page.evaluate(describeAnimations, 'CSSTransition' as const);
@@ -481,8 +499,8 @@ async function checkPage(browser: Browser, origin: string, spec: PageSpec, width
     let frameCount = 0;
     let worst = 0;
     for (const button of c.buttons) {
-      const nRef = await ref.page.evaluate(clickAndPause, button.index);
-      const nApp = await app.page.evaluate(clickAndPause, button.index);
+      const nRef = await ref.page.evaluate(clickAndPause, ['button', button.index] as const);
+      const nApp = await app.page.evaluate(clickAndPause, ['button', button.index] as const);
       const refTr = await ref.page.evaluate(describeClicked);
       const appTr = await app.page.evaluate(describeClicked);
       const trProblems = sameList(refTr, appTr);
@@ -542,7 +560,7 @@ async function checkPage(browser: Browser, origin: string, spec: PageSpec, width
     // The BFSG page: every click of the walk; the transitions each one starts are counted.
     if (spec.clicks) {
       let n = 0;
-      for (const button of spec.clicks.buttons) n += Math.max(0, await r.page.evaluate(clickAndPause, button.index));
+      for (const button of spec.clicks.buttons) n += Math.max(0, await r.page.evaluate(clickAndPause, ['button', button.index] as const));
       still[`${name}OnSwitch`] = n;
     }
     if (name === 'app' && onLoad + (still.appOnSwitch ?? 0) > 0) failures++;

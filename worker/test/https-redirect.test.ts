@@ -14,13 +14,16 @@ import { API_CSP, SITE_HEADERS } from '../src/api/site-headers.ts';
 
 const HOST = 'website-check.devbyfedor-dev.workers.dev';
 
-function fakeAssets(): { binding: Fetcher; asked: Request[]; answer: Response } {
+/** A page of the assets: since C10a every page has its own CSP from its rule in `_headers`. */
+const PAGE_CSP = "default-src 'none'; script-src 'self' 'sha256-page'";
+
+function fakeAssets(answerOf?: (request: Request) => Response): { binding: Fetcher; asked: Request[]; answer: Response } {
   const asked: Request[] = [];
-  const answer = new Response('<!doctype html><html lang="de"></html>', { status: 200, headers: { 'content-type': 'text/html' } });
+  const answer = new Response('<!doctype html><html lang="de"></html>', { status: 200, headers: { 'content-type': 'text/html', 'content-security-policy': PAGE_CSP } });
   const binding = {
     fetch: async (input: RequestInfo | URL) => {
       asked.push(input as Request);
-      return answer;
+      return answerOf?.(input as Request) ?? answer;
     },
     connect: () => {
       throw new Error('not used');
@@ -152,6 +155,63 @@ describe('C9a: over https:// everything answers as before', () => {
   it('without an assets binding (unit tests of the API) a page gets the API answer, never a redirect over https://', async () => {
     const response = await handleFetch(new Request(`https://${HOST}/bfsg`), { DB: NO_DB });
     expect(response.status).toBe(404);
+  });
+});
+
+describe('C10a: an answer of the assets without a CSP gets the CSP and the Referrer-Policy of the 404 page', () => {
+  const NOT_FOUND_CSP = "default-src 'none'; script-src 'self' 'sha256-notfound'";
+  /** The assets as `_headers` of C10a give them: `/404` its own CSP; a data file and an unknown address none. */
+  const assets = (status: number, extra: Record<string, string> = {}) =>
+    fakeAssets((request) => {
+      const path = new URL(request.url).pathname;
+      if (path === '/404') return new Response(request.method === 'HEAD' ? null : '<html lang="de">404</html>', { status: 200, headers: { 'content-security-policy': NOT_FOUND_CSP, 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY' } });
+      return new Response(status === 304 || request.method === 'HEAD' ? null : 'body', { status, headers: { 'x-frame-options': 'DENY', 'etag': '"e"', ...extra } });
+    });
+
+  for (const [status, path] of [[404, '/c10a-unbekannt'], [404, '/unbekannt/tiefer?x=1'], [200, '/index.txt'], [200, '/bfsg/__next.bfsg.__PAGE__.txt'], [307, '/methode/'], [301, '/alt']] as const) {
+    for (const method of ['GET', 'HEAD']) {
+      it(`${method} ${path} (${status}): the 404 page's CSP and Referrer-Policy, everything else of the answer kept`, async () => {
+        const { binding, asked } = assets(status);
+        const response = await handleFetch(new Request(`https://${HOST}${path}`, { method }), env(binding));
+        expect(response.status).toBe(status);
+        expect(response.headers.get('content-security-policy')).toBe(NOT_FOUND_CSP);
+        expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+        expect(response.headers.get('etag')).toBe('"e"');
+        expect(response.headers.get('x-frame-options')).toBe('DENY');
+        if (method === 'GET') expect(await response.text()).toBe('body');
+        expect(asked.map((r) => `${r.method} ${r.url}`)).toEqual([`${method} https://${HOST}${path}`, `HEAD https://${HOST}/404`]);
+      });
+    }
+  }
+
+  it('a Referrer-Policy of the answer itself stays', async () => {
+    const { binding } = assets(200, { 'referrer-policy': 'no-referrer' });
+    const response = await handleFetch(new Request(`https://${HOST}/x.txt`), env(binding));
+    expect(response.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(response.headers.get('content-security-policy')).toBe(NOT_FOUND_CSP);
+  });
+
+  for (const status of [304, 405, 412, 500]) {
+    it(`an answer ${status} without a CSP is passed on untouched (a browser merges a 304 into the page it keeps)`, async () => {
+      const { binding, asked } = assets(status);
+      const response = await handleFetch(new Request(`https://${HOST}/methode.html`), env(binding));
+      expect(response.status).toBe(status);
+      expect(response.headers.has('content-security-policy')).toBe(false);
+      expect(asked).toHaveLength(1);
+    });
+  }
+
+  it('a page with its own CSP is never touched and costs one request to the assets', async () => {
+    const { binding, asked, answer } = fakeAssets();
+    expect(await handleFetch(new Request(`https://${HOST}/`), env(binding))).toBe(answer);
+    expect(asked).toHaveLength(1);
+  });
+
+  it('on the loopback of local wrangler dev the same, with /404 asked on the same origin', async () => {
+    const { binding, asked } = assets(404);
+    const response = await handleFetch(new Request('http://127.0.0.1:8787/gibt-es-nicht'), env(binding));
+    expect(response.headers.get('content-security-policy')).toBe(NOT_FOUND_CSP);
+    expect(asked.at(-1)?.url).toBe('http://127.0.0.1:8787/404');
   });
 });
 

@@ -33,6 +33,7 @@ const MANUAL_OR_HINT_IDS = [
   'a11y-manual-check-contrast',
   'security-https-manual',
   'security-http-redirect-manual',
+  'security-http-redirect-reset',
   'security-http-redirect-in-page',
   'security-http-unavailable',
   'security-headers',

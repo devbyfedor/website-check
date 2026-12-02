@@ -1,5 +1,5 @@
 import { createDohResolver } from './doh.ts';
-import { isConnectionFailure } from './fetch-errors.ts';
+import { isConnectionFailure, isConnectionReset } from './fetch-errors.ts';
 import { createUrlGuard, describeRejection, SSRF_LIMITS, type UrlGuard } from './ssrf.ts';
 import type { HttpProbe, HttpProbeHop, HttpProbeOutcome, HttpsProbe, HttpsProbeOutcome } from './types.ts';
 
@@ -334,6 +334,8 @@ export async function probeHttpRedirect(httpUrl: string, options: HttpProbeOptio
   if (options.userAgent !== undefined) headers['user-agent'] = options.userAgent;
   if (options.acceptLanguage !== undefined) headers['accept-language'] = options.acceptLanguage;
 
+  // Session C10a (Fedor's answer 2): a reset of the connection is repeated once in the whole check.
+  let repeated = false;
   for (let redirects = 0; ; redirects += 1) {
     const left = timeoutMs - (Date.now() - started);
     if (left <= 0) return done('timeout');
@@ -341,10 +343,20 @@ export async function probeHttpRedirect(httpUrl: string, options: HttpProbeOptio
     try {
       response = await fetchFn(current.href, { method: 'GET', redirect: 'manual', headers, signal: AbortSignal.timeout(left) });
     } catch (error) {
-      hops.push({ url: current.href, status: null, location: null, error: errorText(error) });
-      // "Unter http:// nicht erreichbar" only for a failure of the connection to the site; our own failure (the
-      // subrequest limit, an internal error) is a manual check (session fix-a5, review finding 80).
-      return done(isTimeout(error) ? 'timeout' : isConnectionFailure(errorText(error)) ? 'unavailable' : 'stopped');
+      const text = errorText(error);
+      hops.push({ url: current.href, status: null, location: null, error: text });
+      if (isTimeout(error)) return done('timeout');
+      // Our own failure (the subrequest limit, an internal error) is a manual check (session fix-a5, review finding 80).
+      if (!isConnectionFailure(text)) return done('stopped');
+      // Session C10a: a reset does not show that nothing listens on http://; the same request once more, at once.
+      if (isConnectionReset(text) && !repeated) {
+        repeated = true;
+        redirects -= 1;
+        continue;
+      }
+      // After a reset and a failed repeat it is "bitte manuell prüfen" with a reason of its own; "Unter http:// nicht
+      // erreichbar" only for a failure without a reset before it (a refused connection: nothing listens there).
+      return done(repeated ? 'connection-reset' : 'unavailable');
     }
     const status = response.status;
     if (status >= 200 && status < 300) {
