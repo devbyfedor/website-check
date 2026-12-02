@@ -74,7 +74,9 @@ async function labToken(): Promise<string | null> {
   }
 }
 
-async function ask(url: string, init: RequestInit, key: string): Promise<Answer> {
+const ask = (url: string, init: RequestInit, key: string): Promise<Answer> => askOnce(url, init, key);
+
+async function askOnce(url: string, init: RequestInit, key: string): Promise<Answer> {
   const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(20_000), ...init });
   const data = new Uint8Array(await response.arrayBuffer());
   const headers: Record<string, string> = {};
@@ -147,9 +149,20 @@ async function httpCheck(origin: string): Promise<{ lines: string[]; problems: s
   const http = `http://${https.host}`;
   const lines: string[] = [];
   const problems: string[] = [];
+  // A request without an answer (a reset connection) is a problem of its own, named, and the check goes on.
+  const ask = async (url: string, init: RequestInit, key: string): Promise<Answer> => {
+    try {
+      return await askOnce(url, init, key);
+    } catch (error) {
+      const cause = (error as { cause?: { code?: string } }).cause?.code ?? (error as Error).message;
+      problems.push(`http:// ${key}: no answer (${cause})`);
+      return { key, status: 0, headers: { location: '(no answer)' }, body: '', bytes: 0 };
+    }
+  };
   for (const path of [...PAGE_PATHS, ...UNKNOWN_PATHS]) {
     for (const method of ['GET', 'HEAD']) {
       const answer = await ask(`${http}${path}`, { method }, `${method} ${path}`);
+      if (answer.status === 0) continue;
       const location = answer.headers['location'] ?? '';
       const expected = `${https.origin}${path}`;
       if (answer.status === 301 && location === expected) lines.push(`http:// ${method} ${path}: 301 to ${location}`);
@@ -159,6 +172,7 @@ async function httpCheck(origin: string): Promise<{ lines: string[]; problems: s
   for (const path of API_READS) {
     for (const method of ['GET', 'HEAD', 'POST']) {
       const answer = await ask(`${http}${path}`, { method, ...(method === 'POST' ? { body: '{}', headers: { 'content-type': 'application/json' } } : {}) }, `${method} ${path}`);
+      if (answer.status === 0) continue;
       if (answer.status === 403 && answer.headers['location'] === undefined) lines.push(`http:// ${method} ${path}: 403, no redirect`);
       else problems.push(`http:// ${method} ${path}: HTTP ${answer.status}, expected 403 without a redirect`);
     }
@@ -169,16 +183,30 @@ async function httpCheck(origin: string): Promise<{ lines: string[]; problems: s
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** One CPU round: pages over https:// and http://, each request with its label. The first is the first of the instance. */
-async function cpuRound(origin: string, run: string, preWaitS: number, postWaitS: number): Promise<void> {
+async function cpuRound(origin: string, run: string, preWaitS: number, postWaitS: number, gapMs: number): Promise<void> {
   const https = new URL(origin);
   const http = `http://${https.host}`;
   const plan: { base: string; method: string; path: string; kind: string }[] = [];
+  // Rounds 1 and 2 sent the HEAD and the `.html` address last over https://, and the tail showed no event of either; since
+  // round 3 they come second and third, so the pages after them show whether the tail drops these kinds or the last events.
+  const early = Number(run.replace(/^cpu-r/, '')) >= 3;
+  const special = [
+    { base: https.origin, method: 'HEAD', path: '/', kind: 'https-head' },
+    { base: https.origin, method: 'GET', path: '/methode.html', kind: 'https-html-redirect' },
+  ];
   for (const path of ['/', '/bfsg', '/methode', '/agenturen', '/impressum', '/datenschutz', '/barrierefreiheit', '/anfrage', '/pruefung', '/bericht', '/c9a-unbekannt']) {
     plan.push({ base: https.origin, method: 'GET', path, kind: path === '/c9a-unbekannt' ? 'https-404' : 'https-page' });
+    if (early && path === '/') plan.push(...special);
   }
-  plan.push({ base: https.origin, method: 'HEAD', path: '/', kind: 'https-head' }, { base: https.origin, method: 'GET', path: '/methode.html', kind: 'https-html-redirect' });
+  if (!early) plan.push(...special);
+  // Rounds 1 to 4: the tail lost the last one to three events of the https:// instance each time (the Worker had run: its lab
+  // headers). Round 4 had one more https:// request (kind `flush`, not measured) after the https:// block; since round 5 it
+  // ends the whole round, and the driver waits longer after it (`--post-wait-s`).
+  const flush = Number(run.replace(/^cpu-r/, ''));
+  if (flush === 4) plan.push({ base: https.origin, method: 'GET', path: '/', kind: 'flush' });
   for (const path of ['/', '/bfsg', '/methode', '/impressum', '/c9a-unbekannt']) plan.push({ base: http, method: 'GET', path, kind: 'http-redirect' });
   plan.push({ base: http, method: 'HEAD', path: '/', kind: 'http-redirect' }, { base: http, method: 'GET', path: '/api/challenge', kind: 'http-api-refusal' });
+  if (flush >= 5) plan.push({ base: https.origin, method: 'GET', path: '/', kind: 'flush' });
   await sleep(preWaitS * 1000);
   const calls: { label: string; status: number; isolate: string | null; served: number | null; at: number; ms: number }[] = [];
   for (const [i, step] of plan.entries()) {
@@ -190,6 +218,7 @@ async function cpuRound(origin: string, run: string, preWaitS: number, postWaitS
     const served = Number(response.headers.get('x-lab-served'));
     calls.push({ label, status: response.status, isolate: response.headers.get('x-lab-isolate'), served: Number.isInteger(served) && served > 0 ? served : null, at, ms: Date.now() - at });
     console.log(`${label}: HTTP ${response.status} isolate ${calls.at(-1)?.isolate ?? '-'} #${calls.at(-1)?.served ?? '-'} ${Date.now() - at} ms`);
+    await sleep(gapMs);
   }
   const out = resolve(ROOT, 'local', 'c9a', run);
   await mkdir(out, { recursive: true });
@@ -211,11 +240,14 @@ async function cpuSummary(dir: string): Promise<void> {
   const rounds = (await readdir(base)).filter((d) => /^cpu-r\d+$/.test(d)).sort();
   const rows: { round: string; label: string; kind: string; status: number; served: number | null; cpu: number | null; wall: number | null; outcome: string | null }[] = [];
   for (const round of rounds) {
-    const text = await readFile(resolve(base, round, 'tail.jsonl'), 'utf8').catch(() => '');
+    // Since round 6 two tails ran at once (`tail.jsonl`, `tail-b.jsonl`); an event of either counts.
+    const files = (await readdir(resolve(base, round))).filter((f) => /^tail(-[a-z])?\.jsonl$/.test(f));
+    const text = (await Promise.all(files.map((f) => readFile(resolve(base, round, f), 'utf8')))).join('\n');
     const tail = text.split('\n').filter((l) => l.trim() !== '').map((l) => JSON.parse(l) as TailRow);
     const byLabel = new Map(tail.filter((t) => t.label !== null).map((t) => [t.label as string, t]));
     const calls = JSON.parse(await readFile(resolve(base, round, 'calls.json'), 'utf8')) as { label: string; status: number; served: number | null }[];
     for (const c of calls) {
+      if (c.label.endsWith('-flush')) continue;
       const t = byLabel.get(c.label);
       rows.push({ round, label: c.label, kind: c.label.replace(/^cpu-r\d+-\d+-/, ''), status: c.status, served: c.served, cpu: t?.cpuTime ?? null, wall: t?.wallTime ?? null, outcome: t?.outcome ?? null });
     }
@@ -288,7 +320,7 @@ async function save(file: string | undefined, data: unknown): Promise<void> {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { base: { type: 'string' }, out: { type: 'string' }, run: { type: 'string' }, dir: { type: 'string', default: 'local/c9a' }, 'pre-wait-s': { type: 'string', default: '15' }, 'post-wait-s': { type: 'string', default: '35' } },
+    options: { base: { type: 'string' }, out: { type: 'string' }, run: { type: 'string' }, dir: { type: 'string', default: 'local/c9a' }, 'pre-wait-s': { type: 'string', default: '15' }, 'post-wait-s': { type: 'string', default: '35' }, 'gap-ms': { type: 'string', default: '0' } },
   });
   const [mode, ...rest] = positionals;
   const base = (values.base ?? '').replace(/\/$/, '');
@@ -313,7 +345,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     console.log(`http://: ${lines.length} as expected, ${problems.length} problems.`);
     process.exit(problems.length === 0 ? 0 : 1);
   } else if (mode === 'cpu' && base !== '' && values.run !== undefined && /^cpu-r\d+$/.test(values.run)) {
-    await cpuRound(base, values.run, Number(values['pre-wait-s']), Number(values['post-wait-s']));
+    await cpuRound(base, values.run, Number(values['pre-wait-s']), Number(values['post-wait-s']), Number(values['gap-ms']));
   } else if (mode === 'cpu-summary') {
     await cpuSummary(values.dir);
   } else if (mode === 'view' && base !== '') {
