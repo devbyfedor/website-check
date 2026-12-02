@@ -1921,7 +1921,7 @@ Logs `local/runs/c9a-final-*`.
 
 ## C10: checks on the live address (02.12.2026)
 
-Session C10 by the brief of stage C, 19:43 to about 20:40 (about 1 hour). Branch `c10-live`, **merged into `main`** at the end. Only files in `docs/` changed; nothing deployed, nothing pushed, the production database only read. Numbers in `docs/measurements/c10.md`. No listed site opened on this computer (its browser refused 0 requests to other hosts, none was made). Two helpers (Sonnet, read only) for step 7, after the measurements. Another project's development server and Fedor's Chrome were open on the computer during the session (no Trafalgar measurements).
+Session C10 by the brief of stage C, 19:43 to about 20:25 (about 40 minutes). Branch `c10-live`, **merged into `main`** at the end. Only files in `docs/` changed; nothing deployed, nothing pushed, the production database only read. Numbers in `docs/measurements/c10.md`. No listed site opened on this computer (its browser refused 0 requests to other hosts, none was made). Two helpers (Sonnet, read only) for step 7, after the measurements. Another project's development server and Fedor's Chrome were open on the computer during the session (no Trafalgar measurements).
 
 ### The main finding: the live home page runs none of its scripts
 
