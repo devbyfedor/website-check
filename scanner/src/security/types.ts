@@ -41,8 +41,16 @@ export type HttpProbeOutcome =
   | 'script-may-redirect'
   /** The http:// address answers 4xx or 5xx (could be bot protection: manual check). */
   | 'http-error'
-  /** No answer on http:// at all: connection refused, reset, DNS or TLS error. */
+  /**
+   * No answer on http:// at all: the connection was refused (nothing listens on port 80), or another failure of the
+   * connection than a reset. Session C10a: a reset alone is not enough for it (`connection-reset`).
+   */
   | 'unavailable'
+  /**
+   * Session C10a (Fedor's answer 2): the connection was reset or broken off, and the one repeat of the request failed too
+   * (a reset, a refusal or another failure of the connection). Whether the site redirects is not known: manual check.
+   */
+  | 'connection-reset'
   /** No answer within the time limit. */
   | 'timeout'
   /** More redirects than allowed, all on http://. */

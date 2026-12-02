@@ -377,6 +377,10 @@ function redirectResult(outcome: HttpProbeOutcome | null): { result: CheckResult
       return { result: 'info', textId: 'security-http-redirect-in-page' };
     case 'unavailable':
       return { result: 'info', textId: 'security-http-unavailable' };
+    // Session C10a (Fedor's answer 2): reset, and the one repeat failed too: not known, so a manual check with a text
+    // of its own, never "nicht erreichbar" and never a finding.
+    case 'connection-reset':
+      return { result: 'manual', textId: 'security-http-redirect-reset' };
     case 'http-error':
     case 'timeout':
     case 'too-many-redirects':
@@ -406,6 +410,8 @@ export const REDIRECT_MANUAL_REASONS = [
   'refresh-to-http',
   'page-not-read',
   'final-http',
+  // Session C10a: the connection over http:// was reset, and its repeat failed too.
+  'connection-reset',
   'unknown',
 ] as const;
 export type RedirectManualReason = (typeof REDIRECT_MANUAL_REASONS)[number];
@@ -418,6 +424,7 @@ function manualReasonOf(probe: HttpProbe): RedirectManualReason {
     case 'script-may-redirect':
     case 'refresh-to-http':
     case 'page-not-read':
+    case 'connection-reset':
       return probe.outcome;
     case 'stopped':
       // A redirect without a usable Location, or to an address the scanner must not open.

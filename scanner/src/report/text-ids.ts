@@ -35,6 +35,8 @@ export const REPORT_TEXT_IDS = [
   'security-http-no-redirect',
   'security-http-redirect-in-page',
   'security-http-redirect-manual',
+  // Session C10a: the connection over http:// was reset twice (the request and its one repeat).
+  'security-http-redirect-reset',
   'security-http-unavailable',
   'security-http-redirect-not-checked',
   'security-headers',
