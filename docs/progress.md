@@ -2072,10 +2072,49 @@ Session C10c, outside the list of the brief of stage C (Fedor's message), on 03.
 - The code of the report changed (the rules data and the row), so the live site needs the deploy again by "Deploy again when only the code changed" of `docs/deploy.md` (`npm run deploy`, `npm run smoke`, `npm run smoke:browser`), then push `main`. `package-lock.json` did not change.
 - The review package can go to the native speaker as it is (`docs/review-package.md`, with the separate question at the start of part 1).
 
+## C11: part 1 of the review package proofread by AI, the second read of the sources of C10c (03.12.2026)
+
+Session C11 of the brief of stage C, with one replacement by Fedor's message: there is no native speaker, so the agent proofread part 1 of `docs/review-package.md` itself. On 03.12.2026 from 04:18 to about 05:40 (about 1 hour 20 minutes). Branch `c11-review`, **not merged into `main`**: Fedor looks first, the working copy stays on the branch. Nothing deployed, nothing pushed, no Cloudflare, no listed site opened. Two helpers (Sonnet, read only), both before the final run: one read the Shopify and Jimdo sources again, one read the legal pages as a second reader without seeing the agent's corrections. No helper and no other job during the final run.
+
+### Fedor's message of C11
+
+- Decision 1: the condition of the goal "the legal pages have been reviewed by a native speaker" becomes "an independent review by AI (session C11)"; a review by a person goes to "After the launch" (`docs/decisions.md`, the goal and the log of `docs/brief-c.md`, `docs/backlog.md`).
+- Decision 2: the deploy of C10c is done (`npm run smoke` 13 of 13, `npm run smoke:browser` 11 of 11), `main` is pushed.
+- Decision 3: the agent does not widen a task; what the message does not name goes to `docs/backlog.md` or as a question into the report.
+
+### Steps (each committed)
+
+- Step 1 of the message, the second read of the sources: one helper read the pages of the ten Shopify and Jimdo source entries of C10c again and saved their raw text; the agent checked the key quotes in the saved files. Nine of ten read (HTTP 200), the fact of each holds, no host goes back to unknown. One page (`jimdo-press-storage-images`) answered the fetch tool with 403 and was not reached another way. Two entries quote their page inexactly (`shopify-dev-shop-pay-csp`: the sentence goes on with three more hosts, one of another company; `shopify-help-pos-network`: the quoted sentence stands on the second page the entry names). Described in `docs/review-c11.md` (section 6) and `docs/backlog.md`, not corrected (Fedor's rule); one pointer line in `docs/rules-sources.md`.
+- Steps 2 to 4 (88edd97): the agent read all 679 texts of part 1 in their place on the page (450 drafts, 229 final texts of the reference); the second reader read the 114 entries of the three legal pages. The corrections are in the sources (`web/lib/legal-texts.ts`, `report-texts.ts`, `info-texts.ts`, `lead-texts.ts`, `scan-texts.ts`), in their copies in two check scripts and two tests, and word for word in `docs/content-drafts.md`, which has a section "Session C11": proofread by AI, not by a native speaker, the texts stay drafts. `docs/review-package.md` rebuilt (932 texts, part 1 679).
+- Step 5 (79dfaf7): `docs/review-c11.md` with every correction (page, entry, was, became, kind, the reason in one Russian sentence), what was not applied and why, the two readers compared, the answer to the question of the package, the second read of the sources, the pages before and after. One wording of the second reader taken over after the comparison (entry 31, "Diese eigenen Daten"). `docs/backlog.md`, the technical decisions in `docs/decisions.md`, the status of `docs/brief-c.md`.
+- Step 6: the standard checks, from 04:55 to 05:28, one after the other (logs `local/runs/c11-*`).
+
+### Numbers against the condition of C11
+
+- Texts read: 679 of 679 of part 1. Corrections applied: **42 in 35 texts**: Stil 19, Terminologie 10, Rechtschreibung 9, Grammatik 4. By page: Datenschutzerklärung 17, Erklärung zur Barrierefreiheit 6, Impressum 0, "So prüfen wir" 8, the report 9, the lead form 1, the form of the home page 1; "Für Agenturen", the 404 page, the scan screen, the header and the footer 0.
+- Not applied: 15 proposals. 10 would change a meaning or a fact of a legal page (each with a recommendation for Fedor), 4 are a matter of taste, 1 cannot be written with the tools of a session (no-break spaces in citations).
+- Final texts of the reference changed: 0; `design/` untouched (`git diff --stat main -- design` empty). One observation on a final text (entry 588) and the answer on entry 474, both only listed.
+- The two readers on the legal pages: the agent had marked 10 places, the second reader 30 and 5 that would change a meaning; 8 marked by both. Of the 23 corrections of the legal pages 13 exist only because of the second reader.
+- The question of the package (entry 474, "Soll nach Gesetz und Richtlinie, Ist auf Ihrer Startseite"): yes, the line suggests a legal duty for every target. Recommendation "Soll nach Gesetz und Empfehlung, Ist auf Ihrer Startseite", not applied (final copy of the reference).
+- Forbidden words of the brief in part 1: 0.
+- The pages before and after (`local/tools/pages-blocks-c11.ts`, `pages-diff-c11.ts`; the example build of the texts of `main` against the branch, 23 pages at 1440 and 390 px): 46 pairs; in 24 no text changed and 0 pixels differ; in 22 only corrected texts changed (72 text blocks), 0 unchanged texts with another size or number of lines, 0 texts outside the window or cut, 0 pages that scroll sideways, 0 requests to other hosts. The corrected blocks at 390 px were looked at in the montages one by one.
+- The standard checks:
+  - `npm test` 2,027 of 2,027 (102 files) in the second run; in the first run one test of the worker timed out at 5 s (`worker/test/altcha.test.ts`, "a production challenge solved in Node is accepted"), 2,026 of 2,027; alone it passed 3 of 3 runs. The session did not touch `worker/`. A test with a limit of wall time, as review finding 97 (`docs/backlog.md`);
+  - `test:integration` scanner 93 of 93, worker 70 of 70, web 4 of 4; `typecheck` no errors;
+  - `build:web` passes in full (12 pages, 28 rules, the longest line 1,600 characters, no placeholder left);
+  - `check:report` Problems 0 (146 pages with the CSP of production, 0 CSP violations, 0 requests to other hosts); `check:scan` Problems 0 (110 pages, 0 CSP violations, 0 requests to other hosts);
+  - `visual` 0.000 % on every comparison (no corrected text stands on a page state compared with the reference, so no new decided text); `motion` passes (0 differences in the animation lists; the strict count of the home frame "switch + 0.08 s" at 390 px 23 pixels and 1 at 0.16 s, as in C10c); `a11y` Problems 0, 0 CSP violations, 0 requests to other hosts; `self-scan` Problems 0.
+
+### For Fedor
+
+- To look at the changed pages: `npm run preview:examples`, then `http://127.0.0.1:3000/datenschutz`, `/barrierefreiheit`, `/methode`, `/beispiel/formular/ungueltig`, `/beispiel/anfrage/angaben-pruefen`, `/bericht/beispiel/land`, `/bericht/beispiel/fast-leer`, `/bericht/beispiel/gekuerzt`. Every correction with its wording before: `docs/review-c11.md`, section 1.
+- After the merge the live site needs the deploy again ("Deploy again when only the code changed" of `docs/deploy.md`): texts of the pages changed. `package-lock.json` did not change.
+- The ten points of the legal pages that only he can decide: `docs/review-c11.md`, section 2.1.
+
 ## Next
 
-- **Fedor:** the deploy of C10c (above), then push `main`; send `docs/review-package.md` to the native speaker.
-- Next session: C11 when the native speaker's review is back. The goal of stage C then holds when the review is applied (no item of "Before the launch" is open since C10c).
-- Later (`docs/backlog.md`, after the launch): a second, independent read of the Shopify and Jimdo sources of C10c; `at.prod.jimdo.systems` without a source of Jimdo; the Jimdo CDN hosts as `not-flagged`, if Fedor wants; the detection of the newer Jimdo website builder.
+- **Fedor:** look at the branch `c11-review` (above) and say whether it is merged; then the deploy and the push of `main`.
+- The goal of stage C holds when C11 is merged: no item of "Before the launch" is open except the wording of the heading of the Prüfmaße, which Fedor decides (he may leave it).
+- Later (`docs/backlog.md`, after the launch): a review by a native speaker, if one is found; the ten points of the legal pages; `jimdo-press-storage-images` without a second read and the two inexact quotes in `docs/rules-sources.md`; `at.prod.jimdo.systems` without a source of Jimdo; the Jimdo CDN hosts as `not-flagged`, if Fedor wants; the detection of the newer Jimdo website builder.
 - Fedor (from C10, if not done yet): look at Cloudflare's own count of the browser time of the day in the dashboard.
 - Fedor, as he decides (C1, answer 1): the dynamic port range back to the Windows default (`netsh int ipv4 set dynamicport tcp start=49152 num=16384` as administrator, also for udp and ipv6). The tests and checks no longer need it.
