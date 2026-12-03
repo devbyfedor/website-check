@@ -2103,7 +2103,8 @@ Session C11 of the brief of stage C, with one replacement by Fedor's message: th
   - `test:integration` scanner 93 of 93, worker 70 of 70, web 4 of 4; `typecheck` no errors;
   - `build:web` passes in full (12 pages, 28 rules, the longest line 1,600 characters, no placeholder left);
   - `check:report` Problems 0 (146 pages with the CSP of production, 0 CSP violations, 0 requests to other hosts); `check:scan` Problems 0 (110 pages, 0 CSP violations, 0 requests to other hosts);
-  - `visual` 0.000 % on every comparison (no corrected text stands on a page state compared with the reference, so no new decided text); `motion` passes (0 differences in the animation lists; the strict count of the home frame "switch + 0.08 s" at 390 px 23 pixels and 1 at 0.16 s, as in C10c); `a11y` Problems 0, 0 CSP violations, 0 requests to other hosts; `self-scan` Problems 0.
+  - `visual` 0.000 % on every comparison (no corrected text stands on a page state compared with the reference, so no new decided text); `motion` passes (0 differences in the animation lists; the strict count of the home frame "switch + 0.08 s" at 390 px 23 pixels and 1 at 0.16 s, as in C10c); `a11y` Problems 0, 0 CSP violations, 0 requests to other hosts; `self-scan` Problems 0;
+  - the leak search (`local/tools/leak-check-c10a.ts`, 326 strings), after the final run: the tracked files 65 hits in 39 files, as in C10c; the commits of `main..HEAD` (run again after the last commit): 0 hits in added lines, 0 in messages, 0 values shaped like a token, a hex key or a uuid. The rule of finding 93: 0 "Site NN" in added lines and messages. No e-mail address in added lines; `web/content/owner.json` untouched. `git ls-files local`: empty. Commit messages: all by message file, 0 backticks, 0 `$`.
 
 ### For Fedor
 
