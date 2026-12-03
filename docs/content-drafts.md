@@ -1301,7 +1301,7 @@ Die Protokolle unserer Programme bei Cloudflare (Workers Logs) haben wir abgesch
 
 Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO) nach seinem Vertrag zur Auftragsverarbeitung. Cloudflare, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert; für eine Übermittlung in die USA gilt daher der Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO), ergänzend die Standardvertragsklauseln des Vertrags.
 
-Aus den Daten des Netzverkehrs erstellt Cloudflare außerdem eigene Daten, etwa Statistiken über Aufrufe und Fehler sowie Bewertungen von IP-Adressen nach ihrem Risiko. Diese Daten darf Cloudflare nach seinen Vertragsbedingungen selbst nutzen, um seine Dienste bereitzustellen, zu pflegen, weiterzuentwickeln und zu verbessern; dafür gelten die Datenschutzbestimmungen von Cloudflare.
+Aus den Daten des Netzverkehrs erstellt Cloudflare außerdem eigene Daten, etwa Statistiken über Aufrufe und Fehler sowie Bewertungen von IP-Adressen nach ihrem Risiko. Diese eigenen Daten darf Cloudflare nach seinen Vertragsbedingungen selbst nutzen, um seine Dienste bereitzustellen, zu pflegen, weiterzuentwickeln und zu verbessern; dafür gelten die Datenschutzbestimmungen von Cloudflare.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist eine sichere und schnelle Auslieferung der Website.
 

@@ -1,6 +1,6 @@
 # Website-Check DE: brief for stage C (launch readiness)
 
-**Status:** v1 of the stage C brief, written on 26 November 2026 from Fedor's answers in the chat. Points marked "(proposed)" were suggested by Claude in the chat and stand unless Fedor changes them. Stage C: in progress (C1 and C2 done on 26.11.2026, C3 on 27.11.2026, C4 on 30.11.2026, C6, C5, C7, C8 and C9 on 01.12.2026, C9a outside the list and C10 on 02.12.2026, C10a outside the list on 02 and 03.12.2026, C10b and C10c outside the list on 03.12.2026).
+**Status:** v1 of the stage C brief, written on 26 November 2026 from Fedor's answers in the chat. Points marked "(proposed)" were suggested by Claude in the chat and stand unless Fedor changes them. Stage C: in progress (C1 and C2 done on 26.11.2026, C3 on 27.11.2026, C4 on 30.11.2026, C6, C5, C7, C8 and C9 on 01.12.2026, C9a outside the list and C10 on 02.12.2026, C10a outside the list on 02 and 03.12.2026, C10b and C10c outside the list on 03.12.2026; C11, the review by AI, done on 03.12.2026 on its branch `c11-review`, not merged until Fedor has looked at it).
 
 **Log**
 - 26.11.2026: written. Sessions C1 (measurements on Cloudflare) and C2 (fixes from the measurements) ran before this brief existed; they are listed below.
