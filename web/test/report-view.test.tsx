@@ -7,7 +7,8 @@ import { REPORT_SCHEMA_V1, validateReport, type Finding, type Report } from '@we
 import exampleJson from '../components/report/example-report.json';
 import { ReportScreen } from '../components/report/report-screen';
 import { EXAMPLE_REPORT_FILE, exampleReportText } from '../scripts/example-report-source';
-import { fill } from '../lib/report-texts';
+import { fill, REPORT_TEXTS } from '../lib/report-texts';
+import { REPORT_DECIDED_TEXTS } from '../scripts/image-diff';
 import { findingTitle, headFacts, measureRows, ownFilesText, percentOf, planLabel, planMarks, priorityItems, ratioText, timelineView } from '../lib/report-view';
 
 // The upper part of the report (session B3 part 1) with the example of the reference: every text, value and position
@@ -63,6 +64,19 @@ describe('Prüfmaße', () => {
     const others = (list: { actual: string | undefined; bad: boolean }[]) => list.filter((_, i) => i !== statement).map((r) => [r.actual, r.bad]);
     expect(others(rows)).toEqual(others(refRows));
     expect(rows.filter((_, i) => i !== statement).map((r) => [r.result.label, r.result.tone])).toEqual(refRows.filter((_, i) => i !== statement).map((r) => [r.label, r.tone]));
+  });
+
+  // Session C11 (Fedor, 03.12.2026): the line next to the heading says "Empfehlung" for the reference's "Richtlinie";
+  // npm run visual and motion put the decided line into the reference (REPORT_DECIDED_TEXTS). This test keeps the page,
+  // the reference and that list in step.
+  it('shows the decided line next to the heading instead of the reference one, which stands once in the reference', () => {
+    const html = renderToStaticMarkup(<ReportScreen report={EXAMPLE} timeZone="Europe/Berlin" />);
+    for (const t of REPORT_DECIDED_TEXTS) {
+      expect(reference.split(t.reference)).toHaveLength(2);
+      expect(html).toContain(`>${t.decided}</span>`);
+      expect(html).not.toContain(t.reference);
+    }
+    expect(REPORT_TEXTS.measuresLead).toBe(REPORT_DECIDED_TEXTS[0].decided);
   });
 
   it('writes a failing contrast rounded down, never as the required value', () => {

@@ -17,7 +17,7 @@ import { mkdir, writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium, type Browser } from 'playwright';
 import { PNG } from 'pngjs';
-import { BFSG_DECIDED_TEXTS, cropTop, decidedBfsgWording, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, HOME_DECIDED_TEXTS, regionBottom, WORDPRESS_FONTS_STEP_1 } from './image-diff.ts';
+import { BFSG_DECIDED_TEXTS, cropTop, decidedBfsgWording, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, HOME_DECIDED_TEXTS, regionBottom, REPORT_DECIDED } from './image-diff.ts';
 import { OUT_DIR, printConsoleLog, ROOT, VIEWPORT_HEIGHT, routeHosts, settle, startCheckServer, type FontRouting } from './browser-setup.ts';
 
 const RESULT_DIR = join(ROOT, 'local', 'visual');
@@ -215,7 +215,7 @@ async function shoot(
     if (!ok) throw new Error(`${url}: button ${index} not there or disabled`);
     await settle(page);
   }
-  if (opts.decided && (await page.evaluate(decidedWording, WORDPRESS_FONTS_STEP_1)) !== DECIDED_CHANGES) throw new Error(`${url}: the places of the decided wording were not all found`);
+  if (opts.decided && (await page.evaluate(decidedWording, REPORT_DECIDED)) !== DECIDED_CHANGES) throw new Error(`${url}: the places of the decided wording were not all found`);
   if (opts.decided) await settle(page);
   if (opts.data) {
     const n = await page.evaluate(exampleData);
@@ -378,7 +378,7 @@ async function main(): Promise<void> {
             p.texts !== undefined
               ? '  against the reference with the decided second sentence of the introduction (Fedor, C8):'
               : p.css === undefined
-                ? '  against the reference with the decided wording of the row "Erklärung zur Barrierefreiheit" (product rule 3):'
+                ? '  against the reference with the decided wording of the row "Erklärung zur Barrierefreiheit" (product rule 3), the first WordPress step of Google Fonts (B5 part 2) and the line of the Prüfmaße (Fedor, C11):'
                 : '  against the reference with the question cards dimmed as decided (Fedor, answer 1 of B5 part 1):',
           );
         }

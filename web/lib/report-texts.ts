@@ -45,7 +45,10 @@ export const REPORT_TEXTS = {
 
   // Prüfmaße (reference, except the drafts marked).
   measuresHeading: 'Prüfmaße',
-  measuresLead: 'Soll nach Gesetz und Richtlinie, Ist auf Ihrer Startseite',
+  // Session C11 (Fedor, 03.12.2026, a decided text): "Empfehlung" for the reference's "Richtlinie", which next to "Gesetz"
+  // reads as a legal act, although rows such as "Sicherheits-Header" rest on no law. The reference: "Soll nach Gesetz und
+  // Richtlinie, Ist auf Ihrer Startseite" (web/scripts/image-diff.ts, REPORT_DECIDED_TEXTS).
+  measuresLead: 'Soll nach Gesetz und Empfehlung, Ist auf Ihrer Startseite',
   columns: ['Merkmal', 'Soll', 'Ist', 'Ergebnis'] as const,
   bfsgBefore: 'Ob das Barrierefreiheitsstärkungsgesetz für Sie überhaupt gilt, klären Sie im ',
   bfsgLink: 'BFSG-Prüfschema',

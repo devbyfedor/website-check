@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
 import { PNG } from 'pngjs';
 import { printConsoleLog, ROOT, VIEWPORT_HEIGHT, nextFrames, routeHosts, settle, startCheckServer } from './browser-setup.ts';
-import { BFSG_DECIDED_TEXTS, cropTop, decidedBfsgWording, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, HOME_DECIDED_TEXTS, WORDPRESS_FONTS_STEP_1, percent, regionBottom } from './image-diff.ts';
+import { BFSG_DECIDED_TEXTS, cropTop, decidedBfsgWording, decidedDimming, DECIDED_CHANGES, decidedWording, diffImages, DIMMED_CARDS_CSS, EXAMPLE_DATA_CHANGES, exampleData, EXTRA_PARTS, hideAll, HOME_DECIDED_TEXTS, REPORT_DECIDED, percent, regionBottom } from './image-diff.ts';
 
 const RESULT_DIR = join(ROOT, 'local', 'motion');
 const DRAWING = 'svg[viewBox="0 0 600 450"]';
@@ -387,9 +387,9 @@ async function checkPage(browser: Browser, origin: string, spec: PageSpec, width
   if (spec.texts !== undefined && (await refF.page.evaluate(decidedBfsgWording, spec.texts)) !== spec.texts.length) failures++;
   const appF = await open(browser, appUrl, width, origin, 'none', false, true);
   if (spec.decided) {
-    const rows = await refF.page.evaluate(decidedWording, WORDPRESS_FONTS_STEP_1);
+    const rows = await refF.page.evaluate(decidedWording, REPORT_DECIDED);
     if (rows !== DECIDED_CHANGES) failures++;
-    console.log(`  frames of the reference with the decided wording of the row "Erklärung zur Barrierefreiheit" (product rule 3) and of the first WordPress step of Google Fonts (B5 part 2): ${rows} places`);
+    console.log(`  frames of the reference with the decided wording of the row "Erklärung zur Barrierefreiheit" (product rule 3), of the first WordPress step of Google Fonts (B5 part 2) and of the line of the Prüfmaße (Fedor, C11): ${rows} places`);
   }
   if (spec.exampleData) {
     const n = await refF.page.evaluate(exampleData);

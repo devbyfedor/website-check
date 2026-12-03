@@ -1856,6 +1856,18 @@ There is no native speaker (Fedor's message of C11). The texts of part 1 of `doc
 - The question at the start of the package (the heading "Soll nach Gesetz und Richtlinie, Ist auf Ihrer Startseite" above the row "Sicherheits-Header · 5 von 5"): the answer is yes, a reader can take every target for a legal duty. Recommendation, not applied: "Soll nach Gesetz und Empfehlung, Ist auf Ihrer Startseite". The reasoning is in `docs/review-c11.md`; the decision is Fedor's ("Note for Fedor" at the end of this file).
 - Status of every text of part 1: Entwurf, proofread by AI (C11), not reviewed by a native speaker.
 
+## Session C11, end (03.12.2026): Fedor's answers to the review by AI
+
+Fedor's message at the end of session C11. **Every text here is a draft**, proofread by AI and not by a native speaker, and not legal advice. The wording before stands in `docs/review-c11.md` (sections 2.1, 3, 5 and 8).
+
+### Two decided texts instead of final texts of the reference
+
+`design/` stays as it is; `npm run visual` and `motion` put the decided text into the reference (`web/scripts/image-diff.ts`), as for the home page (C8) and the BFSG page (C7).
+
+- The line next to the heading "Prüfmaße" of every report (`REPORT_TEXTS.measuresLead`, `web/lib/report-texts.ts`). Reference (final, `design/reference/bericht.html`): "Soll nach Gesetz und Richtlinie, Ist auf Ihrer Startseite". Now (Fedor: decided): "Soll nach Gesetz und Empfehlung, Ist auf Ihrer Startseite". Reason: next to "Gesetz" a German reader takes "Richtlinie" for a legal act, and the table also holds rows that no law names ("Sicherheits-Header").
+- Exit 4 of the BFSG page (`BFSG_EXITS[3].text`, `web/lib/bfsg-view.ts`). Reference (final, `design/reference/bfsg.html`): "Als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht für Sie. Datenschutz und Impressum betreffen Sie trotzdem." Now (Fedor: decided): "Für Sie als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht. Datenschutz und Impressum betreffen Sie trotzdem." The same statement (§ 3 Abs. 3 BFSG, `docs/rules-sources.md`, "BFSG page"); only the word order of the first sentence changed.
+- Status: Entwurf (decided by Fedor, proofread by AI).
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/
@@ -1890,3 +1902,5 @@ There is no native speaker (Fedor's message of C11). The texts of part 1 of `doc
 ## Note for Fedor
 
 The Prüfmaße table in `design/reference/bericht.html` is headed "Soll nach Gesetz und Richtlinie" and contains the row "Sicherheits-Header" with "5 von 5" as the target. A reader can take this to mean that a law requires these five headers, while the drafts above say on purpose that no law names them. `design/` is read-only for the agent, so nothing was changed there; this is only a question for you: keep the heading as it is, or reword it (for example "Soll nach Gesetz, Richtlinie und gängiger Praxis") in a later design change.
+
+Decided by Fedor on 03.12.2026 (end of session C11): the site shows "Soll nach Gesetz und Empfehlung, Ist auf Ihrer Startseite"; the file in `design/` stays as it is (section "Session C11, end" above).
