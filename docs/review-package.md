@@ -15,6 +15,10 @@ Please mark corrections next to the number of the entry. Wording rules of the pr
 
 Every text of the pages themselves, the same for every visitor: the legal pages, the header and footer, the home page with the form, the lead form, the scan screen, the frame of the report (its head, measures, labels, notes and states), the BFSG page, "So prüfen wir", "Für Agenturen" and the 404 page. Please review this part before the launch. (679 texts: 450 drafts to review, 229 final texts of the reference that need no review)
 
+### One separate question before the review
+
+Entry 474, "Soll nach Gesetz und Richtlinie, Ist auf Ihrer Startseite", stands next to the heading "Prüfmaße" of every report, above the table of measures with a target ("Soll") and the value found on the site ("Ist"). It is final copy of the design reference, so the list marks it as needing no review; we ask about this one line anyway. "Richtlinie" is meant as recommendations and technical guidelines (the table also holds "Sicherheits-Header 5 von 5", which no law requires), not as an EU directive. **Question:** does the line say that to a German reader, or does it suggest that every target in the table is a legal duty? If the latter, which wording would you propose?
+
 ### Legal pages: Impressum, Datenschutzerklärung, Erklärung zur Barrierefreiheit
 
 Drafts by the developer, not legal advice. Values in braces come from the owner file and are filled in by the owner. The legal points themselves are for the owner and the owner's review; please look at the German. (114 texts)
@@ -3097,10 +3101,10 @@ The short names of third-party services as the report shows them, where a German
    `scanner/data/third-party-services.json:958 (userlike)` · draft: please review
 
 912. «Shopify (Telemetrie)»  
-   `scanner/data/third-party-services.json:1506 (shopify-platform-telemetry)` · draft: please review
+   `scanner/data/third-party-services.json:1521 (shopify-platform-telemetry)` · draft: please review
 
 913. «Wix (Skripte)»  
-   `scanner/data/third-party-services.json:1540 (wix-platform-other)` · draft: please review
+   `scanner/data/third-party-services.json:1558 (wix-platform-other)` · draft: please review
 
 ### Report, stage D (only on the example page, not on the live site)
 

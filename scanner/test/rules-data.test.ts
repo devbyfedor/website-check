@@ -75,7 +75,8 @@ describe('rules data', () => {
   // version the scan does not tell (the reference's "Google Analytics 4" is "Google Analytics").
   it('gives every service a unique short name without a version', () => {
     const names = RULES_FILE.services.map((s) => s.shortName);
-    expect(names).toHaveLength(95);
+    // 95 until C10c, which added Shop Pay and Shopify Forms (hosts of the platform itself, Fedor's decision of 03.12.2026).
+    expect(names).toHaveLength(97);
     expect(new Set(names).size).toBe(names.length);
     expect(names.filter((n) => /\s\d+$|\bv\d/.test(n))).toEqual([]);
     const byId = Object.fromEntries(RULES_FILE.services.map((s) => [s.id, s.shortName]));

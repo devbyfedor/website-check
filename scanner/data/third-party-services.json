@@ -1463,7 +1463,7 @@
     },
     {
       "id": "jimdo-static-assets",
-      "name": "Jimdo (platform assets)",
+      "name": "Jimdo (platform assets and hosts)",
       "shortName": "Jimdo",
       "provider": "Jimdo",
       "providerLegal": "Jimdo GmbH",
@@ -1472,12 +1472,19 @@
       "dataLocation": "unknown",
       "hosts": [
         "assets.jimstatic.com",
-        "*.jimstatic.com"
+        "*.jimstatic.com",
+        "image.jimcdn.com",
+        "u.jimcdn.com",
+        "storage.e.jimdo.com",
+        "a.jimdo.com"
       ],
       "sources": [
         "jimdo-legal-page-assets",
-        "fastly-jimdo-case-study"
-      ]
+        "fastly-jimdo-case-study",
+        "jimdo-legal-website-addresses",
+        "jimdo-press-storage-images"
+      ],
+      "note": "Session C10c (Fedor's decision of 03.12.2026): hosts of the platform itself. image.jimcdn.com and u.jimcdn.com are named by Jimdo; storage.e.jimdo.com and a.jimdo.com are hosts of Jimdo's own domain jimdo.com. at.prod.jimdo.systems and api.dmp.jimdo-server.com are not here: no page of Jimdo names them."
     },
     {
       "id": "shopify-cdn",
@@ -1489,7 +1496,10 @@
       "dataLocation": "worldwide-cdn",
       "hosts": [
         "cdn.shopify.com",
-        "fonts.shopifycdn.com"
+        "fonts.shopifycdn.com",
+        "*.myshopify.com/cdn/",
+        "extensions.shopifycdn.com/shopifycloud/",
+        "shopify-assets.shopifycdn.com/shopifycloud/"
       ],
       "sources": [
         "shopify-changelog-asset-urls-2023",
@@ -1497,8 +1507,13 @@
         "shopify-dev-use-shopify-cdn",
         "shopify-dev-use-preconnect",
         "shopify-changelog-file-cdn-2026",
-        "shopify-dawn-theme-liquid"
-      ]
+        "shopify-dawn-theme-liquid",
+        "shopify-help-myshopify-domain",
+        "shopify-dev-liquid-file-url",
+        "shopify-help-pos-network",
+        "shopify-legal-privacy-processor-policy"
+      ],
+      "note": "Session C10c (Fedor's decision of 03.12.2026): the files of a store under /cdn/ of its own myshopify.com domain, and Shopify's own files (/shopifycloud/, as on cdn.shopify.com) on two hosts of Shopify's CDN."
     },
     {
       "id": "shopify-platform-telemetry",
@@ -1519,24 +1534,27 @@
     },
     {
       "id": "wix-media",
-      "name": "Wix (site media hosting)",
+      "name": "Wix (site media hosting: images and videos)",
       "shortName": "Wix",
       "provider": "Wix",
       "category": "platform",
       "riskClass": "not-flagged",
       "dataLocation": "worldwide-cdn",
       "hosts": [
-        "static.wixstatic.com"
+        "static.wixstatic.com",
+        "video.wixstatic.com"
       ],
       "sources": [
         "wix-support-static-media",
         "wix-dev-image-transformation",
-        "wix-engineering-cdn-2021"
+        "wix-engineering-cdn-2021",
+        "wix-support-media-file-url",
+        "wix-dev-social-media-post-media"
       ]
     },
     {
       "id": "wix-platform-other",
-      "name": "Wix (platform scripts and telemetry)",
+      "name": "Wix (platform scripts, telemetry and services)",
       "shortName": "Wix (Skripte)",
       "provider": "Wix",
       "category": "platform",
@@ -1545,12 +1563,20 @@
       "hosts": [
         "static.parastorage.com",
         "*.parastorage.com",
-        "frog.wix.com"
+        "frog.wix.com",
+        "duplexer.wix.com",
+        "panorama.wixapps.net",
+        "engage.wixapps.net"
       ],
       "sources": [
         "wix-support-frog",
-        "wix-engineering-cdn-2021"
-      ]
+        "wix-engineering-cdn-2021",
+        "wix-dev-realtime-duplexer",
+        "wix-blog-page-config",
+        "wix-homepage-panorama-beacon",
+        "wix-dev-online-programs-download-url"
+      ],
+      "note": "Session C10c (Fedor's decision of 03.12.2026): hosts of the platform itself. *.wixappcloud.com and *.wix-host.com are not here: no page of Wix names them, and they serve the code of app developers; nor the Firebase hosts wix-engage-visitors-prod-*.firebaseio.com (Google), which no page of Wix names."
     },
     {
       "id": "ccm19",
@@ -1820,6 +1846,41 @@
         "wordpress-get-avatar-data",
         "dsk-oh-digitale-dienste"
       ]
+    },
+    {
+      "id": "shopify-shop-pay",
+      "name": "Shop Pay / Shop (Shopify, the frame of Shop Pay on the store)",
+      "shortName": "Shop Pay",
+      "provider": "Shopify",
+      "category": "platform",
+      "riskClass": "grey-zone",
+      "dataLocation": "unknown",
+      "hosts": [
+        "shop.app"
+      ],
+      "sources": [
+        "shopify-dev-shop-pay-csp",
+        "shopify-legal-cookies-shop"
+      ],
+      "note": "Session C10c (Fedor's decision of 03.12.2026): a host of the platform itself; the stores load it before any click (/pay/hop, /pay/session, /accounts/pre_auth)."
+    },
+    {
+      "id": "shopify-forms",
+      "name": "Shopify Forms (Shopify's own app)",
+      "shortName": "Shopify Forms",
+      "provider": "Shopify",
+      "category": "platform",
+      "riskClass": "grey-zone",
+      "dataLocation": "unknown",
+      "hosts": [
+        "forms.shopifyapps.com"
+      ],
+      "sources": [
+        "shopify-help-pos-network",
+        "shopify-app-store-forms",
+        "shopify-forms-login-page"
+      ],
+      "note": "Session C10c (Fedor's decision of 03.12.2026): a host of the platform itself, the app Shopify Forms made by Shopify."
     }
   ]
 }

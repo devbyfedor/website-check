@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { BFSG_QUESTIONS } from '../lib/bfsg-view';
 import { DATENSCHUTZ } from '../lib/legal-texts';
 import { FINDING_TEXTS } from '../lib/report-detail-texts';
-import { buildPackage, buildReviewPackage, GROUPS, isGermanText, PACKAGE_FILE, PARTS, STATUS_LABELS, textCount } from '../scripts/review-package';
+import { buildPackage, buildReviewPackage, GROUPS, isGermanText, PACKAGE_FILE, PARTS, SEPARATE_QUESTION, STATUS_LABELS, textCount } from '../scripts/review-package';
 
 // Session C7 (brief, C7): the review package for the native speaker is written from the sources by
 // `npm run review:package`; it must be current, hold the texts of every page and no forbidden word of the brief.
@@ -60,6 +60,23 @@ describe('the review package', () => {
     expect(sections[0]).not.toContain(`«${happens}»`);
     // A final text of the reference says that it needs no review.
     expect(built).toMatch(/«Website prüfen»  \n {3}[^\n]* · reference: final, no review needed\n/);
+  });
+
+  // Session C10c (Fedor's answer 2 of 03.12.2026): one separate question at the start of part 1 about a line that the
+  // package marks as final text of the reference; the texts of the package stay as they are.
+  it('asks the separate question at the start of part 1, once, and names the entry of its line', () => {
+    const part1 = built.indexOf(`\n## ${PARTS[0].title}\n`);
+    const block = built.indexOf(`\n### ${SEPARATE_QUESTION.title}\n`);
+    const firstGroup = built.indexOf(`\n### ${GROUPS[0].title}\n`);
+    expect(part1).toBeGreaterThan(0);
+    expect(block).toBeGreaterThan(part1);
+    expect(firstGroup).toBeGreaterThan(block);
+    expect(built.split(`\n### ${SEPARATE_QUESTION.title}\n`).length - 1).toBe(1);
+    const entry = Number(/Entry (\d+), /.exec(built.slice(block))?.[1]);
+    expect(entry).toBeGreaterThan(0);
+    expect(built).toContain(`\n${entry}. «${SEPARATE_QUESTION.text}»  \n`);
+    expect(built.slice(built.indexOf(`\n${entry}. «`)).split('\n')[2]).toMatch(new RegExp(` · ${STATUS_LABELS.reference}$`));
+    expect(textCount(built.slice(block, firstGroup))).toBe(0);
   });
 
   it('holds no forbidden word of the brief', () => {

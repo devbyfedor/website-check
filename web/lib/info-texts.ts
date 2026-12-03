@@ -42,7 +42,7 @@ export const METHOD_FACTS = {
   /** CAPTURE_SETTINGS.viewport (no line break inside: non-breaking spaces). */
   viewport: '1440 × 900',
   /** The services of scanner/data/third-party-services.json. */
-  services: '95',
+  services: '97',
   /** The pinned axe-core of the scanner (scanner/package.json) and the number of its rules we run (AXE_RULES). */
   axeVersion: '4.14.1',
   axeRules: 'sieben',
