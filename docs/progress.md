@@ -2029,10 +2029,53 @@ Session C10b, outside the list of the brief of stage C (Fedor's message), on 03.
 - Look at the row: `npm run preview:examples`, then http://127.0.0.1:3000/bericht/beispiel/unbekannter-dienst (and `/bericht/beispiel/gekuerzt`).
 - Three items of "Before the launch" are his: the lead slot after a failed D1 insert, the line "Soll nach Gesetz und Richtlinie" that the review package marks as final, and the same rule for a known service that the Stückliste marks "bitte manuell prüfen" (each with the recommendation in `docs/backlog.md`).
 
+## C10c: the merge of C10b, hosts of the platforms, a known service "bitte manuell prüfen", Fedor's answers (03.12.2026)
+
+Session C10c, outside the list of the brief of stage C (Fedor's message), on 03.12.2026 from 02:36 to about 03:35 (about 1 hour). Branch `c10c-platform-hosts`, **merged into `main`** at the end. Nothing deployed, nothing pushed, no Cloudflare, no listed site opened (every count below comes from saved captures and reports under `local/`). Two helpers (Sonnet, read only) looked for the sources of the platform hosts, before the final run; no helper during it. Another project's development server and a job of it (about 1.4 GB) ran on the laptop during the session; every check passed in its first run.
+
+### Fedor's message of C10c
+
+- Fedor looked at the row on the example pages `unbekannter-dienst` and `gekuerzt`: "bitte manuell prüfen" with "nicht ermittelt" stays.
+- Answers to the three questions of C10b (1: the lead slot to "After the launch"; 2: a separate question in the review package; 3: the same rule for a known service "bitte manuell prüfen") and the decision on the hosts of the platforms: `docs/decisions.md`, owner decisions of 03.12.2026.
+
+### Steps (each committed)
+
+- Step 1 (e5ac9a2): `c10b-measure` merged into `main` with `git merge --no-ff` (message file); this branch from `main`.
+- Step 3 (620b78b, 972b4a7), done before step 2 while the helpers looked for the sources: in `buildMeasures` (`scanner/src/report/build.ts`) the row is "bitte manuell prüfen" without a count also when a known service has the consent `manual` of the Stückliste (a class that needs consent, answered only from a document the capture does not know); a known service with a finding still gives "nicht erfüllt" with the count. `docs/report-schema.md`.
+- Step 4 (36adcb1), also before step 2: answer 1 (the lost slot of a lead after a failed D1 insert moved to "After the launch", "Moved from before the launch"); answer 2 (a short block "One separate question before the review" at the start of part 1 of `docs/review-package.md`, written by `npm run review:package` from `SEPARATE_QUESTION` in `web/scripts/review-package.ts`, about entry 474; the 932 texts unchanged); Fedor's decisions in `docs/decisions.md`; no item of "Before the launch" open; C10c in the log of `docs/brief-c.md`.
+- Step 2 (1b6e8a4): the hosts of the platforms. A tool over the saved captures (`local/tools/platform-groups-c10c.ts`) listed the unknown services of the 254 full captures of listed sites by registrable domain with the detected system; the hosts of Shopify, Wix and Jimdo among them went to the helpers (WordPress and Shopware had none). In the rules data with a source of the platform: Shopify `shop.app` (new service "Shop Pay"), `forms.shopifyapps.com` (new service "Shopify Forms"), and to `shopify-cdn` (not-flagged) `*.myshopify.com/cdn/`, `extensions.shopifycdn.com/shopifycloud/`, `shopify-assets.shopifycdn.com/shopifycloud/`; Wix `video.wixstatic.com` (to `wix-media`, not-flagged), `duplexer.wix.com`, `panorama.wixapps.net`, `engage.wixapps.net` (to `wix-platform-other`, grey-zone); Jimdo `image.jimcdn.com`, `u.jimcdn.com`, `storage.e.jimdo.com`, `a.jimdo.com` (to `jimdo-static-assets`, grey-zone). 16 new sources in `docs/rules-sources.md`, a new section "Hosts of the platforms" with the hosts left unknown and why: `at.prod.jimdo.systems`, `api.dmp.jimdo-server.com`, `*.wixappcloud.com`, `*.wix-host.com`, the Firebase hosts of Wix Chat (no page of the platform names them); Duda is not of our list. The list of `/methode` counts 97 services (was 95; `docs/content-drafts.md`, "Session C10c").
+- The sources of Shopify and Jimdo rest on one read by a helper; the Wix facts the agent checked in the pages the helper saved. The agent's own requests to the pages of Shopify and Jimdo and a follow-up question to the helper (to re-read the quotes word for word) were refused by the permission check of the session and not tried again; the second read is in `docs/backlog.md` (rules data, after the launch).
+- Step 5: the standard checks and the dry run of the deploy, from 03:00 to 03:30, one after the other (logs `local/runs/c10c-*`).
+
+### Numbers against the merge condition of C10c
+
+- The standard checks:
+  - `npm test` 2,027 of 2,027 (102 files; 28 more than C10b: 7 of step 3, 1 of the review package, 20 of the platform hosts); `test:integration` scanner 93 of 93, worker 70 of 70, web 4 of 4; `typecheck` no errors;
+  - `build:web` passes in full (12 pages, 28 rules, the longest line 1,600 characters, no placeholder left);
+  - `check:report` Problems 0 (146 pages with the CSP of production, as in C10b; 0 CSP violations, 0 requests to other hosts); `check:scan` Problems 0 (110 pages, 0 CSP violations, 0 requests to other hosts);
+  - `visual` 0.000 % on every comparison, the summary equal to C10b to the last digit; `motion` passes (0 differences in the animation lists, every frame 0.000 % in the normal count; the strict count of the home frame "switch + 0.08 s" at 390 px 23 pixels and 1 at 0.16 s, the sign of C10a); `a11y` Problems 0, 0 CSP violations, 0 requests to other hosts; `self-scan` Problems 0;
+  - the leak search (`local/tools/leak-check-c10a.ts`, 326 strings): the tracked files 65 hits in 39 files, as in C10a and C10b; the 4 commits of `main..HEAD`: 0 hits in added lines, 0 in messages, 0 values shaped like a token or a hex key, one shaped like a uuid (the invented `a0000000-…` of a host in the new test). The rule of finding 93: 0 "Site NN" in added lines and messages. `git ls-files local`: empty. Commit messages: all by message file, 0 backticks, 0 `$`.
+- `npm run deploy -- --dry-run`: passes, nothing uploaded; scan Worker 2,159.70 KiB (gzip 523.10 KiB; 3.1 KiB more than C10a, the rules data), API Worker 45.25 KiB (gzip 13.69 KiB, unchanged); 0 local-only tools in both bundles and in the 77 files of `web/out`.
+- Tests of steps 2 and 3: `scanner/test/platform-hosts.test.ts` 20 of 20 (every host and path of the list matches its service, class, category `platform` and provider; the hosts left unknown, other paths and look-alike hosts match nothing; every service of the category `platform` cites a source whose issuer is its platform, and every new source has its issuer; a Shopify store, a Wix site and a Jimdo site with only these hosts: no unknown service, the row "erfüllt" with 0; a host left unknown beside them: "bitte manuell prüfen"); on the rules data of `main` 18 of the 20 fail, the 2 controls of the hosts left unknown pass. `scanner/test/measure-unknown-service.test.ts` 14 of 14 (6 new of step 3 and one that compares the row with the Stückliste in the cases of C10b); on the code of `main` 2 of the 14 fail, the two that expect "bitte manuell prüfen". `web/test/review-package.test.ts` 6 of 6 (the block of answer 2).
+- The row on the saved captures (`local/tools/measure-row-c10c.ts` on three states of the code, `measure-row-diff-c10c.ts`; 447 captures and reports, no site visited):
+  - step 3 against `main`: 0 rows change anywhere;
+  - step 2 against step 3: 16 of the 251 captures of listed sites with the row change from "bitte manuell prüfen" back to "erfüllt, 0", 1 of them of the run of C8; 0 changes the rules do not explain, 0 rows that differ from the rule, 0 unknown services changed other than the platform groups, 0 platform groups left among the unknown services;
+  - so against the code before C10b the row now changes in **66 of 251** captures of listed sites (82 after C10b) and in **9 of the 30** reports of the run of C8 (10 after C10b): of the two reports of C8 that changed only by hosts of their platform, the Shopify one is back to "erfüllt"; the Jimdo one stays "bitte manuell prüfen" by `at.prod.jimdo.systems` alone; so do 7 of the 251 captures, that report among them (4 of the 7 detected as system "unbekannt");
+  - unknown services: 527 → 374 in all captures of listed sites (153 fewer), 59 → 40 in the run of C8 (19 fewer); with "Graubereich" 508 → 355 and 57 → 38;
+  - our fixtures: 0 changes (the 24 almost empty pages of A3 keep every row "bitte manuell prüfen", fix-a2);
+  - saved reports are not rebuilt: by the rules now 13 of the 51 reports of listed sites would change (14 by the rule of C10b), 1 of them among the 3 production reports of C10.
+- A host of a platform only with a source: the test above; every host and the source it rests on in `docs/rules-sources.md`, "Hosts of the platforms".
+- No new visible state: the hosts of the platforms show the existing tags of the Stückliste ("Graubereich", "nicht nötig") and hint texts; `check:report` loads the same 146 pages as in C10b and `visual` equals C10b; visitors read two new short names ("Shop Pay", "Shopify Forms", drafts) and the number 97 on `/methode`.
+
+### For Fedor
+
+- The code of the report changed (the rules data and the row), so the live site needs the deploy again by "Deploy again when only the code changed" of `docs/deploy.md` (`npm run deploy`, `npm run smoke`, `npm run smoke:browser`), then push `main`. `package-lock.json` did not change.
+- The review package can go to the native speaker as it is (`docs/review-package.md`, with the separate question at the start of part 1).
+
 ## Next
 
-- **Fedor:** look at C10b (above) and merge it or ask for changes; a deploy after the merge by "Deploy again when only the code changed" of `docs/deploy.md` (`npm run deploy`, `npm run smoke`, `npm run smoke:browser`), then push `main`. `package-lock.json` did not change in C10b.
-- Fedor: the three items "Fedor decides" of `docs/backlog.md`, "Before the launch".
-- Next session: C11 when the native speaker's review is back (the review package is unchanged by C10b: no new text). Then the goal of stage C holds when the three items are decided and the review is applied.
+- **Fedor:** the deploy of C10c (above), then push `main`; send `docs/review-package.md` to the native speaker.
+- Next session: C11 when the native speaker's review is back. The goal of stage C then holds when the review is applied (no item of "Before the launch" is open since C10c).
+- Later (`docs/backlog.md`, after the launch): a second, independent read of the Shopify and Jimdo sources of C10c; `at.prod.jimdo.systems` without a source of Jimdo; the Jimdo CDN hosts as `not-flagged`, if Fedor wants; the detection of the newer Jimdo website builder.
 - Fedor (from C10, if not done yet): look at Cloudflare's own count of the browser time of the day in the dashboard.
 - Fedor, as he decides (C1, answer 1): the dynamic port range back to the Windows default (`netsh int ipv4 set dynamicport tcp start=49152 num=16384` as administrator, also for udp and ipv6). The tests and checks no longer need it.
