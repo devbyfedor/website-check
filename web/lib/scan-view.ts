@@ -1,6 +1,6 @@
 import type { Finding, Report } from '@website-check/scanner/report';
 import type { MarkPlace, Phrase, PlotMark, ScanScreenData, ScanStep } from '../components/scan/scan-data';
-import { hasSystemSteps } from './fix-coverage';
+import { hasSystemSteps, isCoveredSystem } from './fix-coverage';
 import { lookup } from './report-texts';
 import { nextUtcDay, SCAN_TEXTS as T, SYSTEM_NAMES, whenText } from './scan-texts';
 
@@ -198,9 +198,10 @@ function countsText(report: Report): string {
   if (report.counts.manual > 0) text += ` ${T.manual(report.counts.manual)}`;
   // Session C7 (brief, C7): "Zu jedem …" only when every finding of the report has steps of its own for the detected
   // system (the system of the cards, report-detail-view.ts, detectedSystem); when only some have, the honest count;
-  // when none has, no sentence (the cards show general steps).
+  // when none has, no sentence (the cards show general steps). Session P2: a system without steps of its own (STRATO) gets
+  // no sentence either, as "unbekannt".
   const system = report.sections.platform.status === 'checked' ? (report.platform?.system ?? 'unknown') : 'unknown';
-  if (n > 0 && system !== 'unknown') {
+  if (n > 0 && isCoveredSystem(system)) {
     const findings = report.findings.filter((f) => f.kind === 'finding');
     const own = findings.filter((f) => hasSystemSteps(f.fixTextId, system, report.platform?.shopwareVersion ?? null)).length;
     if (own === n && findings.length === n && !report.truncated.findings) text += ` ${T.instructions(n, SYSTEM_NAMES[system])}`;

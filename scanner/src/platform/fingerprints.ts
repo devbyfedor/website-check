@@ -13,7 +13,11 @@
  * `analyzePlatform`.
  */
 
-export const PLATFORM_IDS = ['wordpress', 'shopify', 'shopware', 'wix', 'jimdo'] as const;
+/**
+ * Session P2 (Fedor's decision of 03.12.2026): `strato`, the Homepage-Baukasten of STRATO, is detected and named, but it
+ * is no sixth system with fix steps of its own: the report shows the general steps for it, as for "unbekannt".
+ */
+export const PLATFORM_IDS = ['wordpress', 'shopify', 'shopware', 'wix', 'jimdo', 'strato'] as const;
 export type PlatformId = (typeof PLATFORM_IDS)[number];
 /** WooCommerce is reported as an addition to WordPress, not as a system of its own. */
 export type FingerprintSystem = PlatformId | 'woocommerce';
@@ -21,8 +25,11 @@ export type FingerprintSystem = PlatformId | 'woocommerce';
 export type FingerprintMatcher =
   /** A header of the main document; `value` is tested against the header value when given. */
   | { kind: 'header'; name: string; value?: RegExp }
-  /** The host of a request of the top-level document. */
-  | { kind: 'request-host'; host: RegExp }
+  /**
+   * The host of a request of the top-level document; with `resourceTypes` only requests of these types (session P2: the
+   * scripts of a host, as the source names them).
+   */
+  | { kind: 'request-host'; host: RegExp; resourceTypes?: readonly string[] }
   /**
    * The path of a request of the top-level document: on the page's own host (`firstParty`: the host of
    * the requested URL, the final URL or a redirect hop, with or without "www."; not other subdomains,
@@ -137,6 +144,11 @@ export const FINGERPRINTS: readonly Fingerprint[] = [
   { id: 'jimdo-nav-class', system: 'jimdo', strength: 'weak', match: { kind: 'selector', selector: 'ul.cc-nav-level-0' } },
   { id: 'jimdo-jimstatic-host', system: 'jimdo', strength: 'weak', match: { kind: 'request-host', host: /(?:^|\.)jimstatic\.com$/ } },
   { id: 'jimdo-jimcdn-host', system: 'jimdo', strength: 'weak', match: { kind: 'request-host', host: /(?:^|\.)jimcdn\.com$/ } },
+  // STRATO Homepage-Baukasten (session P2). Its scripts from strato-editor.com: two different files name the system
+  // (analyzePlatform). The hosts of CM4all, on whose software the builder runs, are no signal: CM4all supplies other
+  // hosting providers too.
+  { id: 'strato-editor-script', system: 'strato', strength: 'strong', match: { kind: 'request-host', host: /(?:^|\.)strato-editor\.com$/, resourceTypes: ['script'] } },
+  { id: 'strato-strftime-global', system: 'strato', strength: 'weak', match: { kind: 'global', path: 'Strftime.configuration' } },
 ];
 
 /** Dotted global paths the page snapshot looks up (`PlatformHints.globals`). */

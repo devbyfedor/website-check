@@ -5,7 +5,7 @@ import { FINGERPRINTS, PLATFORM_IDS, type Fingerprint, type FingerprintSystem, t
 
 /**
  * Which system the site runs on (session A4): WordPress (with or without WooCommerce), Shopify,
- * Shopware, Wix, Jimdo, otherwise "unbekannt". Pure function of a capture.
+ * Shopware, Wix, Jimdo, since session P2 the STRATO Homepage-Baukasten, otherwise "unbekannt". Pure function of a capture.
  *
  * A system is named only on strong signals of it (signals and sources in `docs/cms-fingerprints.md`).
  * Weak signals alone (an embedded Shopify button, a hotlinked image) never name a system.
@@ -18,7 +18,8 @@ import { FINGERPRINTS, PLATFORM_IDS, type Fingerprint, type FingerprintSystem, t
  * evidence wins; a tie gives "unbekannt", with all signals listed for the manual check.
  */
 
-export const PLATFORM_ANALYSIS_VERSION = 2;
+/** 3 since session P2: the system `strato` (STRATO Homepage-Baukasten). */
+export const PLATFORM_ANALYSIS_VERSION = 3;
 
 /** Kinds of signals that decide alone: the server or the platform says it about the page itself. */
 const DECISIVE: ReadonlySet<Fingerprint['match']['kind']> = new Set(['header', 'generator', 'final-host']);
@@ -102,7 +103,8 @@ function matchOne(fingerprint: Fingerprint, capture: Capture, ownHosts: Readonly
         const host = hostOf(request.url);
         if (host === null) continue;
         if (match.kind === 'request-host') {
-          if (match.host.test(host)) seen.add(shorten(request.url));
+          // Session P2: without the query, as for paths: the same file with another query is one piece of evidence.
+          if (match.host.test(host) && (match.resourceTypes === undefined || match.resourceTypes.includes(request.resourceType))) seen.add(shorten(request.url.split(/[?#]/)[0] ?? request.url));
           continue;
         }
         if (match.firstParty && !ownHosts.has(host.replace(/^www\./, ''))) continue;

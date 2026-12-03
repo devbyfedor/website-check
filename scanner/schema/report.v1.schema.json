@@ -126,7 +126,7 @@
           "additionalProperties": false,
           "required": ["system", "woocommerce", "shopwareVersion", "shop"],
           "properties": {
-            "system": { "enum": ["wordpress", "shopify", "shopware", "wix", "jimdo", "unknown"] },
+            "system": { "enum": ["wordpress", "shopify", "shopware", "wix", "jimdo", "strato", "unknown"] },
             "woocommerce": { "type": "boolean" },
             "shopwareVersion": { "enum": [5, 6, null] },
             "shop": { "type": ["boolean", "null"] }

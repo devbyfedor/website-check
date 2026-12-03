@@ -168,7 +168,7 @@ const NAMES: Record<string, string> = {
 };
 const RESULTS: Record<string, string> = { pass: 'erfüllt', fail: 'nicht erfüllt', partial: 'teilweise', manual: 'bitte manuell prüfen', 'not-checked': 'nicht geprüft' };
 const STATES: Record<string, string> = { present: 'vorhanden', found: 'vorhanden', uncertain: 'Link gefunden, bitte prüfen', 'not-found': 'nicht gefunden', https: 'HTTPS', http: 'HTTP', unknown: 'unbekannt' };
-const SYSTEMS: Record<string, string> = { wordpress: 'WordPress', shopify: 'Shopify', shopware: 'Shopware', wix: 'Wix', jimdo: 'Jimdo' };
+const SYSTEMS: Record<string, string> = { wordpress: 'WordPress', shopify: 'Shopify', shopware: 'Shopware', wix: 'Wix', jimdo: 'Jimdo', strato: 'STRATO Homepage-Baukasten' };
 const AREAS: Record<string, string> = { privacy: 'Datenschutz', 'mandatory-information': 'Pflichtangaben', accessibility: 'Barrierefreiheit', security: 'Sicherheit' };
 const RISKS: Record<string, string> = { high: 'hohes Risiko', medium: 'mittleres Risiko', low: 'niedriges Risiko' };
 /** The accessibility titles with the number of places in them (the language of the page has none). */
