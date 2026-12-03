@@ -2112,10 +2112,47 @@ Session C11 of the brief of stage C, with one replacement by Fedor's message: th
 - After the merge the live site needs the deploy again ("Deploy again when only the code changed" of `docs/deploy.md`): texts of the pages changed. `package-lock.json` did not change.
 - The ten points of the legal pages that only he can decide: `docs/review-c11.md`, section 2.1.
 
+## C11, end: Fedor's answers to the review, the merge (03.12.2026)
+
+The end of session C11 (Fedor's message): his answers to the review by AI, small corrections and the merge. On 03.12.2026 from 12:06 to about 13:10 (about 1 hour). Branch `c11-review`, **merged into `main`** with `git merge --no-ff` at the end, without Fedor's look at the pages (his permission in the message: the agent compared the pages before and after). Nothing deployed, nothing pushed, no Cloudflare, no listed site opened, no helper.
+
+### Steps (each committed)
+
+- Step 1 (f43950f), answer 1: two decided texts in place of final texts of the reference. The line of the Prüfmaße "Soll nach Gesetz und Empfehlung, Ist auf Ihrer Startseite" (`REPORT_TEXTS.measuresLead`) and exit 4 of the BFSG page "Für Sie als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht. Datenschutz und Impressum betreffen Sie trotzdem." (`BFSG_EXITS[3]`). `design/` unchanged; `npm run visual`, `motion` and `a11y` put them into the reference (`web/scripts/image-diff.ts`: `REPORT_DECIDED_TEXTS` through `decidedWording`, now 3 places; `BFSG_DECIDED_TEXTS`, now 4 texts). A new unit test of the report keeps the page, the reference and the list in step. The separate question of the review package (C10c) is gone; its test now checks that the decided line is an entry of part 1 marked "draft".
+- Step 2 (739f690), answer 2: four of the ten points of `docs/review-c11.md`, section 2.1, in the Datenschutzerklärung (entries 52, 55 and 78, 42, 70); the other six stay. The facts checked in the code first (below).
+- Step 3 (ded5b23), answer 3: the quotes of `shopify-dev-shop-pay-csp` and `shopify-help-pos-network` in `docs/rules-sources.md` corrected as section 6 of `docs/review-c11.md` describes; the rules data unchanged; `storage.e.jimdo.com` stays in "Graubereich", a second source in `docs/backlog.md`.
+- Step 4 (fff7678): "Stand: Dezember 2026" on "So prüfen wir" ("Für Agenturen" keeps November); "USt-IdNr." with the full stop in the five texts of `web/lib/report-checks-texts.ts`; decision 3 of C11 in `docs/decisions.md` rewritten (the rule stays, the reason was wrong: the hosts of the platforms were in Fedor's message of C10c). `docs/backlog.md`: the items of C11 done or decided, no item of "Before the launch" open. The review package rebuilt after each step.
+- Step 5 (ca2e1ff): `docs/review-c11.md`, section 8: the answers, the checks in the code, the pages before and after.
+- Step 6: the pages before and after (12:18 to 12:21), then the standard checks from 12:22 to 13:00, one after the other, nothing else running (logs `local/runs/c11e-*`).
+
+### What the code says (entries 52, 55, 78 and 70)
+
+- Entry 52: the counter of the calls is the `VisitorLimiter` of the API Worker (`worker/src/api/visitor-limits.ts`), one object in the memory of the isolate (`const LIMITER = new VisitorLimiter()`, `worker/src/app.ts`); its key goes nowhere else, not into D1, a log or an answer. "Steht nur im Arbeitsspeicher und wird nicht in der Datenbank gespeichert" holds.
+- Entries 55 and 78: a challenge of ALTCHA expires `ttlSeconds` = 300 s after it was created (`ALTCHA_SETTINGS`, `worker/src/queue/altcha.ts`); a solution of an expired challenge is refused; the identifier of an accepted solution is kept with that time and deleted with the next accepted solution after it. The five minutes are the validity of the task, counted from its creation, not from the solution.
+- Entry 70: the e-mail provider is not called a processor "in unserem Auftrag" anywhere else on the three legal pages ("liegen bei unserem E-Mail-Anbieter" twice); "in unserem Auftrag" stands elsewhere only for Cloudflare. So nothing else was left as it was.
+
+### Numbers against the merge condition
+
+- The standard checks:
+  - `npm test` 2,028 of 2,028 (102 files; one more than C11, the test of the line of the Prüfmaße); `test:integration` scanner 93 of 93, worker 70 of 70, web 4 of 4; `typecheck` no errors;
+  - `build:web` passes in full (12 pages, 28 rules, the longest line 1,600 characters, no placeholder left);
+  - `check:report` Problems 0 (146 pages with the CSP of production, 0 CSP violations, 0 requests to other hosts); `check:scan` Problems 0 (110 pages, 0 CSP violations, 0 requests to other hosts);
+  - `visual`: the report 0 of 5,791,680 pixels at 1440 and 0 of 2,651,220 at 390 against the reference with the decided texts and the data of schema v1 (strict 0.000 %); the BFSG page 0 pixels in all ten comparisons (the start and the four paths at both widths, also in the strict count); the home page and the scan screen 0 pixels. Against the references as they are: the report 6.023 % and 6.323 %, the BFSG page 7.945 % to 14.253 %, the home page 0.126 % and 0.257 % (the decided texts);
+  - `motion` passes: 0 differences in the animation lists, every frame 0 pixels, also in the strict count (the home frame "switch + 0.08 s" at 390 px, 23 pixels in C11, is 0 now); the frames of the reference of the report with 3 decided places, of the BFSG page with 4 decided texts;
+  - `a11y` Problems 0, 0 CSP violations, 0 requests to other hosts; `self-scan` Problems 0 (the same output as in C11);
+  - the leak search (`local/tools/leak-check-c10a.ts`, 326 strings) before the final run: the tracked files 65 hits in 39 files, as in C11; the 10 commits of `main..HEAD`: 0 hits in added lines, 0 in messages, 0 values shaped like a token, a hex key or a uuid. The rule of finding 93: 0 "Site NN" in added lines and messages. `git ls-files local`: empty. `design/` and `web/content/owner.json` untouched. Commit messages by message file, 0 backticks, 0 `$`.
+- Tests of the changed texts: `web/test/report-view.test.tsx` (the decided line: once in the reference, the page shows the decided one, the list equals `REPORT_TEXTS.measuresLead`), `web/test/bfsg.test.tsx` (the whole text of the page equals the reference with the four decided texts), `web/test/review-package.test.ts` (no separate question, the decided line an entry of part 1 marked draft), `web/test/legal.test.tsx` and `web/test/info-pages.test.tsx` (every text of the legal pages and of "So prüfen wir" word for word in `docs/content-drafts.md`).
+- The review package rebuilt (`npm run review:package`, its unit test "is current" passes): 934 texts; part 1 680 (453 drafts, 227 final texts of the reference: entries 474 and 588 are drafts now, and "Stand: Dezember 2026" is new), part 2 254 (221 drafts: "USt-IdNr." is a new entry).
+- The pages before and after (`local/tools/pages-blocks-c11e.ts`, `pages-diff-c11.ts`; the example build of 82fbda5 against the branch, 20 pages at 1440 and 390 px): 40 pairs; 16 without a changed text, 0 pixels each; 24 with changed texts, 36 text blocks, each one a changed text; 0 unchanged texts with another size or number of lines; 0 texts outside the window or cut, 0 pages that scroll sideways at 390 px or 1440 px, 0 requests to other hosts. The Datenschutzerklärung grew by 48 px at 1440 and 72 px at 390; every other page kept its height. The changed blocks at 390 px were looked at one by one; "USt-IdNr.?" stays on one line.
+
+### For Fedor
+
+- The live site needs the deploy again ("Deploy again when only the code changed" of `docs/deploy.md`): texts of the pages changed. `package-lock.json`, `worker/` and `scanner/src` did not change; no migration.
+
 ## Next
 
-- **Fedor:** look at the branch `c11-review` (above) and say whether it is merged; then the deploy and the push of `main`.
-- The goal of stage C holds when C11 is merged: no item of "Before the launch" is open except the wording of the heading of the Prüfmaße, which Fedor decides (he may leave it).
-- Later (`docs/backlog.md`, after the launch): a review by a native speaker, if one is found; the ten points of the legal pages; `jimdo-press-storage-images` without a second read and the two inexact quotes in `docs/rules-sources.md`; `at.prod.jimdo.systems` without a source of Jimdo; the Jimdo CDN hosts as `not-flagged`, if Fedor wants; the detection of the newer Jimdo website builder.
+- **Fedor:** the deploy of the merge of C11 and the push of `main` (`docs/deploy.md`, "Deploy again when only the code changed").
+- The goal of stage C holds: no item of "Before the launch" is open, the legal pages had the review by AI (C11), our scanner and the checks on production passed in C10. When the site is announced is Fedor's decision.
+- Later (`docs/backlog.md`, after the launch): a review by a native speaker, if one is found; the six points of the legal pages that stay; a second source of Jimdo for `storage.e.jimdo.com` (`jimdo-press-storage-images` not read a second time); `at.prod.jimdo.systems` without a source of Jimdo; the Jimdo CDN hosts as `not-flagged`, if Fedor wants; the detection of the newer Jimdo website builder; no-break spaces in the citations of the legal pages.
 - Fedor (from C10, if not done yet): look at Cloudflare's own count of the browser time of the day in the dashboard.
 - Fedor, as he decides (C1, answer 1): the dynamic port range back to the Windows default (`netsh int ipv4 set dynamicport tcp start=49152 num=16384` as administrator, also for udp and ipv6). The tests and checks no longer need it.
