@@ -28,7 +28,7 @@ Head:
 - "Prüfbericht für roesterei-muster.de": `site.displayHost` (Unicode, without "www."); `site.host` and `site.url` keep the exact address. Only labels with Latin letters (ASCII, umlauts and accents of Latin-1 and Latin Extended-A) are shown decoded; a label in another script stays in punycode, so a look-alike domain never reads as a known name in a shared report.
 - Buttons "Als PDF speichern", "Link kopieren", "An Entwickler weitergeben": actions of the page; the link is built from `id`.
 - "Geprüft am 19. November 2026, 18:42 Uhr": `scan.scannedAt` (UTC; the page shows Europe/Berlin).
-- "System WordPress mit WooCommerce": `platform.system`, `platform.woocommerce`, `platform.shopwareVersion`.
+- "System WordPress mit WooCommerce": `platform.system`, `platform.woocommerce`, `platform.shopwareVersion`. `platform.system` is one of `wordpress`, `shopify`, `shopware`, `wix`, `jimdo`, `strato` and `unknown`; `strato` (session P2, "STRATO Homepage-Baukasten") is named in this line only and has no tab of the "Montageanleitung": its cards show what they show for `unknown`. A report made before P2 never has `strato`, so every saved report stays valid; a STRATO report needs the page of P2 or later.
 - "Geprüfte Seiten Startseite und Impressum": `pages.homepage`, `pages.impressum`.
 - "Revision A, Erstprüfung": `revision` (always A and `initial` until stage D).
 

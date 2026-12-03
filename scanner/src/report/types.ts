@@ -320,9 +320,12 @@ export interface ReportV1 {
   /** "Revision A, Erstprüfung". Revisions are built in stage D; until then every report is revision A. */
   revision: { letter: 'A'; kind: 'initial' };
   sections: Record<SectionId, SectionStatus>;
-  /** "System": the detected system decides the selected tab of the fix instructions. */
+  /**
+   * "System": the detected system decides the selected tab of the fix instructions. Session P2: `strato` (STRATO
+   * Homepage-Baukasten) is named but has no tab: its cards show what they show for `unknown`.
+   */
   platform: {
-    system: 'wordpress' | 'shopify' | 'shopware' | 'wix' | 'jimdo' | 'unknown';
+    system: 'wordpress' | 'shopify' | 'shopware' | 'wix' | 'jimdo' | 'strato' | 'unknown';
     woocommerce: boolean;
     shopwareVersion: 5 | 6 | null;
     /** True for shop systems (WooCommerce, Shopify, Shopware); null when the scan cannot tell. */

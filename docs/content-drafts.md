@@ -1893,6 +1893,14 @@ Fedor's message of session P1, after his check of the live site from a phone. **
 - The line stands on no page that `npm run visual` compares with the reference (the example report names Google Fonts, Google Analytics and the contrast), so no decided text in the reference.
 - Status: Entwurf.
 
+## Session P2 (03.12.2026): the name of the STRATO website builder
+
+Fedor's message of session P2: the builder of STRATO is detected and named, without fix steps of its own. **A draft**, not reviewed by a native speaker.
+
+- The line "System" of the head of the report names it "STRATO Homepage-Baukasten" (`SYSTEM_NAMES.strato`, `web/lib/scan-texts.ts`). By STRATO's own product page (https://www.strato.de/homepage-baukasten/): the heading "Homepage-Baukasten", the brand STRATO, and in its text "STRATO Homepage-Baukasten"; the tariffs are called "SmartWebsite", which names a tariff, not the builder.
+- The name stands nowhere else: no tab of the "Montageanleitung", no sentence "Zu jedem gibt es eine Anleitung für …" on the scan screen (`docs/cms-fingerprints.md`, "STRATO Homepage-Baukasten"), not in the lists of systems on the home page and on "So prüfen wir".
+- Status: Entwurf.
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/

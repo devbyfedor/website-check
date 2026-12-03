@@ -193,11 +193,16 @@ export function whenText(at: number, now: number, timeZone?: string): string {
 /** The next 00:00 UTC after `now`: the day's caps of the service start again then (as the API's `Retry-After`). */
 export const nextUtcDay = (now: number): number => (Math.floor(now / 86_400_000) + 1) * 86_400_000;
 
-/** Names of the systems as the report page writes them in its tabs (design/reference/bericht.html). */
-export const SYSTEM_NAMES: Record<'wordpress' | 'shopify' | 'shopware' | 'wix' | 'jimdo', string> = {
+/**
+ * Names of the systems as the report page writes them in its tabs (design/reference/bericht.html). Session P2: the
+ * STRATO Homepage-Baukasten has no tab; its name stands only in the line "System" of the head of the report (draft, by
+ * STRATO's product page: "Homepage-Baukasten", brand STRATO).
+ */
+export const SYSTEM_NAMES: Record<'wordpress' | 'shopify' | 'shopware' | 'wix' | 'jimdo' | 'strato', string> = {
   wordpress: 'WordPress',
   shopify: 'Shopify',
   shopware: 'Shopware',
   wix: 'Wix',
   jimdo: 'Jimdo',
+  strato: 'STRATO Homepage-Baukasten',
 };

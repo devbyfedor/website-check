@@ -104,6 +104,25 @@ const STATE_REPORTS = {
   /** The banner after the three seconds of the Zeitschnitt. */
   bannerLater: () =>
     report(capture([DOCUMENT, { url: 'https://fonts.googleapis.com/css2?family=Lato', resourceType: 'stylesheet', startMs: 300, endMs: 420, initiator: { type: 'parser', url: SHOP } }], { consentBanner: BANNER(4200) })),
+  /**
+   * Session P2: a site on the STRATO Homepage-Baukasten (two scripts of the builder from strato-editor.com; subdomains and
+   * paths invented). The line "System" names the builder; its hosts and those of CM4all stay "unbekannter Dienst" (no
+   * page of the platform names them); the card of Google Fonts shows the five tabs without "erkannt", as for "unbekannt".
+   */
+  strato: () =>
+    report(
+      capture(
+        [
+          DOCUMENT,
+          { url: 'https://muster-baukasten.strato-editor.com/muster/runtime.js', resourceType: 'script', startMs: 300, endMs: 420, initiator: { type: 'parser', url: SHOP } },
+          { url: 'https://muster-baukasten.strato-editor.com/muster/widgets.js', resourceType: 'script', startMs: 310, endMs: 460, initiator: { type: 'parser', url: SHOP } },
+          { url: 'https://muster.cm4all.net/res/site.css', resourceType: 'stylesheet', startMs: 320, endMs: 470, initiator: { type: 'parser', url: SHOP } },
+          { url: 'https://fonts.cm4all.net/muster/schrift.woff2', resourceType: 'font', startMs: 480, endMs: 600, initiator: { type: 'parser', url: 'https://muster.cm4all.net/res/site.css' } },
+          { url: 'https://fonts.googleapis.com/css2?family=Lato', resourceType: 'stylesheet', startMs: 500, endMs: 640, initiator: { type: 'parser', url: SHOP } },
+        ],
+        { page: { ...page(LEGAL_LINKS), platform: { generators: [], globals: [], selectors: [] } }, consentBanner: BANNER(1400) },
+      ),
+    ),
   /** The banner seen, but no request to a third party in the window. */
   noThirdParty: () => report(capture([DOCUMENT, own('wp-content/themes/roesterei/style.css', 'stylesheet', 300, 520), own('wp-content/themes/roesterei/theme.js', 'script', 330, 640)], { consentBanner: BANNER(900) })),
   /**
@@ -288,7 +307,8 @@ export const EXAMPLE_REPORT_STATES: readonly ExampleReportState[] = [
   { slug: 'ohne-vorrang', what: 'kein vorrangiger Punkt, System unbekannt', show: r(STATE_REPORTS.none) },
   { slug: 'ohne-felder', what: 'drei vorrangige Punkte ohne Feld: keine Marke auf dem Plan', show: r(STATE_REPORTS.withoutFields) },
   { slug: 'banner-spaeter', what: 'Zeitschnitt: Banner erst nach 4,2 s', show: r(STATE_REPORTS.bannerLater) },
-  { slug: 'ohne-fremde-server', what: 'Zeitschnitt: keine Anfrage an fremde Server', show: r(STATE_REPORTS.noThirdParty) },
+  { slug: 'strato', what: 'System: STRATO Homepage-Baukasten, ohne eigene Anleitung; seine Hosts als unbekannte Dienste', show: r(STATE_REPORTS.strato) },
+  { slug: 'ohne-fremde-server', what: 'Zeitschnitt: keine Anfrage an fremde Server',show: r(STATE_REPORTS.noThirdParty) },
   { slug: 'buchstaben', what: 'Domain mit polnischen Buchstaben: Barlow latin-ext wird nur hier geladen', show: r(extReport) },
   { slug: 'gekuerzt', what: 'gekürzte Listen und Texte, Seite lud nach 15 s noch; Stückliste mit 80 von 85 Diensten', show: r(STATE_REPORTS.truncated) },
   { slug: 'dienste-markierungen', what: 'Stückliste: fehlt, bitte manuell prüfen, keine Antwort, Graubereich, nicht nötig; ein langer Name', show: r(STATE_REPORTS.serviceTags) },

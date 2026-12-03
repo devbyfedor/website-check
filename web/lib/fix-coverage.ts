@@ -4,6 +4,13 @@
 // derives the same list from FIX_TEXTS (web/test/scan-view.test.tsx), so the two cannot drift apart.
 
 export type CoveredSystem = 'wordpress' | 'shopify' | 'wix' | 'jimdo' | 'shopware';
+const COVERED_SYSTEMS: readonly string[] = ['wordpress', 'shopify', 'wix', 'jimdo', 'shopware'] satisfies readonly CoveredSystem[];
+
+/**
+ * Session P2: a system with fix steps of its own (the five tabs). The STRATO Homepage-Baukasten is named in the report but
+ * has no steps (Fedor's decision of 03.12.2026), so it gets no sentence "Zu jedem gibt es eine Anleitung für …".
+ */
+export const isCoveredSystem = (system: string): system is CoveredSystem => COVERED_SYSTEMS.includes(system);
 
 export const FIX_COVERAGE: Readonly<Record<string, readonly CoveredSystem[]>> = {
   'fix-google-fonts': ['wordpress', 'shopify', 'wix', 'shopware'],
