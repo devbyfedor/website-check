@@ -1,6 +1,6 @@
 # System detection: signals and sources
 
-Session A4. The scanner names the system a site runs on: WordPress (and whether WooCommerce is active), Shopify, Shopware, Wix, Jimdo, otherwise "unbekannt". The signals are code in `scanner/src/platform/fingerprints.ts`; this file documents each one under its id. A unit test checks that every id of the code is listed here.
+Session A4. The scanner names the system a site runs on: WordPress (and whether WooCommerce is active), Shopify, Shopware, Wix, Jimdo, since session P2 the STRATO Homepage-Baukasten (named, without fix steps of its own; section below), otherwise "unbekannt". The signals are code in `scanner/src/platform/fingerprints.ts`; this file documents each one under its id. A unit test checks that every id of the code is listed here.
 
 ## What the scan can see
 
@@ -111,6 +111,21 @@ After the research, the signals were compared with the saved captures of the 30 
 - `jimdo-layout-path` (strong): `u.jimcdn.com/cms/o/<site>/layout/` stylesheets. Source: dataset, https://github.com/duckduckgo/tracker-radar/blob/main/domains/US/jimcdn.com.json.
 - `jimdo-nav-class` (weak): `ul.cc-nav-level-0`. Source: https://github.com/Jimdo/template-boilerplate/blob/master/sass/partials/_navigation.sass. Weak: the reviewer noted that such class names can appear outside Jimdo.
 - `jimdo-jimstatic-host`, `jimdo-jimcdn-host` (weak): requests to `*.jimstatic.com` or `*.jimcdn.com`. Source: dataset, https://github.com/duckduckgo/tracker-radar/blob/main/entities/Jimdo%20GmbH.json.
+
+## STRATO Homepage-Baukasten (session P2, 03.12.2026)
+
+Fedor's decision of 03.12.2026 (`docs/decisions.md`): the builder of STRATO is detected and named (`strato`, "STRATO Homepage-Baukasten", a draft), but it is no sixth system with fix steps of its own. Its cards show what they show for "unbekannt" (the general steps, and for the five findings with steps by system the five tabs without "erkannt"), and the scan screen does not say "Zu jedem gibt es eine Anleitung für …". The lists of systems on the home page and on "So prüfen wir" stay as they are.
+
+Research in session P2 (03.12.2026): one helper (Sonnet) read pages of STRATO and CM4all and the datasets, saved them raw, and the agent checked the key quotes in the saved files. No site of a STRATO customer was opened, and no site of the list of test sites.
+
+- The product: STRATO calls it "Homepage-Baukasten" (https://www.strato.de/homepage-baukasten/: the heading "Homepage-Baukasten", the product data `"name":"Homepage-Baukasten","@type":"Product","brand":"STRATO"`; its tariffs are called "SmartWebsite"). It runs on the software of CM4all GmbH: "We successfully supply the Strato site builder and many other white-label web toolboxes – worldwide and in 25 languages." (https://www.cm4all.com/en/home). No page of STRATO names CM4all.
+- CM4all supplies other hosting providers too: "Our CM4all software platform supports Deutsche Telekom’s hosting service and web toolbox." (the same page) and "Our partners, who include prominent providers like Deutsche Telekom and Strato, are the proof." (https://www.cm4all.com/en/software). So a signal of CM4all alone never names STRATO.
+- No page of STRATO or CM4all documents signals of the builder's pages (a generator, paths, headers, classes, globals), and none names the hosts `strato-editor.com`, `cm4all.net` or `fonts.cm4all.net`. One dataset has an entry for the builder; it is the source of both signals below.
+
+- `strato-editor-script` (strong): scripts of the top-level document from `strato-editor.com` or one of its subdomains. A request of another type (an image, a style, a font of the host) does not count. As for every file of a system (rule above), two different scripts (each address without its query once) name the system, one alone does not. Source: dataset, enthec/webappanalyzer, entry "Strato Website" ("Strato Website is a website builder by Strato hosting provider.", `"scriptSrc": ["strato-editor\\.com/"]`, `"website": "https://www.strato.de/homepage-baukasten"`), https://github.com/enthec/webappanalyzer/blob/main/src/technologies/s.json; also Fedor's check of a live site on 03.12.2026 (P1, `docs/backlog.md`; the site is not in git), which loaded its pages from `strato-editor.com`.
+- `strato-strftime-global` (weak): global `Strftime.configuration`. Source: the same dataset entry (`"js": {"Strftime.configuration": ""}`). Weak: Strftime is the name of a general date library, which a site on any system can load. The saved captures cannot show it (they hold only the globals listed when they were made).
+
+Left out: the hosts of CM4all (`cm4all.net`, `fonts.cm4all.net`), which CM4all may serve for other providers; the hosts of the builder stay unknown services in the rules data (`docs/rules-sources.md`, "Hosts of the platforms", STRATO). On the saved captures of the 30 test sites and of our fixtures (session P2) no capture shows a signal of STRATO, and the system of none changes.
 
 ## Left out on purpose
 
