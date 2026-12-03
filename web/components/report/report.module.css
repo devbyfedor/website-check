@@ -634,4 +634,20 @@
   .h3s {
     break-after: avoid;
   }
+  /* Session P2: a finding card is not split across two pages: it starts on the next page when the rest of the page is
+     too short. A card taller than a page breaks inside, but not between its title and its text. The heading "Weitere
+     Punkte mit Risiko" may end a page: with it a card that fits a page alone would have to break. */
+  .card {
+    break-inside: avoid;
+  }
+  .card > div:first-child {
+    break-after: avoid;
+  }
+  [data-part="more-findings"] > .sech .h2s {
+    break-after: auto;
+  }
+  /* Session P2: the label of the cut A-A stands in the column of the names on paper (timeline.tsx). */
+  .cutText {
+    display: none;
+  }
 }

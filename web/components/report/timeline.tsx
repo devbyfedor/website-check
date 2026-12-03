@@ -61,14 +61,19 @@ export function Timeline({ report }: { report: Report }) {
               </div>
             </div>
           ))}
+          {/* Session P2: on paper the chart has no minimum width, so the label beside the mark A ran past the right edge
+              of the page. In print it stands in the column of the names of its row instead (printOnly), where it wraps
+              in two balanced lines, and the label beside the mark is hidden (cutText); the screen is unchanged. */}
           {cut === null ? null : (
             <div className={`${s.trow} ${s.trowShort}`}>
-              <span className={s.tlab} />
+              <span className={s.tlab}>
+                <span className={`${s.printOnly} text-[13.5px] text-balance text-ink`}>{cut.text}</span>
+              </span>
               <div className="relative h-11">
                 <span className={`${s.cutl} top-[9px]`} style={{ left: cut.left }}>
                   {T.cutLetter}
                 </span>
-                <span className="absolute top-[13px] text-[13.5px] whitespace-nowrap text-ink" style={{ left: `calc(${cut.left} + 22px)` }}>
+                <span className={`${s.cutText} absolute top-[13px] text-[13.5px] whitespace-nowrap text-ink`} style={{ left: `calc(${cut.left} + 22px)` }}>
                   {cut.text}
                 </span>
               </div>
