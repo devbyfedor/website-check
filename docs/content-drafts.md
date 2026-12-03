@@ -1523,7 +1523,7 @@ Im Impressum lesen wir nur Text und Links. Fremde Dienste und Barrierefreiheit p
 
 ##### Was wir messen
 
-- Fremde Dienste: Jede Anfrage Ihrer Startseite an einen Server, der nicht zur Domain Ihrer Website gehört, ordnen wir einem Dienst zu. Unsere Liste kennt derzeit 95 Dienste.
+- Fremde Dienste: Jede Anfrage Ihrer Startseite an einen Server, der nicht zur Domain Ihrer Website gehört, ordnen wir einem Dienst zu. Unsere Liste kennt derzeit 97 Dienste.
 - Pflichtangaben: ob Ihre Startseite auf Impressum und Datenschutzerklärung verlinkt; im Impressum Anschrift, E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr; ob Ihre Startseite oder Ihr Impressum auf eine Erklärung zur Barrierefreiheit verlinkt.
 - Barrierefreiheit: die sechs häufigsten Fehler auf Ihrer Startseite, also zu geringer Textkontrast, Bilder ohne Beschreibung, Formularfelder ohne Beschriftung, Links und Schaltflächen ohne Namen und eine fehlende oder ungültige Angabe der Sprache. Dafür nutzen wir sieben Regeln von axe-core 4.14.1.
 - Sicherheit: ob Ihre Startseite verschlüsselt ausgeliefert wird (https://), ob http:// auf https:// weiterleitet und ob die Startseite fünf Sicherheits-Header sendet: Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy und Permissions-Policy.
@@ -1836,6 +1836,15 @@ Fedor's decision 1 of the session message: when an unknown service starts before
 - Why "nicht ermittelt" and not "0": the number of services that need consent before consent is not known while nobody knows what the unknown service does; "Ist 0" next to "Soll 0" would read as met. A known service with a finding still gives the count and "nicht erfüllt".
 - For the review: whether "nicht ermittelt" next to "bitte manuell prüfen" reads naturally in this row. Example page: `/bericht/beispiel/unbekannter-dienst` (`npm run preview:examples`).
 - Status: Entwurf (the two texts as before)
+
+## Session C10c (03.12.2026): hosts of the platforms, a known service "bitte manuell prüfen"
+
+No new German sentence. What changed in texts that visitors read:
+
+- Two new short names of services in the Stückliste (`shortName` in `scanner/data/third-party-services.json`), the brands as Shopify writes them, without a German word (so not in the review package): "Shop Pay" (`shopify-shop-pay`, host `shop.app`) and "Shopify Forms" (`shopify-forms`, host `forms.shopifyapps.com`). Sources in `docs/rules-sources.md`, "Hosts of the platforms". Status: Entwurf, like the other short names (B4 part 2).
+- "So prüfen wir" (`/methode`): the number of services in "Unsere Liste kennt derzeit 97 Dienste." is 97 instead of 95 (`METHOD_FACTS.services`, checked by a unit test against the rules data); the sentence is the draft of C6 above.
+- The row "Fremde Dienste vor der Einwilligung" shows "nicht ermittelt" and "bitte manuell prüfen" also for a known service that the Stückliste marks "bitte manuell prüfen" (Fedor's answer 3), the two texts of C10b.
+- The review package (`docs/review-package.md`) has a short block "One separate question before the review" at the start of part 1, in English for the reviewer (Fedor's answer 2); its texts are unchanged.
 
 ## Sources
 

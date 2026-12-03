@@ -3101,10 +3101,10 @@ The short names of third-party services as the report shows them, where a German
    `scanner/data/third-party-services.json:958 (userlike)` · draft: please review
 
 912. «Shopify (Telemetrie)»  
-   `scanner/data/third-party-services.json:1506 (shopify-platform-telemetry)` · draft: please review
+   `scanner/data/third-party-services.json:1521 (shopify-platform-telemetry)` · draft: please review
 
 913. «Wix (Skripte)»  
-   `scanner/data/third-party-services.json:1540 (wix-platform-other)` · draft: please review
+   `scanner/data/third-party-services.json:1558 (wix-platform-other)` · draft: please review
 
 ### Report, stage D (only on the example page, not on the live site)
 

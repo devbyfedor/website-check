@@ -11,8 +11,8 @@ This is technical documentation for the scanner. It is not legal advice and not 
 - `precedent`: only Google Fonts loaded from Google servers. LG München I, 20.01.2022, 3 O 17493/20, held that passing the visitor's dynamic IP address to Google through Google Fonts without consent infringes the general right of personality, and that there is no legitimate interest because the fonts can be hosted locally. German data protection authorities recommend local hosting (TLfDI 2022, BayLfD AKI 42, LfD Niedersachsen 2022).
 - `consent-required`: analytics, tag managers, advertising and social pixels, session recording. Basis: § 25 TDDDG (storing or reading information on the device needs consent unless it is strictly necessary), BGH Cookie-Einwilligung II and EuGH Planet49 (consent for advertising and market research cookies, actively given), the DSK OH Digitale Dienste, EDPB Guidelines 2/2023 (pixels and similar techniques), service-specific sources such as the DSK resolution on Google Analytics (2020) and VG Hannover on Google Tag Manager (2025), and providers' own documentation that requires consent in the EU. A service whose loader can be used in a documented consent-respecting way (for example Klaviyo, HubSpot, Matomo Cloud, Mouseflow) is `grey-zone`, because a request alone does not prove tracking.
 - `usually-consent`: maps, video embeds, external chat widgets, social media embeds. Basis: DSK OH Digitale Dienste Rz. 101 (third-party content passes personal data to the third party and needs a legal basis), EuGH Fashion ID (the site operator is jointly responsible for the transmission caused by embedded content), LfDI Baden-Württemberg FAQ and video handout (two-click solutions), plus provider documentation. Review widgets have no specific source and are therefore `grey-zone`; so are chat widgets whose documentation shows no storage on load.
-- `grey-zone`: public CDNs (jsDelivr, unpkg, cdnjs and others: no German court ruling or authority guidance covers them), other font services, payment, captcha, accessibility overlays, translation widgets, platform telemetry, and every service without a specific source. Unknown third parties are grey-zone too. Shown as a hint, never as a violation.
-- `not-flagged`: the site's own servers (first party, not listed here), the consent tool itself (owner decision in the brief; DSK OH Digitale Dienste Rz. 84 accepts storing the consent result; no source addresses the IP address that reaches a third-party consent tool host, see `docs/decisions.md`), and platform hosts that deliver the site's own files as part of the hosting, documented by the platform (Shopify CDN, Wix media).
+- `grey-zone`: public CDNs (jsDelivr, unpkg, cdnjs and others: no German court ruling or authority guidance covers them), other font services, payment, captcha, accessibility overlays, translation widgets, platform telemetry, other hosts of the platforms themselves (section "Hosts of the platforms", session C10c), and every service without a specific source. Unknown third parties are grey-zone too. Shown as a hint, never as a violation.
+- `not-flagged`: the site's own servers (first party, not listed here), the consent tool itself (owner decision in the brief; DSK OH Digitale Dienste Rz. 84 accepts storing the consent result; no source addresses the IP address that reaches a third-party consent tool host, see `docs/decisions.md`), and platform hosts that deliver the site's own files as part of the hosting, documented by the platform (Shopify CDN, Wix media; since C10c also the files of a store under `/cdn/` of its own `myshopify.com` domain, Shopify's own files under `/shopifycloud/` on two hosts of its CDN, as on `cdn.shopify.com`, and the videos of a Wix site).
 
 The scan never clicks, so every listed request happened before consent. Requests inside a third-party iframe or triggered by an embedded product belong to that product (see `docs/decisions.md`, 20.11.2026).
 
@@ -61,7 +61,7 @@ Generated from `scanner/data/third-party-services.json` (20.11.2026). Host patte
 - `tawk-to`: tawk.to chat widget (tawk.to), chat. Hosts: `*.tawk.to`. Sources: [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste), [tdddg-25](#tdddg-25).
 - `zendesk-web-widget`: Zendesk Web Widget (messaging/classic) (Zendesk), chat. Hosts: `ekr.zdassets.com`, `static.zdassets.com/ekr/`, `static.zdassets.com/web_widget/`. Sources: [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste), [tdddg-25](#tdddg-25), [zendesk-docs-messaging-cookies](#zendesk-docs-messaging-cookies).
 
-#### Class `grey-zone` (47)
+#### Class `grey-zone` (49)
 
 - `adobe-fonts`: Adobe Fonts (Typekit) (Adobe), fonts. Hosts: `use.typekit.net`, `*.typekit.net`. Sources: [typekit-webfontloader-source](#typekit-webfontloader-source), [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste).
 - `bunny-fonts`: Bunny Fonts (bunny.net), fonts. Hosts: `fonts.bunny.net`. Sources: [bunny-fonts-about](#bunny-fonts-about), [baylfd-aki42-web-fonts](#baylfd-aki42-web-fonts), [lfd-nds-2022-google-fonts](#lfd-nds-2022-google-fonts), [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste).
@@ -106,15 +106,17 @@ Generated from `scanner/data/third-party-services.json` (20.11.2026). Host patte
 - `jsdelivr`: jsDelivr (incl. BootstrapCDN) (jsDelivr), cdn. Hosts: `cdn.jsdelivr.net`, `*.jsdelivr.net`, `*.bootstrapcdn.com`. Sources: [jsdelivr-readme](#jsdelivr-readme), [bootstrapcdn-site](#bootstrapcdn-site), [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste).
 - `unpkg`: unpkg (unpkg), cdn. Hosts: `unpkg.com`, `*.unpkg.com`. Sources: [unpkg-homepage](#unpkg-homepage), [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste).
 - `wordpress-emoji`: WordPress emoji images (s.w.org) (WordPress.org), cdn. Hosts: `s.w.org/images/core/emoji/`. Sources: [wordpress-emoji-url-hook](#wordpress-emoji-url-hook), [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste).
-- `jimdo-static-assets`: Jimdo (platform assets) (Jimdo), platform. Hosts: `assets.jimstatic.com`, `*.jimstatic.com`. Sources: [jimdo-legal-page-assets](#jimdo-legal-page-assets), [fastly-jimdo-case-study](#fastly-jimdo-case-study).
+- `jimdo-static-assets`: Jimdo (platform assets and hosts) (Jimdo), platform. Hosts: `assets.jimstatic.com`, `*.jimstatic.com`, `image.jimcdn.com`, `u.jimcdn.com`, `storage.e.jimdo.com`, `a.jimdo.com`. Sources: [jimdo-legal-page-assets](#jimdo-legal-page-assets), [fastly-jimdo-case-study](#fastly-jimdo-case-study), [jimdo-legal-website-addresses](#jimdo-legal-website-addresses), [jimdo-press-storage-images](#jimdo-press-storage-images).
 - `shopify-platform-telemetry`: Shopify (platform telemetry) (Shopify), platform. Hosts: `monorail-edge.shopifysvc.com`, `*.shopifysvc.com`. Sources: [shopify-dev-use-preconnect](#shopify-dev-use-preconnect), [shopify-help-consent](#shopify-help-consent).
-- `wix-platform-other`: Wix (platform scripts and telemetry) (Wix), platform. Hosts: `static.parastorage.com`, `*.parastorage.com`, `frog.wix.com`. Sources: [wix-support-frog](#wix-support-frog), [wix-engineering-cdn-2021](#wix-engineering-cdn-2021).
+- `wix-platform-other`: Wix (platform scripts, telemetry and services) (Wix), platform. Hosts: `static.parastorage.com`, `*.parastorage.com`, `frog.wix.com`, `duplexer.wix.com`, `panorama.wixapps.net`, `engage.wixapps.net`. Sources: [wix-support-frog](#wix-support-frog), [wix-engineering-cdn-2021](#wix-engineering-cdn-2021), [wix-dev-realtime-duplexer](#wix-dev-realtime-duplexer), [wix-blog-page-config](#wix-blog-page-config), [wix-homepage-panorama-beacon](#wix-homepage-panorama-beacon), [wix-dev-online-programs-download-url](#wix-dev-online-programs-download-url).
+- `shopify-shop-pay`: Shop Pay / Shop (Shopify, the frame of Shop Pay on the store) (Shopify), platform. Hosts: `shop.app`. Sources: [shopify-dev-shop-pay-csp](#shopify-dev-shop-pay-csp), [shopify-legal-cookies-shop](#shopify-legal-cookies-shop).
+- `shopify-forms`: Shopify Forms (Shopify's own app) (Shopify), platform. Hosts: `forms.shopifyapps.com`. Sources: [shopify-help-pos-network](#shopify-help-pos-network), [shopify-app-store-forms](#shopify-app-store-forms), [shopify-forms-login-page](#shopify-forms-login-page).
 - `gravatar`: Gravatar (Automattic), other. Hosts: `gravatar.com`, `*.gravatar.com`. Sources: [gravatar-image-requests](#gravatar-image-requests), [wordpress-get-avatar-data](#wordpress-get-avatar-data), [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste).
 
 #### Class `not-flagged` (16)
 
-- `shopify-cdn`: Shopify (store hosting CDN) (Shopify), platform. Hosts: `cdn.shopify.com`, `fonts.shopifycdn.com`. Sources: [shopify-changelog-asset-urls-2023](#shopify-changelog-asset-urls-2023), [shopify-dev-platform-cdn](#shopify-dev-platform-cdn), [shopify-dev-use-shopify-cdn](#shopify-dev-use-shopify-cdn), [shopify-dev-use-preconnect](#shopify-dev-use-preconnect), [shopify-changelog-file-cdn-2026](#shopify-changelog-file-cdn-2026), [shopify-dawn-theme-liquid](#shopify-dawn-theme-liquid).
-- `wix-media`: Wix (site media hosting) (Wix), platform. Hosts: `static.wixstatic.com`. Sources: [wix-support-static-media](#wix-support-static-media), [wix-dev-image-transformation](#wix-dev-image-transformation), [wix-engineering-cdn-2021](#wix-engineering-cdn-2021).
+- `shopify-cdn`: Shopify (store hosting CDN) (Shopify), platform. Hosts: `cdn.shopify.com`, `fonts.shopifycdn.com`, `*.myshopify.com/cdn/`, `extensions.shopifycdn.com/shopifycloud/`, `shopify-assets.shopifycdn.com/shopifycloud/`. Sources: [shopify-changelog-asset-urls-2023](#shopify-changelog-asset-urls-2023), [shopify-dev-platform-cdn](#shopify-dev-platform-cdn), [shopify-dev-use-shopify-cdn](#shopify-dev-use-shopify-cdn), [shopify-dev-use-preconnect](#shopify-dev-use-preconnect), [shopify-changelog-file-cdn-2026](#shopify-changelog-file-cdn-2026), [shopify-dawn-theme-liquid](#shopify-dawn-theme-liquid), [shopify-help-myshopify-domain](#shopify-help-myshopify-domain), [shopify-dev-liquid-file-url](#shopify-dev-liquid-file-url), [shopify-help-pos-network](#shopify-help-pos-network), [shopify-legal-privacy-processor-policy](#shopify-legal-privacy-processor-policy).
+- `wix-media`: Wix (site media hosting: images and videos) (Wix), platform. Hosts: `static.wixstatic.com`, `video.wixstatic.com`. Sources: [wix-support-static-media](#wix-support-static-media), [wix-dev-image-transformation](#wix-dev-image-transformation), [wix-engineering-cdn-2021](#wix-engineering-cdn-2021), [wix-support-media-file-url](#wix-support-media-file-url), [wix-dev-social-media-post-media](#wix-dev-social-media-post-media).
 - `ccm19`: CCM19 (cloud) (CCM19), consent. Hosts: `*.ccm19.de`. Sources: [ccm19-integration-docs](#ccm19-integration-docs), [ccm19-vendor-site](#ccm19-vendor-site), [tdddg-25](#tdddg-25), [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste).
 - `consentmanager`: consentmanager.net CMP (consentmanager), consent. Hosts: `*.consentmanager.net`. Sources: [consentmanager-stub-code](#consentmanager-stub-code), [tdddg-25](#tdddg-25), [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste).
 - `cookiebot`: Cookiebot CMP (Usercentrics), consent. Hosts: `consent.cookiebot.com`, `consentcdn.cookiebot.com`, `consentcdn.cookiebot.eu`. Sources: [cookiebot-developer-docs](#cookiebot-developer-docs), [cookiebot-uc-js](#cookiebot-uc-js), [tdddg-25](#tdddg-25), [dsk-oh-digitale-dienste](#dsk-oh-digitale-dienste).
@@ -173,7 +175,25 @@ The field `shortName` of `scanner/data/third-party-services.json` (what the repo
 - `unpkg`: "UNPKG" (https://unpkg.com/).
 - `google-recaptcha`: "reCAPTCHA" (https://developers.google.com/recaptcha, "reCAPTCHA | Google for Developers").
 
+Session C10c (03.12.2026): two new services with short names of their own, the brands as Shopify writes them: `shopify-shop-pay` "Shop Pay" (shopify.dev, "Shop Pay Wallet"; source [shopify-dev-shop-pay-csp](#shopify-dev-shop-pay-csp)) and `shopify-forms` "Shopify Forms" (the Shopify App Store; source [shopify-app-store-forms](#shopify-app-store-forms)). Drafts like the others (`docs/content-drafts.md`, "Session C10c"); no German word, so not in the review package.
+
 Not confirmed, kept (Fedor): `hotjar` "Hotjar" (hotjar.com leads to https://contentsquare.com/hotjar/, "Hotjar by Contentsquare"), `yandex-metrica` "Yandex Metrica" (https://b2b.yandex.ru/adv/metrika names only "Яндекс Метрика"), `x-pixel` "X Pixel" and `x-embeds` "X" (the pages of x.com answered 402, 403 or 404 to the automated reads). Noted: the field `name` of `leadfeeder` says "Dealfront"; the brand writes "Leadfeeder (formerly Dealfront)" (https://www.leadfeeder.com/dealfront/).
+
+## Hosts of the platforms (session C10c, 03.12.2026)
+
+Fedor's decision of 03.12.2026 (`docs/decisions.md`): hosts of the platforms themselves are not "unbekannter Dienst" and do not make the Prüfmaß "Fremde Dienste vor der Einwilligung" "bitte manuell prüfen". Every host of a platform of our list of systems (WordPress, Shopify, Wix, Jimdo, Shopware) that the saved captures under `local/` show among the unknown services was looked for; no site was visited. A host is in the rules data as a host of its platform (category `platform`) only with a source published by the platform itself: its documentation naming the host, or naming a domain of the platform of which the host is a part, or a page of the platform that uses the host (marked "platform-page"). The class follows the basis above: `not-flagged` only where the platform documents that the host delivers the site's own files, otherwise `grey-zone` (a host of the platform is no source for a class). A unit test checks every service of the category `platform` against this file (`scanner/test/platform-hosts.test.ts`).
+
+How the sources were read: two helpers (Sonnet), one for Shopify and Jimdo and one for Wix, read the pages on 03.12.2026. The agent checked the Wix facts again in the pages the helper saved (the HTML of www.wix.com and www.wix.com/blog, the documentation of dev.wix.com in its full text file). The Shopify and Jimdo quotes are as the helper's fetch tool returned them (the Shop Pay quote re-read word for word by the helper); a second, independent read as in November was not possible in the session (at most two helpers), so they are to be confirmed in a later review of the rules data (`docs/backlog.md`).
+
+Added (by the saved captures; WordPress and Shopware: no host of the platform among the unknown services):
+- Shopify: `shop.app` (Shop Pay, new service `shopify-shop-pay`), `forms.shopifyapps.com` (the app Shopify Forms, new service `shopify-forms`), and to `shopify-cdn`: `*.myshopify.com/cdn/` (the files of a store on its own myshopify.com domain), `extensions.shopifycdn.com/shopifycloud/` and `shopify-assets.shopifycdn.com/shopifycloud/` (Shopify's own files, as `cdn.shopify.com/shopifycloud/` of the same service).
+- Wix: `video.wixstatic.com` (to `wix-media`), `duplexer.wix.com`, `panorama.wixapps.net`, `engage.wixapps.net` (to `wix-platform-other`).
+- Jimdo: `image.jimcdn.com`, `u.jimcdn.com`, `storage.e.jimdo.com`, `a.jimdo.com` (to `jimdo-static-assets`).
+
+Left unknown (no source of the platform found):
+- Jimdo: `at.prod.jimdo.systems` (no page of Jimdo names `jimdo.systems`; its paths `/anon` and `/cf` may belong to Jimdo's statistics, which the legal article below calls "an analytics software developed by Jimdo", but that names no host) and `api.dmp.jimdo-server.com` (its root redirects to a page of Jimdo's designs that names no operator).
+- Wix: `*.wixappcloud.com` and `*.wix-host.com` (their roots answer with error pages of Wix, but no page of Wix names them; their paths, `/browser/assets/` and `/_wix_…-embedded-scripts/`, look like apps and embedded scripts that app developers write and Wix hosts, as its documentation describes for apps of the Wix CLI without naming a host, so they may serve code that is not the platform's), and `wix-engage-visitors-prod-*.firebaseio.com` (a host of Google Firebase that no page of Wix names).
+- Not of our list of systems: the hosts of Duda (`multiscreensite.com`, `eu-multiscreensite.com`, `cdn-website.com`, `dwhitelabel.com`).
 
 ## Sources
 
@@ -706,7 +726,26 @@ Not confirmed, kept (Fedor): `hotjar` "Hotjar" (hotjar.com leads to https://cont
 - Kind: official-documentation
 - Issuer: Jimdo GmbH
 - URL: https://legal.jimdo.com/hc/en-us/articles/26840490952084-Jimdo-Privacy-Notice-for-Jimdo-com
-- What it supports: Jimdo's own legal page loads its consent-management script and a PDF from assets.jimstatic.com, and fonts from webteam.jimstatic.com. This is technical evidence that jimstatic.com is a Jimdo domain. The text names Jimdo GmbH, Hamburg, as controller and does not cover files on customer websites.
+- What it supports: Jimdo's own legal page loads its consent-management script and a PDF from assets.jimstatic.com, and fonts from webteam.jimstatic.com. This is technical evidence that jimstatic.com is a Jimdo domain. The text names Jimdo GmbH, Hamburg, as controller and does not cover files on customer websites. Session C10c: its address calls it the privacy notice for Jimdo.com, and it stands on legal.jimdo.com, a host of that domain; with it, `a.jimdo.com` and `storage.e.jimdo.com` count as hosts of Jimdo's own domain (no page of Jimdo names those two hosts or says what `a.jimdo.com/app/web/loginstate` does).
+- Used for: `jimdo-static-assets`
+
+### jimdo-legal-website-addresses
+
+- Kind: official-documentation
+- Issuer: Jimdo GmbH
+- Date: 2024-10-24 (last update of the article)
+- URL: https://legal.jimdo.com/hc/en-us/articles/360000928406
+- Read: 03.12.2026 by a helper (Sonnet), through the public JSON interface of Jimdo's help center (`https://legal.jimdo.com/api/v2/help_center/en-us/articles/360000928406.json`), because the page answers automated reads with 403; the same article.
+- What it supports: the article "Information on requests for information from visitors to your website (Article 15 GDPR)" lists, for Jimdo Creator, the addresses `https://u.jimcdn.com/`, `https://assets.jimstatic.com/`, `https://image.jimcdn.com/` and `https://fonts.jimstatic.com/`: "These addresses are services or data sources hosted on the servers of the CDN provider we use. These resources are essential for operating a Jimdo website." So u.jimcdn.com and image.jimcdn.com are hosts of Jimdo that deliver the resources of a Jimdo website. The article does not name storage.e.jimdo.com (for the newer builder it names `jimdo-storage.freetls.fastly.net`). It would also support `not-flagged` for these hosts; the class stays that of `jimdo-static-assets` (`docs/backlog.md`).
+- Used for: `jimdo-static-assets`
+
+### jimdo-press-storage-images
+
+- Kind: platform-page
+- Issuer: Jimdo GmbH
+- URL: https://www.presse.jimdo.com/
+- Read: 03.12.2026 by a helper (Sonnet).
+- What it supports: Jimdo's own press newsroom (title "Jimdo Presse Newsroom") and its careers page (https://www.careers.jimdo.com/) load their images from `storage.e.jimdo.com` with the path `/cdn-cgi/image/…` that the saved captures show, and the newsroom links a press release as a PDF on the same host. Technical evidence that the host serves images and files of websites made with Jimdo; it says nothing of its purpose beyond that.
 - Used for: `jimdo-static-assets`
 
 ### jquery-cdn-releases
@@ -1037,6 +1076,15 @@ Not confirmed, kept (Fedor): `hotjar` "Hotjar" (hotjar.com leads to https://cont
 - What it supports: CSP: script-src www.google.com/recaptcha/ and www.gstatic.com/recaptcha/; frame-src www.google.com/recaptcha/ and recaptcha.google.com/recaptcha/; connect-src www.google.com/recaptcha/. www.recaptcha.net can be used where www.google.com is not accessible. reCAPTCHA sets a necessary cookie (_GRECAPTCHA) for its risk analysis. The page says nothing about consent or the GDPR.
 - Used for: `google-recaptcha`
 
+### shopify-app-store-forms
+
+- Kind: official-documentation
+- Issuer: Shopify
+- URL: https://apps.shopify.com/shopify-forms
+- Read: 03.12.2026 by a helper (Sonnet).
+- What it supports: the Shopify App Store lists the app "Shopify Forms" with the developer "Shopify" (https://apps.shopify.com/partners/shopify): an app of the platform itself. The page does not name a host.
+- Used for: `shopify-forms`
+
 ### shopify-changelog-asset-urls-2023
 
 - Kind: official-documentation
@@ -1064,6 +1112,15 @@ Not confirmed, kept (Fedor): `hotjar` "Hotjar" (hotjar.com leads to https://cont
 - What it supports: Dawn preconnects to fonts.shopifycdn.com unless both the header and body fonts are system fonts. It also imports https://cdn.shopify.com/storefront/standard-events.js.
 - Used for: `shopify-cdn`
 
+### shopify-dev-liquid-file-url
+
+- Kind: official-documentation
+- Issuer: Shopify
+- URL: https://shopify.dev/docs/api/liquid/filters/file_url
+- Read: 03.12.2026 by a helper (Sonnet); also https://shopify.dev/docs/api/liquid/filters/asset_url.
+- What it supports: the Liquid filter `file_url` returns the address of a file of the store, and its example output is a file under `/cdn/shop/files/` of the store's own `myshopify.com` domain (`//<store>.myshopify.com/cdn/shop/files/disclaimer.pdf?v=…`); `asset_url` gives `/cdn/shop/t/4/assets/cart.js` there. With [shopify-changelog-asset-urls-2023](#shopify-changelog-asset-urls-2023) (the domain of the `/cdn` path "may be the store's permanent `myshopify.com` domain or a custom domain depending on which one a buyer visits", as the helper read it on 03.12.2026) and Shopify's page on CDNs (https://shopify.dev/tutorials/customize-theme-troubleshooting-about-cdns: "Storefront asset URLs use a `/cdn` path on the domain that serves the page"): the path `/cdn/` of a myshopify.com host delivers the store's own files as part of the hosting.
+- Used for: `shopify-cdn`
+
 ### shopify-dev-platform-cdn
 
 - Kind: official-documentation
@@ -1071,6 +1128,15 @@ Not confirmed, kept (Fedor): `hotjar` "Hotjar" (hotjar.com leads to https://cont
 - URL: https://shopify.dev/docs/storefronts/themes/best-practices/performance/platform
 - What it supports: Shopify provides merchants with a CDN backed by Cloudflare. Storefront asset URLs use a /cdn path on the domain that serves the page, and /cdn/fonts/ is used for fonts from the Shopify font library. The page names cdn.shopify.com but not fonts.shopifycdn.com.
 - Used for: `shopify-cdn`
+
+### shopify-dev-shop-pay-csp
+
+- Kind: official-documentation
+- Issuer: Shopify
+- URL: https://shopify.dev/docs/api/commerce-components/pay
+- Read: 03.12.2026 by a helper (Sonnet); the quote re-read word for word.
+- What it supports: the documentation of Shop Pay (Shop Pay Wallet) tells merchants to "Configure your content security policy to allow `cdn.shopifycloud.com`, `cdn.shopify.com`, `shop.app`, `shop.com`", and that a policy "needs to allow `shop.com` wherever it allows `shop.app`": shop.app is a host of Shopify's Shop Pay, which the store embeds. It does not say what the requests before any click (`/pay/hop`, `/pay/session`, `/accounts/pre_auth`) do.
+- Used for: `shopify-shop-pay`
 
 ### shopify-dev-use-preconnect
 
@@ -1088,6 +1154,15 @@ Not confirmed, kept (Fedor): `hotjar` "Hotjar" (hotjar.com leads to https://cont
 - What it supports: Theme assets and merchant images are served through the Shopify CDN, and Shopify chooses the asset host. Themes do not need to hard-code cdn.shopify.com.
 - Used for: `shopify-cdn`
 
+### shopify-forms-login-page
+
+- Kind: platform-page
+- Issuer: Shopify
+- URL: https://forms.shopifyapps.com/login
+- Read: 03.12.2026 by a helper (Sonnet).
+- What it supports: the host itself serves the login of the app: title "Shopify App — Installation", the name "Shopify Forms" and "Enter your shop domain to log in or install this app." With [shopify-app-store-forms](#shopify-app-store-forms): forms.shopifyapps.com is the host of Shopify's own app Shopify Forms. The page names no operator and has no privacy link.
+- Used for: `shopify-forms`
+
 ### shopify-help-consent
 
 - Kind: official-documentation
@@ -1095,6 +1170,42 @@ Not confirmed, kept (Fedor): `hotjar` "Hotjar" (hotjar.com leads to https://cont
 - URL: https://help.shopify.com/en/manual/privacy-and-security/privacy/consent
 - What it supports: When Shopify's cookie banner is active for a region, data from visitors in that region is collected only after consent. The page names no hosts.
 - Used for: `shopify-platform-telemetry`
+
+### shopify-help-myshopify-domain
+
+- Kind: official-documentation
+- Issuer: Shopify
+- URL: https://help.shopify.com/en/manual/domains/add-a-domain
+- Read: 03.12.2026 by a helper (Sonnet).
+- What it supports: "By default, your online store was given a `myshopify.com` URL when you signed up for Shopify." Every store has its own host on the domain myshopify.com of the platform (each is its own site by the Public Suffix List, `docs/decisions.md`, 20.11.2026).
+- Used for: `shopify-cdn`
+
+### shopify-help-pos-network
+
+- Kind: official-documentation
+- Issuer: Shopify
+- URL: https://help.shopify.com/en/manual/sell-in-person/shopify-pos/setting-up-your-network-for-shopify-pos
+- Read: 03.12.2026 by a helper (Sonnet); the same pair of hosts on https://help.shopify.com/en/manual/sell-in-person/getting-started/shopify-pos-from-admin/pos-ui-extensions.
+- What it supports: "To use Shopify POS with extensions, your network must allow access to the following domains:" `cdn.shopify.com` and `extensions.shopifycdn.com`: the second serves the files of Shopify's extensions beside cdn.shopify.com. The same page lists the domain `shopifyapps.com` among the domains whose hostnames a network must allow for Shopify POS. A list of a firewall, not a statement of ownership (it also lists domains of other companies), so it is used only together with the other sources of each service.
+- Used for: `shopify-cdn`, `shopify-forms`
+
+### shopify-legal-cookies-shop
+
+- Kind: official-documentation
+- Issuer: Shopify
+- URL: https://www.shopify.com/legal/cookies
+- Read: 03.12.2026 by a helper (Sonnet).
+- What it supports: Shopify's cookie policy: "We use the following cookies across the Shop experience, including when visiting shop.app or shop.com for Shop Pay checkout". shop.app is Shopify's own host of Shop and Shop Pay.
+- Used for: `shopify-shop-pay`
+
+### shopify-legal-privacy-processor-policy
+
+- Kind: official-documentation
+- Issuer: Shopify
+- URL: https://www.shopify.com/legal/privacy
+- Read: 03.12.2026 by a helper (Sonnet).
+- What it supports: Shopify's privacy policy links its own processor policy as a file on `shopify-assets.shopifycdn.com` (`/static/Shopify-Processor-Policy.pdf`), and the cookie policy loads an image of Shopify from the same host: a host of Shopify's own CDN. No page says what its paths `/shopifycloud/…` do; the rule covers only that path, Shopify's own files as on `cdn.shopify.com/shopifycloud/`.
+- Used for: `shopify-cdn`
 
 ### shopify-privacy-banner-scripts
 
@@ -1268,12 +1379,48 @@ Not confirmed, kept (Fedor): `hotjar` "Hotjar" (hotjar.com leads to https://cont
 - What it supports: By default the Vimeo player collects session data and analytics. Setting dnt=true blocks this, but some essential cookies stay active even then, so the player stores information on the visitor's device.
 - Used for: `vimeo`
 
+### wix-blog-page-config
+
+- Kind: platform-page
+- Issuer: Wix
+- URL: https://www.wix.com/blog
+- Read: 03.12.2026 by a helper (Sonnet); checked by the agent in the saved HTML.
+- What it supports: the HTML of Wix's own blog carries the configuration of Wix's own apps: `"duplexerUrl":"duplexer.wix.com"` among the base addresses of the Wix Blog app, and app definitions with widgets on `*.wixapps.net` such as `"widgetUrl":"https://progallery.wixapps.net/gallery.html"` (the app "Wix Pro Gallery"). Technical evidence that duplexer.wix.com and hosts of the domain wixapps.net serve Wix's own apps.
+- Used for: `wix-platform-other`
+
 ### wix-dev-image-transformation
 
 - Kind: official-documentation
 - Issuer: Wix
 - URL: https://dev.wix.com/docs/api-reference/assets/media/media-manager/url-image-transformation.md
 - What it supports: Image transformations work only with Wix-hosted media URLs on static.wixstatic.com, which serve public files from the Media API (Media Manager).
+- Used for: `wix-media`
+
+### wix-dev-online-programs-download-url
+
+- Kind: official-documentation
+- Issuer: Wix
+- URL: https://dev.wix.com/docs/api-reference/business-management/online-programs/participants/get-certificate-download-url.md
+- Read: 03.12.2026 by a helper (Sonnet) and the agent, in the full text of Wix's developer documentation (https://dev.wix.com/docs/llms-full.txt).
+- What it supports: Wix's API of Online Programs returns the download address of a certificate on a host of the domain wixapps.net (`"downloadUrl": "https://papyrus.wixapps.net/view?file=…"`): an address that Wix itself issues on that domain. It names neither panorama.wixapps.net nor engage.wixapps.net, and says nothing of them.
+- Used for: `wix-platform-other`
+
+### wix-dev-realtime-duplexer
+
+- Kind: official-documentation
+- Issuer: Wix
+- URL: https://dev.wix.com/docs/sdk/core-modules/realtime/extensions/realtime-permissions-provider/extension-config.md
+- Read: 03.12.2026 by a helper (Sonnet) and the agent, in the full text of Wix's developer documentation.
+- What it supports: the module Wix Realtime of Wix's SDK ("send and receive messages between a site backend and connected clients in real time", https://dev.wix.com/docs/sdk/core-modules/realtime/realtime/introduction.md) names its permission check `duplexer.realtimePermissionsProvider.checkSubscriberPermissions`: "duplexer" is Wix's own name for its real-time messages. The page does not name the host duplexer.wix.com; that the host is the address of these messages is the agent's reading with [wix-blog-page-config](#wix-blog-page-config).
+- Used for: `wix-platform-other`
+
+### wix-dev-social-media-post-media
+
+- Kind: official-documentation
+- Issuer: Wix
+- URL: https://dev.wix.com/docs/api-reference/business-management/marketing/skills/create-and-publish-a-social-media-post.md
+- Read: 03.12.2026 by the agent, in the full text of Wix's developer documentation; a helper (Sonnet) read the same statement on https://dev.wix.com/docs/api-reference/business-management/marketing/social-media/item-v1/introduction.md.
+- What it supports: "Post media must be a Wix Media Manager URL — `static.wixstatic.com` for images, `video.wixstatic.com` for videos": video.wixstatic.com is where Wix serves the videos of the Media Manager, as static.wixstatic.com serves its images.
 - Used for: `wix-media`
 
 ### wix-engineering-cdn-2021
@@ -1285,6 +1432,15 @@ Not confirmed, kept (Fedor): `hotjar` "Hotjar" (hotjar.com leads to https://cont
 - What it supports: Wix has always used CDNs to serve all JavaScript and images on user websites. The text does not tie any specific host to customer sites.
 - Used for: `wix-media`, `wix-platform-other`
 
+### wix-homepage-panorama-beacon
+
+- Kind: platform-page
+- Issuer: Wix
+- URL: https://www.wix.com/
+- Read: 03.12.2026 by a helper (Sonnet); checked by the agent in the saved HTML.
+- What it supports: the HTML of Wix's own home page sends its monitoring data with `navigator.sendBeacon` to `https://panorama.wixapps.net/api/v1/bulklog`, the path the saved captures show, next to settings named `panoramaOptions`; the same HTML gives `"staticVideoUrl":"https://video.wixstatic.com/"`. Technical evidence that panorama.wixapps.net is Wix's own monitoring of its pages. No documentation of Wix names Panorama.
+- Used for: `wix-platform-other`
+
 ### wix-support-frog
 
 - Kind: official-documentation
@@ -1292,6 +1448,15 @@ Not confirmed, kept (Fedor): `hotjar` "Hotjar" (hotjar.com leads to https://cont
 - URL: https://support.wix.com/en/article/google-search-console-googlebot-couldnt-get-all-resources-for-this-page
 - What it supports: URLs beginning with frog.wix.com are part of the structure of a Wix site and do not affect crawling or SEO. Wix does not say what they do. The page's own HTML loads Wix code from static.parastorage.com and preconnects to frog.wix.com.
 - Used for: `wix-platform-other`
+
+### wix-support-media-file-url
+
+- Kind: official-documentation
+- Issuer: Wix
+- URL: https://support.wix.com/en/article/wix-media-request-editing-the-url-of-a-media-file
+- Read: 03.12.2026 by a helper (Sonnet).
+- What it supports: a URL copied from the Media Manager looks like `video.wixstatic.com/video/<id>/480p/mp4/file.mp4`, an id the Wix server generates where the media is hosted: video.wixstatic.com delivers the videos a site owner uploads, as part of the hosting.
+- Used for: `wix-media`
 
 ### wix-support-static-media
 
