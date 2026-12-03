@@ -89,11 +89,72 @@ describe('Prüfmaß "Fremde Dienste vor der Einwilligung" (session C10b)', () =>
     expect(row(r)).toMatchObject({ result: 'pass', actual: { type: 'count', count: 0 } });
   });
 
+  it('the rows and the Stückliste of the cases above: every "bitte manuell prüfen" of a service is a row "bitte manuell prüfen" or "nicht erfüllt"', () => {
+    for (const requests of [[DOCUMENT, OWN, UNKNOWN], [DOCUMENT, OWN, CDN, CONSENT_TOOL, UNKNOWN], [DOCUMENT, OWN, ANALYTICS, UNKNOWN], [DOCUMENT, OWN, CDN, CONSENT_TOOL], [DOCUMENT, OWN, UNKNOWN_NO_ANSWER]]) {
+      const r = reportOf(requests);
+      const unsure = r.services.some((s) => s.consent === 'manual' || (!s.known && s.consent === 'grey-zone'));
+      expect(unsure ? ['manual', 'fail'] : ['pass', 'fail']).toContain(row(r)?.result);
+    }
+  });
+
   it('a quick check without a browser stays "nicht geprüft", also when the capture names an unknown service', () => {
     const capture = shopCapture();
     expect(capture.requests.some((r) => r.url === UNKNOWN.url)).toBe(true);
     const quick = buildReport({ id: 'abcdefghijklmnopqrstuvwxyz', createdAt: '2026-12-03T01:00:00.000Z', siteUrl: SHOP_URL, mode: 'quick', capture, rules: DEFAULT_RULES, scannerVersion: SCANNER_VERSION, rulesUpdated: RULES_FILE.updated }).report;
     expect(validateReport(quick)).toEqual([]);
     expect(row(quick)).toMatchObject({ result: 'not-checked', actual: null });
+  });
+});
+
+/**
+ * Session C10c (Fedor's answer 3 of 03.12.2026): the same rule for a known service of a class that needs consent whose
+ * requests reached the server only from a document the capture does not know (`frameUnknown`: a lost iframe address, a
+ * CORS preflight, a web worker). The Stückliste marks it "bitte manuell prüfen" (session fix-a1), so the row is
+ * "bitte manuell prüfen" without a count too, never "erfüllt". A known service with a finding still makes it
+ * "nicht erfüllt" with the count of the findings.
+ */
+const UNPLACED = { isMainFrame: false, frameUrls: [], frameKnown: false } satisfies Partial<RequestInput>;
+const ANALYTICS_UNPLACED: RequestInput = { ...ANALYTICS, ...UNPLACED };
+const ANALYTICS_UNPLACED_NO_ANSWER: RequestInput = { ...ANALYTICS_UNPLACED, endMs: null, status: null, failure: 'net::ERR_CONNECTION_RESET' };
+const CDN_UNPLACED: RequestInput = { ...CDN, ...UNPLACED };
+const FONTS: RequestInput = { url: 'https://fonts.googleapis.com/css2?family=Inter', resourceType: 'stylesheet', startMs: 700, endMs: 760 };
+
+describe('Prüfmaß "Fremde Dienste vor der Einwilligung" with a known service "bitte manuell prüfen" (session C10c)', () => {
+  it('a known service that needs consent, seen only from an unknown document: "bitte manuell prüfen", no count', () => {
+    const r = reportOf([DOCUMENT, OWN, ANALYTICS_UNPLACED]);
+    expect(service(r, 'google-analytics')).toMatchObject({ known: true, consent: 'manual', severity: 'hint', riskClass: 'consent-required' });
+    expect(row(r)).toEqual({ id: 'third-party-before-consent', result: 'manual', target: { type: 'count', count: 0 }, actual: null });
+    // The rest of the report is what it was (session fix-a1): a hint without a risk and without a priority.
+    expect(r.findings.find((f) => f.id === 'third-party:google-analytics')).toMatchObject({ kind: 'hint', risk: null, textId: 'third-party-frame-unknown' });
+    expect(r.priorities.some((p) => p.startsWith('third-party:'))).toBe(false);
+  });
+
+  it('the same with a public CDN and the consent tool beside it', () => {
+    const r = reportOf([DOCUMENT, OWN, CDN, CONSENT_TOOL, ANALYTICS_UNPLACED]);
+    expect(row(r)).toMatchObject({ result: 'manual', actual: null });
+  });
+
+  it('beside a known service with a finding: "nicht erfüllt" with the count of the findings', () => {
+    const r = reportOf([DOCUMENT, OWN, FONTS, ANALYTICS_UNPLACED]);
+    expect(service(r, 'google-fonts')).toMatchObject({ consent: 'missing', severity: 'finding' });
+    expect(service(r, 'google-analytics')).toMatchObject({ consent: 'manual' });
+    expect(row(r)).toEqual({ id: 'third-party-before-consent', result: 'fail', target: { type: 'count', count: 0 }, actual: { type: 'count', count: 1 } });
+  });
+
+  it('a known service of the grey zone seen only from an unknown document stays "Graubereich" and does not change the row', () => {
+    const r = reportOf([DOCUMENT, OWN, CDN_UNPLACED]);
+    expect(service(r, 'jsdelivr')).toMatchObject({ known: true, consent: 'grey-zone' });
+    expect(row(r)).toMatchObject({ result: 'pass', actual: { type: 'count', count: 0 } });
+  });
+
+  it('without an answer ("keine Antwort") it does not change the row, like an unknown service without an answer', () => {
+    const r = reportOf([DOCUMENT, OWN, ANALYTICS_UNPLACED_NO_ANSWER]);
+    expect(service(r, 'google-analytics')).toMatchObject({ consent: 'not-reached' });
+    expect(row(r)).toMatchObject({ result: 'pass', actual: { type: 'count', count: 0 } });
+  });
+
+  it('the same placed in the page is a finding: "nicht erfüllt" with 1, as before', () => {
+    const r = reportOf([DOCUMENT, OWN, ANALYTICS]);
+    expect(row(r)).toMatchObject({ result: 'fail', actual: { type: 'count', count: 1 } });
   });
 });

@@ -796,8 +796,15 @@ function buildMeasures(analysis: CaptureAnalysis, sections: Record<SectionId, Se
   // consent ("unbekannter Dienst" with "Graubereich" in the Stückliste) may need consent; nobody knows, so the row is not
   // "erfüllt" but "bitte manuell prüfen", without a count ("nicht ermittelt"). A known service with a finding still
   // makes it "nicht erfüllt" with the count; public CDNs (known services of the grey zone) do not change the row.
-  const unknownBeforeConsent = tp !== null && tp.services.some((s) => !s.known && consentOf(s, false) === 'grey-zone');
-  const tpResult: Measure['result'] = findings === null ? 'not-checked' : findings > 0 ? 'fail' : unknownBeforeConsent ? 'manual' : 'pass';
+  // Session C10c (Fedor's answer 3 of 03.12.2026): the same for a known service that the Stückliste marks "bitte manuell
+  // prüfen" because its requests reached the server only from a document the capture does not know (`unplaced`).
+  const unsureBeforeConsent =
+    tp !== null &&
+    tp.services.some((s) => {
+      const consent = consentOf(s, false);
+      return consent === 'manual' || (!s.known && consent === 'grey-zone');
+    });
+  const tpResult: Measure['result'] = findings === null ? 'not-checked' : findings > 0 ? 'fail' : unsureBeforeConsent ? 'manual' : 'pass';
   const tpActual: Measure['actual'] = findings === null || tpResult === 'manual' ? null : { type: 'count', count: findings };
   measures.push({ id: 'third-party-before-consent', result: tpResult, target: { type: 'count', count: 0 }, actual: tpActual });
 
