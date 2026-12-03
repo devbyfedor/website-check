@@ -60,7 +60,10 @@ describe('finding 1: Google Fonts of a third-party widget whose iframe address w
     expect(r.priorities).not.toContain('third-party:google-fonts');
     expect(r.counts.findings).toBe(r.findings.filter((f) => f.kind === 'finding' && f.area !== 'privacy').length);
     expect(r.services.find((s) => s.key === 'google-fonts')).toMatchObject({ severity: 'hint', consent: 'manual' });
-    expect(r.measures.find((m) => m.id === 'third-party-before-consent')).toMatchObject({ actual: { type: 'count', count: 0 } });
+    // Google Fonts is not counted. Since session C10b (Fedor's decision of 03.12.2026) the unknown widget itself, which
+    // answered before consent ("Graubereich"), makes the row "bitte manuell prüfen" without a count.
+    expect(r.services.find((s) => s.key === 'unknown:widget-anbieter.example')).toMatchObject({ known: false, consent: 'grey-zone' });
+    expect(r.measures.find((m) => m.id === 'third-party-before-consent')).toMatchObject({ result: 'manual', actual: null });
   });
 
   it('a capture saved before the adapter recorded `frameKnown` is read the same way', () => {

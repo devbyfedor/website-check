@@ -1828,6 +1828,15 @@ Fedor's answer 2 of the session message: a reset of the connection over http:// 
 - Used when: the request over http:// was reset (or broken off) and its one repeat failed too, by a reset, a refusal or another failure of the connection; `params.reason` is `connection-reset`. In the list "Bitte selbst prüfen" (kind `manual`): no finding, no risk, not in the priorities. Where it is: `web/lib/report-checks-texts.ts`; in `docs/review-package.md`.
 - Status: Entwurf
 
+## Session C10b (03.12.2026): the Prüfmaß "Fremde Dienste vor der Einwilligung" with an unknown service
+
+Fedor's decision 1 of the session message: when an unknown service starts before consent (in the Stückliste "unbekannter Dienst" with "Graubereich") and no known service that needs consent does, the row is "bitte manuell prüfen", not "erfüllt". No new text: the row uses two drafts that exist since B3 part 2, in a new situation.
+
+- The row reads: "Fremde Dienste vor der Einwilligung · Soll 0 · Ist nicht ermittelt · bitte manuell prüfen" (`MEASURE_NAMES`, `STATE_DRAFTS.notDetermined`, `RESULT_TEXTS.manual` in `web/lib/report-texts.ts`; in `docs/review-package.md` already). The same row showed this combination before only on an almost empty page.
+- Why "nicht ermittelt" and not "0": the number of services that need consent before consent is not known while nobody knows what the unknown service does; "Ist 0" next to "Soll 0" would read as met. A known service with a finding still gives the count and "nicht erfüllt".
+- For the review: whether "nicht ermittelt" next to "bitte manuell prüfen" reads naturally in this row. Example page: `/bericht/beispiel/unbekannter-dienst` (`npm run preview:examples`).
+- Status: Entwurf (the two texts as before)
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/
