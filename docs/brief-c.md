@@ -16,6 +16,7 @@
 - 03.12.2026: C10a done in a second part after a restart of the laptop (only `docs/progress.md`, Fedor's two answers in `docs/decisions.md`, the merge into `main`).
 - 03.12.2026: session C10b, outside the list of sessions of this brief (Fedor's message): one change of the logic of the report (the Prüfmaß "Fremde Dienste vor der Einwilligung" is "bitte manuell prüfen" when an unknown service starts before consent, Fedor's decision 1) and the order of the section "Before the launch (stage C)" of `docs/backlog.md` (decision 2). Before it Fedor deployed the fix of C10a (`npm run smoke` 13 of 13, `npm run smoke:browser` 11 of 11), one real check through the form of the live home page reached its report, and the message "Neue Anfrage #1" arrived in Telegram. C10b stays on its branch until Fedor has looked at it.
 - 03.12.2026: session C10c, outside the list of sessions of this brief (Fedor's message): the merge of C10b (Fedor looked at the row: it stays as it is) and more work on the same Prüfmaß before the next deploy: hosts of the platforms of our list of systems that the saved captures show among the unknown services become hosts of the platform in the rules data, each with a source of the platform; a known service marked "bitte manuell prüfen" in the Stückliste makes the row "bitte manuell prüfen" too (Fedor's answer 3); the lost slot of a lead moves to "After the launch" (answer 1); a separate question about "Soll nach Gesetz und Richtlinie" at the start of the review package (answer 2). Merged at its end when its condition holds.
+- 03.12.2026: Fedor deployed C10c (`npm run smoke` 13 of 13, `npm run smoke:browser` 11 of 11) and pushed `main`. Session C11 with one replacement (Fedor's message): there is no native speaker, so the agent itself reviews part 1 of `docs/review-package.md` ("Vor dem Start"), with a second, blind reader (a helper) for the three legal pages; the condition of the goal "reviewed by a native speaker" becomes "an independent review by AI (C11)", and a review by a person moves to "After the launch" (`docs/decisions.md`). C11 also does the second, independent read of the Shopify and Jimdo sources of C10c. Every correction is in `docs/review-c11.md`. C11 stays on its branch until Fedor has looked at it.
 
 Read this file completely before every stage C session, together with `docs/brief.md` (brief v1) and `design/README.md`. Brief v1 still applies in full: context, owner decisions, product rules, architecture, test sites, process, boundaries and the report format. This file adds the decisions, sessions and merge conditions of stage C. Where the two differ, this file wins for stage C. The session message tells you which session to do. Do that session and only that session.
 
@@ -29,7 +30,7 @@ The launch is ready when:
 - every item of "Before the launch (stage C)" in `docs/backlog.md` is done or decided;
 - our own scanner finds 0 findings on our public address: HTTPS, redirect, all five headers, no third-party requests, the three legal links;
 - three real checks run end to end on production, and one lead arrives through the form;
-- the legal pages have been reviewed by a native speaker.
+- the legal pages have had an independent review by AI (session C11). Until 03.12.2026 this point read "the legal pages have been reviewed by a native speaker"; Fedor replaced it in the message of C11, because there is no native speaker. A review by a person is in "After the launch" of `docs/backlog.md`, if a native speaker is found; the texts stay drafts.
 
 When the site is announced is Fedor's decision.
 
@@ -164,6 +165,8 @@ Fedor deploys by the runbook. Then:
 ### C11: corrections after the native speaker's review
 
 When the review is back: apply the corrections, the standard checks, merge after Fedor has looked.
+
+Replaced on 03.12.2026 (Fedor's message of C11): there is no native speaker. The agent reviews part 1 of `docs/review-package.md` itself, as a German editor who did not write the texts, a second reader (a helper) reads the three legal pages blind, the corrections go into the sources and into `docs/review-c11.md`, the texts stay drafts. The standard checks; not merged until Fedor has looked.
 
 </sessions>
 

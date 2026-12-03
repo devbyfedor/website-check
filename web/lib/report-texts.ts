@@ -99,14 +99,14 @@ export const STATE_DRAFTS = {
    * EU" only for a country of the EU; the settings only when the report says de-DE and Europe/Berlin.
    */
   visitNote: (eu: boolean, german: boolean) =>
-    `Unser Prüfbrowser läuft in einem Rechenzentrum${eu ? ' in der EU' : ''}${german ? ' und ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin' : ''}.`,
+    `Unser Prüfbrowser läuft in einem Rechenzentrum${eu ? ' in der EU' : ''}${german ? ' und ist eingestellt wie bei einem Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin' : ''}.`,
   /**
    * Session C7 (brief, C7, backlog of A5: findings that depend on the browser's country; draft): after the note of a
    * browser outside Germany. Google Analytics lets its Google signals be switched per region
    * (https://support.google.com/analytics/answer/9445345), and consent tools can consent by location (Cookiebot,
    * Usercentrics; docs/backlog.md, A2), so a visit from Germany can give another result.
    */
-  visitNoteCountry: 'Manche Dienste und Cookie-Banner richten sich nach dem Land des Besuchers. Aus Deutschland aufgerufen kann das Ergebnis abweichen.',
+  visitNoteCountry: 'Manche Dienste und Einwilligungsbanner richten sich nach dem Land des Besuchers. Bei einem Aufruf aus Deutschland kann das Ergebnis abweichen.',
   /** The quick check has no browser (review of B4 part 1): only where the request came from. */
   visitNoteQuick: (eu: boolean) => `Unsere Abfrage kam aus einem Rechenzentrum${eu ? ' in der EU' : ''}.`,
   /** "System" when the part was not checked (the page did not load). */
@@ -127,7 +127,7 @@ export const STATE_DRAFTS = {
   notAllowed: (reason: string) => `Diese Adresse dürfen wir nicht prüfen: ${reason}. Deshalb zeigt der Bericht keine Funde.`,
   /** `report-page-almost-empty` (fix-a1, fix-a2). */
   almostEmpty:
-    'Die Seite hat bei unserem Besuch fast keinen Inhalt gezeigt. Möglicherweise hat ein Schutz vor automatischen Zugriffen unsere Prüfung nicht durchgelassen. Was wir gesehen haben, kann zu diesem Schutz gehören und nicht zu Ihrer Website. Deshalb zeigen wir keine Befunde, sondern nur Punkte, die Sie bitte manuell prüfen.',
+    'Die Seite hat bei unserem Besuch fast keinen Inhalt gezeigt. Möglicherweise hat ein Schutz vor automatischen Zugriffen unsere Prüfung nicht durchgelassen. Was wir gesehen haben, kann zu diesem Schutz gehören und nicht zu Ihrer Website. Deshalb zeigen wir keine Funde, sondern nur Punkte, die Sie bitte manuell prüfen.',
   /** `report-page-still-loading` (fix-a6). */
   stillLoading: 'Ihre Startseite lud nach 15 Sekunden noch weitere Inhalte. Der Bericht zeigt, was bis dahin geladen war; später geladene Inhalte und Dienste sind nicht enthalten.',
   /** A notice of a text id this page does not know (B2 part 3). */
@@ -136,12 +136,13 @@ export const STATE_DRAFTS = {
   truncatedFindings: (shown: number, total: number) => `Der Bericht enthält nur die wichtigsten ${shown} von ${total} Punkten.`,
   truncatedServices: (shown: number, total: number) => `Der Bericht enthält nur ${shown} von ${total} fremden Diensten.`,
   truncatedPage: {
-    'homepage-text': 'Die Startseite hat mehr Text, als die Prüfung liest (100 000 Zeichen). Der Rest wurde nicht gelesen.',
-    'homepage-links': 'Die Startseite hat Links, die die Prüfung nicht gelesen hat (mehr als 1 500 Links oder ungewöhnlich lange Adressen).',
+    // Session C11: the thousands with a point, as "2.000 Zeichen" of the lead form, so that a number never breaks across two lines.
+    'homepage-text': 'Die Startseite hat mehr Text, als die Prüfung liest (100.000 Zeichen). Der Rest wurde nicht gelesen.',
+    'homepage-links': 'Die Startseite hat Links, die die Prüfung nicht gelesen hat (mehr als 1.500 Links oder ungewöhnlich lange Adressen).',
     // Session C2 (drafts, docs/content-drafts.md): the quick check's reader stopped at its limit of elements.
-    'homepage-elements': 'Die Startseite ist für die Schnellprüfung zu umfangreich (mehr als 20 000 HTML-Elemente). Der Rest der Seite wurde nicht gelesen.',
-    'impressum-elements': 'Das Impressum ist für die Schnellprüfung zu umfangreich (mehr als 20 000 HTML-Elemente). Der Rest der Seite wurde nicht gelesen.',
-    'impressum-text': 'Das Impressum hat mehr Text, als die Prüfung liest (100 000 Zeichen). Der Rest wurde nicht gelesen.',
+    'homepage-elements': 'Die Startseite ist für die Schnellprüfung zu umfangreich (mehr als 20.000 HTML-Elemente). Der Rest der Seite wurde nicht gelesen.',
+    'impressum-elements': 'Das Impressum ist für die Schnellprüfung zu umfangreich (mehr als 20.000 HTML-Elemente). Der Rest der Seite wurde nicht gelesen.',
+    'impressum-text': 'Das Impressum hat mehr Text, als die Prüfung liest (100.000 Zeichen). Der Rest wurde nicht gelesen.',
     'impressum-links': 'Das Impressum hat Links, die die Prüfung nicht gelesen hat.',
     headers: 'Ein Header der Startseite hat einen Wert, der für die Prüfung zu lang ist. Er wurde nicht ausgewertet.',
   } as const,

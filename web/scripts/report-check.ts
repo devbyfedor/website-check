@@ -213,9 +213,9 @@ function facts(r: Report): string[] {
   const note =
     r.visit.browser === null
       ? `Unsere Abfrage kam aus einem Rechenzentrum${eu ? ' in der EU' : ''}.`
-      : `Unser Prüfbrowser läuft in einem Rechenzentrum${eu ? ' in der EU' : ''}${german ? ' und ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin' : ''}.` +
+      : `Unser Prüfbrowser läuft in einem Rechenzentrum${eu ? ' in der EU' : ''}${german ? ' und ist eingestellt wie bei einem Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin' : ''}.` +
         // Session C7: the note of a browser outside Germany (report-texts.ts, visitNoteCountry).
-        (r.visit.country === 'DE' ? '' : ' Manche Dienste und Cookie-Banner richten sich nach dem Land des Besuchers. Aus Deutschland aufgerufen kann das Ergebnis abweichen.');
+        (r.visit.country === 'DE' ? '' : ' Manche Dienste und Einwilligungsbanner richten sich nach dem Land des Besuchers. Bei einem Aufruf aus Deutschland kann das Ergebnis abweichen.');
   if (country !== undefined && country !== r.visit.country) out.push(`Aufgerufen aus|${country}|${note}`);
   return out;
 }

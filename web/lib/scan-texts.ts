@@ -149,7 +149,7 @@ export const SCAN_TEXTS = {
   // Session B2 part 3: the form of the home page. Every message is tied to the address field (aria-describedby).
   form: {
     empty: 'Bitte geben Sie die Adresse Ihrer Website ein, zum Beispiel ihre-website.de.',
-    invalid: 'Das ist keine Web-Adresse, die wir prüfen können. Bitte geben Sie sie so ein: ihre-website.de.',
+    invalid: 'Das ist keine Webadresse, die wir prüfen können. Bitte geben Sie sie so ein: ihre-website.de.',
     notFound: 'Zu dieser Adresse finden wir keinen Server. Bitte prüfen Sie die Schreibweise.',
     notAllowed: {
       scheme: 'Wir prüfen nur Adressen, die mit http:// oder https:// beginnen.',

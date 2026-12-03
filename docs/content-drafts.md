@@ -1,6 +1,6 @@
 # Content drafts
 
-Every German text in this file is a DRAFT. The agent wrote these texts in session A3 (21.11.2026), and nobody has reviewed them yet. Fedor checks them first, and a native speaker reviews them later (stage C). Until then the scanner may use them only as drafts and must never present them as final. The texts in `design/` stay final and take precedence: where a draft reuses a text from `design/reference/bericht.html`, the section says so.
+Every German text in this file is a DRAFT. The agent wrote these texts in session A3 (21.11.2026), and nobody has reviewed them yet. Fedor checks them first, and a native speaker reviews them later (stage C). Until then the scanner may use them only as drafts and must never present them as final. Since session C11 (03.12.2026) the texts of part 1 of the review package have been proofread by AI, not by a native speaker, and stay drafts (section "Session C11" below). The texts in `design/` stay final and take precedence: where a draft reuses a text from `design/reference/bericht.html`, the section says so.
 
 ## Conventions
 
@@ -372,7 +372,7 @@ Written in session fix-a1 (23.11.2026) for three results the report gives when t
 
 ### `report-page-almost-empty`
 
-- Text: Die Seite hat bei unserem Besuch fast keinen Inhalt gezeigt. Möglicherweise hat ein Schutz vor automatischen Zugriffen unsere Prüfung nicht durchgelassen. Was wir gesehen haben, kann zu diesem Schutz gehören und nicht zu Ihrer Website. Deshalb zeigen wir keine Befunde, sondern nur Punkte, die Sie bitte manuell prüfen.
+- Text: Die Seite hat bei unserem Besuch fast keinen Inhalt gezeigt. Möglicherweise hat ein Schutz vor automatischen Zugriffen unsere Prüfung nicht durchgelassen. Was wir gesehen haben, kann zu diesem Schutz gehören und nicht zu Ihrer Website. Deshalb zeigen wir keine Funde, sondern nur Punkte, die Sie bitte manuell prüfen.
 - Used when: the report is `complete`, but the page showed at most 1 500 characters of text, 3 links and 15 requests and linked to no Impressum and no Datenschutzerklärung. Such a report has no findings and no hints, and every Prüfmaß that was checked says "bitte manuell prüfen" (session fix-a2; the third and fourth sentence were rewritten then).
 - Status: Entwurf
 
@@ -462,9 +462,9 @@ German drafts for what the report says when a limit of the scan was reached. All
 
 ### `report-truncated-page`
 
-- Text (`homepage-text`): Die Startseite hat mehr Text, als die Prüfung liest (100 000 Zeichen). Der Rest wurde nicht gelesen.
-- Text (`homepage-links`): Die Startseite hat Links, die die Prüfung nicht gelesen hat (mehr als 1 500 Links oder ungewöhnlich lange Adressen).
-- Text (`impressum-text`): Das Impressum hat mehr Text, als die Prüfung liest (100 000 Zeichen). Der Rest wurde nicht gelesen.
+- Text (`homepage-text`): Die Startseite hat mehr Text, als die Prüfung liest (100.000 Zeichen). Der Rest wurde nicht gelesen.
+- Text (`homepage-links`): Die Startseite hat Links, die die Prüfung nicht gelesen hat (mehr als 1.500 Links oder ungewöhnlich lange Adressen).
+- Text (`impressum-text`): Das Impressum hat mehr Text, als die Prüfung liest (100.000 Zeichen). Der Rest wurde nicht gelesen.
 - Text (`impressum-links`): Das Impressum hat Links, die die Prüfung nicht gelesen hat.
 - Text (`headers`): Ein Header der Startseite hat einen Wert, der für die Prüfung zu lang ist. Er wurde nicht ausgewertet.
 - Used when: `truncated.page` names the part.
@@ -586,7 +586,7 @@ The states that the design does not show, built only from elements of the refere
 Shown under "Website prüfen" in the light red of the marks, in a region with `role="alert"` that is there from the first paint and tied to the field (`aria-describedby`; `aria-invalid` only when the address is the problem); the focus goes back to the field. `{wann}` is the moment of `Retry-After`, rounded up to the next full minute, in the visitor's own time: "ab 14:25 Uhr" (today), "morgen ab 01:00 Uhr", "am 27.11. ab 14:04 Uhr"; "später" when the answer names no time.
 
 - Empty field: Bitte geben Sie die Adresse Ihrer Website ein, zum Beispiel ihre-website.de.
-- 400 `invalid-address`: Das ist keine Web-Adresse, die wir prüfen können. Bitte geben Sie sie so ein: ihre-website.de.
+- 400 `invalid-address`: Das ist keine Webadresse, die wir prüfen können. Bitte geben Sie sie so ein: ihre-website.de.
 - 400 `address-not-found`: Zu dieser Adresse finden wir keinen Server. Bitte prüfen Sie die Schreibweise.
 - 400 `address-not-allowed`, by its rule: `scheme` "Wir prüfen nur Adressen, die mit http:// oder https:// beginnen."; `credentials` "Bitte geben Sie die Adresse ohne Benutzernamen und Passwort ein."; `port` "Wir prüfen nur Websites auf den üblichen Ports. Bitte geben Sie die Adresse ohne Portnummer ein."; `host-name` "Diese Adresse ist nicht öffentlich erreichbar. Wir prüfen nur öffentliche Websites."; `address` "Diese Adresse führt zu keinem öffentlichen Server. Wir prüfen nur öffentliche Websites."; any other "Diese Adresse können wir nicht prüfen. Wir prüfen nur öffentliche Websites."
 - 429 `rate-limited`, `limit` `hour`: Sie haben in dieser Stunde so viele Prüfungen gestartet, wie wir einem Besucher erlauben. Die nächste ist {wann} möglich.
@@ -730,10 +730,10 @@ The lower part of the report (Stückliste, the finding details with the system t
 
 ### Head: the country of the visit (Fedor, answer 3)
 
-- A second line under the country, small and grey: "Unser Prüfbrowser läuft in einem Rechenzentrum in der EU und ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin."
+- A second line under the country, small and grey: "Unser Prüfbrowser läuft in einem Rechenzentrum in der EU und ist eingestellt wie bei einem Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin."
 - Without "in der EU" for a country outside the EU; without the part after "Rechenzentrum" when the report does not say `de-DE` and `Europe/Berlin`: "Unser Prüfbrowser läuft in einem Rechenzentrum in der EU."
 - The quick check has no browser: "Unsere Abfrage kam aus einem Rechenzentrum in der EU." (review of B4 part 1).
-- Since session C7, after the note of a browser outside Germany (any country but DE): "Manche Dienste und Cookie-Banner richten sich nach dem Land des Besuchers. Aus Deutschland aufgerufen kann das Ergebnis abweichen."
+- Since session C7, after the note of a browser outside Germany (any country but DE): "Manche Dienste und Einwilligungsbanner richten sich nach dem Land des Besuchers. Bei einem Aufruf aus Deutschland kann das Ergebnis abweichen."
 - Status: Entwurf
 
 ### Stückliste
@@ -1149,8 +1149,8 @@ Fedor's answer 2 of C0: "System wählen" of the reference plus the title of the 
 
 Fedor's answer 2 after C1: the quick check's HTML reader builds at most 20,000 elements and marks the page as read only in part (`truncated.page`: `homepage-elements`, `impressum-elements`). A new line in the existing note under the head of the report (`web/lib/report-texts.ts`, `truncatedPage`); it stands instead of the lines of the text and links cut of the same page, whose limits the page need not have reached.
 
-- Text (`homepage-elements`): Die Startseite ist für die Schnellprüfung zu umfangreich (mehr als 20 000 HTML-Elemente). Der Rest der Seite wurde nicht gelesen.
-- Text (`impressum-elements`): Das Impressum ist für die Schnellprüfung zu umfangreich (mehr als 20 000 HTML-Elemente). Der Rest der Seite wurde nicht gelesen.
+- Text (`homepage-elements`): Die Startseite ist für die Schnellprüfung zu umfangreich (mehr als 20.000 HTML-Elemente). Der Rest der Seite wurde nicht gelesen.
+- Text (`impressum-elements`): Das Impressum ist für die Schnellprüfung zu umfangreich (mehr als 20.000 HTML-Elemente). Der Rest der Seite wurde nicht gelesen.
 - Used when: `truncated.page` names the part (only a quick check; the browser has no such limit).
 - Status: Entwurf
 
@@ -1283,7 +1283,7 @@ Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website 
 {PLZ} {Ort}  
 E-Mail: {E-Mail}
 
-Für Fragen zum Datenschutz und für Ihre Rechte genügt eine E-Mail an diese Adresse.
+Für Fragen zum Datenschutz und zur Ausübung Ihrer Rechte genügt eine E-Mail an diese Adresse.
 
 ##### Das Wichtigste in Kürze
 
@@ -1301,21 +1301,21 @@ Die Protokolle unserer Programme bei Cloudflare (Workers Logs) haben wir abgesch
 
 Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO) nach seinem Vertrag zur Auftragsverarbeitung. Cloudflare, Inc. ist nach dem EU-U.S. Data Privacy Framework zertifiziert; für eine Übermittlung in die USA gilt daher der Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO), ergänzend die Standardvertragsklauseln des Vertrags.
 
-Aus den Daten des Netzverkehrs erstellt Cloudflare außerdem eigene Daten, etwa Statistiken über Aufrufe und Fehler und Bewertungen von IP-Adressen nach ihrem Risiko. Diese darf Cloudflare nach seinen Vertragsbedingungen selbst nutzen, um seine Dienste bereitzustellen, zu pflegen, weiterzuentwickeln und zu verbessern; dafür gelten die Datenschutzbestimmungen von Cloudflare.
+Aus den Daten des Netzverkehrs erstellt Cloudflare außerdem eigene Daten, etwa Statistiken über Aufrufe und Fehler sowie Bewertungen von IP-Adressen nach ihrem Risiko. Diese Daten darf Cloudflare nach seinen Vertragsbedingungen selbst nutzen, um seine Dienste bereitzustellen, zu pflegen, weiterzuentwickeln und zu verbessern; dafür gelten die Datenschutzbestimmungen von Cloudflare.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist eine sichere und schnelle Auslieferung der Website.
 
 ##### Prüfung einer Website
 
-Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie es verlinkt, das Impressum der Website. Er klickt nichts an und stimmt keinem Cookie-Banner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare. Vorher fragt unser Programm den öffentlichen DNS-Dienst von Cloudflare (1.1.1.1) nach den Servern dieser Adresse, um interne Netze als Ziel auszuschließen. Der DNS-Dienst erhält dabei nur den Domainnamen aus der eingegebenen Adresse, nicht Ihre IP-Adresse. Für diesen öffentlichen Dienst gelten die Datenschutzbestimmungen von Cloudflare; nach seinen Angaben speichert Cloudflare dort die IP-Adresse des Absenders nur gekürzt und löscht sie innerhalb von 25 Stunden.
+Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie darauf verlinkt, das Impressum der Website. Er klickt nichts an und stimmt in keinem Einwilligungsbanner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare. Vorher fragt unser Programm den öffentlichen DNS-Dienst von Cloudflare (1.1.1.1) nach den Servern dieser Adresse, um interne Netze als Ziel auszuschließen. Der DNS-Dienst erhält dabei nur den Domainnamen aus der eingegebenen Adresse, nicht Ihre IP-Adresse. Für diesen öffentlichen Dienst gelten die Datenschutzbestimmungen von Cloudflare; nach eigenen Angaben speichert Cloudflare dort die IP-Adresse des Absenders nur gekürzt und löscht sie innerhalb von 25 Stunden.
 
-Die Prüfungen steuert ein Programm bei Cloudflare, das auf Rechenzentren in der EU beschränkt ist (ein Durable Object im Rechtsraum „EU“). Der Browser läuft in Rechenzentren von Cloudflare; bei unseren Messungen lagen sie in verschiedenen Ländern der EU. Das Land kann wechseln; bei einer Prüfung mit Browser nennt der Bericht es. Ist der Browser für den Tag ausgelastet, lädt eine Schnellprüfung ohne Browser nur den Quelltext und die Kopfzeilen dieser Seiten.
+Die Prüfungen steuert ein Programm, das bei Cloudflare läuft und auf Rechenzentren in der EU beschränkt ist (ein Durable Object im Rechtsraum „EU“). Der Browser läuft in Rechenzentren von Cloudflare; bei unseren Messungen lagen sie in verschiedenen Ländern der EU. Das Land kann wechseln; bei einer Prüfung mit Browser nennt es der Bericht. Ist der Browser für den Tag ausgelastet, lädt eine Schnellprüfung ohne Browser nur den Quelltext und die HTTP-Header von Startseite und Impressum.
 
 Solange eine Prüfung wartet oder läuft, liegt die Adresse mit dem Schlüssel zum Abbrechen in der Warteschlange dieses Programms. Ist die Prüfung fertig, wird beides dort gelöscht.
 
 Das Ergebnis speichern wir als Bericht in einer Datenbank von Cloudflare (D1), die auf die EU beschränkt ist: die geprüfte Adresse, die Zeiten der Prüfung, Land und Rechenzentrum des Browsers und die Befunde mit ihren Belegen.
 
-Jeder Bericht hat eine zufällige Adresse, die sich nicht erraten lässt. Wer diesen Link hat, kann den Bericht lesen. Wir veröffentlichen Berichte nicht und verlinken sie nirgends, und Suchmaschinen sollen sie nicht aufnehmen. Wer dieselbe Website innerhalb von 24 Stunden noch einmal prüft, bekommt den vorhandenen Bericht einer vollständigen Prüfung und sieht, wann er erstellt wurde; wer die erste Prüfung gestartet hat, wird nirgends festgehalten.
+Jeder Bericht hat einen zufälligen Link, der sich nicht erraten lässt. Wer diesen Link hat, kann den Bericht lesen. Wir veröffentlichen Berichte nicht und verlinken sie nirgends, und Suchmaschinen sollen sie nicht aufnehmen. Wer dieselbe Website innerhalb von 24 Stunden noch einmal prüft, bekommt den vorhandenen Bericht einer vollständigen Prüfung und sieht, wann er erstellt wurde; wer die erste Prüfung gestartet hat, wird nirgends festgehalten.
 
 Jeder Bericht wird nach 30 Tagen automatisch gelöscht. Die Löschung läuft einmal am Tag (um 2:30 Uhr UTC), ein Bericht ist also höchstens 31 Tage abrufbar.
 
@@ -1339,7 +1339,7 @@ Wir benachrichtigen die Menschen hinter einer geprüften Website nicht einzeln; 
 
 Damit der kostenlose Dienst für alle erreichbar bleibt, begrenzen wir, wie viele Prüfungen ein Besucher je Stunde und je Tag starten und wie viele Anfragen er über das Formular senden kann.
 
-Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert (HMAC-SHA-256) mit einem geheimen Schlüssel und einem Zufallswert, den wir jeden Tag um 0 Uhr Weltzeit (UTC) erneuern. In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts und Anfragen der letzten Stunde und ihrer Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.
+Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert (HMAC-SHA-256) mit einem geheimen Schlüssel und einem Zufallswert, den wir jeden Tag um 0 Uhr Weltzeit (UTC) erneuern. In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts und Anfragen in der letzten Stunde und deren Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.
 
 Der Hashwert ist ein pseudonymes Datum: Wer den Schlüssel und den Zufallswert des Tages kennt, könnte prüfen, ob eine bestimmte IP-Adresse an diesem Tag den Dienst genutzt hat. Den Zufallswert und alle Hashwerte eines Tages löschen wir in der ersten Stunde des nächsten Tages.
 
@@ -1349,13 +1349,13 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist
 
 ##### Sicherheitsaufgabe bei Prüfung und Anfrage
 
-Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Sie sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.
+Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Die Kennung sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz vor automatisierten Massenanfragen.
 
 ##### Speicher im Browser
 
-Während eine Prüfung läuft, merkt sich der Prüfbildschirm im Speicher Ihres Browsers für diesen Tab (sessionStorage) den Namen der geprüften Website für die Überschrift und einen zufälligen Schlüssel, mit dem Sie die Prüfung abbrechen können. Der Eintrag wird gelöscht, wenn die Prüfung endet, spätestens wenn Sie den Tab schließen. Er dient nur der Prüfung, die Sie gestartet haben (§ 25 Abs. 2 Nr. 2 TDDDG). Andere Daten legen unsere Seiten in Ihrem Browser nicht ab.
+Während eine Prüfung läuft, merkt sich die Seite der Prüfung im Speicher Ihres Browsers für diesen Tab (sessionStorage) den Namen der geprüften Website für die Überschrift und einen zufälligen Schlüssel, mit dem Sie die Prüfung abbrechen können. Der Eintrag wird gelöscht, wenn die Prüfung endet, spätestens wenn Sie den Tab schließen. Er dient nur der Prüfung, die Sie gestartet haben (§ 25 Abs. 2 Nr. 2 TDDDG). Andere Daten legen unsere Seiten in Ihrem Browser nicht ab.
 
 ##### E-Mails an uns
 
@@ -1365,13 +1365,13 @@ Unsere E-Mails liegen bei unserem E-Mail-Anbieter: {E-Mail-Anbieter}.
 
 Wir bewahren sie auf, solange es für Ihr Anliegen nötig ist oder gesetzliche Aufbewahrungspflichten es verlangen.
 
-Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, Ihnen zu antworten. Geht es um einen Auftrag, ist es Art. 6 Abs. 1 lit. b DSGVO.
+Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, Ihnen zu antworten. Geht es um einen Auftrag, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. b DSGVO.
 
 ##### Anfragen über das Formular
 
-Über das Formular „Hilfe bei der Umsetzung anfragen“ können Sie uns schreiben. Wir verarbeiten dabei Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website, Ihre Nachricht und, wenn Sie von einem Bericht kommen, den Link zu diesem Bericht, um Ihre Anfrage zu beantworten. Die Antwort kommt per E-Mail. Auch das Formular schützt die Sicherheitsaufgabe.
+Über das Formular „Hilfe bei der Umsetzung anfragen“ können Sie uns schreiben. Wir verarbeiten dabei Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website, Ihre Nachricht und, wenn Sie von einem Bericht kommen, den Link zu diesem Bericht, um Ihre Anfrage zu beantworten. Die Antwort kommt per E-Mail. Auch das Formular ist durch die Sicherheitsaufgabe geschützt.
 
-Über eine neue Anfrage benachrichtigt uns ein Bot des Messengers Telegram. Die Nachricht enthält nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit. Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website und Ihre Nachricht erhält Telegram nicht: Die Anfrage selbst lesen wir nur aus unserer Datenbank bei Cloudflare.
+Über eine neue Anfrage benachrichtigt uns ein Bot des Messengers Telegram. Die Benachrichtigung enthält nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit. Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website und Ihre Nachricht erhält Telegram nicht: Die Anfrage selbst lesen wir nur aus unserer Datenbank bei Cloudflare.
 
 Die Anfrage speichern wir in unserer Datenbank bei Cloudflare und löschen sie dort nach 30 Tagen automatisch, spätestens am 31. Tag. Für den E-Mail-Verlauf mit Ihnen gilt der Abschnitt „E-Mails an uns“.
 
@@ -1393,7 +1393,7 @@ Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns
 - Eintrag im Speicher Ihres Browsers: bis die Prüfung endet, spätestens bis Sie den Tab schließen.
 - E-Mails an uns: solange es für Ihr Anliegen nötig ist oder gesetzliche Aufbewahrungspflichten es verlangen.
 
-Gelöschte Daten kann Cloudflare noch bis zu 7 Tage lang aus der Sicherung der Datenbank wiederherstellen (Time Travel). Wir nutzen das nur, um die Datenbank nach einem Fehler wiederherzustellen.
+Gelöschte Daten kann Cloudflare noch bis zu sieben Tage lang aus der Sicherung der Datenbank wiederherstellen (Time Travel). Wir nutzen das nur, um die Datenbank nach einem Fehler wiederherzustellen.
 
 ##### Keine automatisierten Entscheidungen
 
@@ -1446,15 +1446,15 @@ Eine Prüfung durch Fachleute für Barrierefreiheit und ein Test mit Menschen, d
 
 ##### Bekannte Einschränkungen
 
-- Berichte zeigen Texte der geprüften Website wörtlich, etwa Zitate aus ihrem Impressum und Auszüge aus ihrem Quelltext. Die Sprache dieser Texte ist nicht eigens ausgezeichnet, und wie verständlich sie sind, liegt nicht bei uns.
-- Ohne JavaScript lässt sich keine Prüfung starten, weil Ihr Browser vor dem Start eine Sicherheitsaufgabe löst. Die Startseite und der Prüfbildschirm sagen das in einem Hinweis.
-- Die Sicherheitsaufgabe braucht auf langsamen Geräten einen Moment. Währenddessen steht „Prüfung wird gestartet.“ unter dem Formular, und Screenreader sagen es an.
-- „Als PDF speichern“ nutzt die Druckfunktion Ihres Browsers. Ob das PDF für Screenreader ausgezeichnet ist, hängt vom Browser ab.
+- Berichte zeigen Texte der geprüften Website wörtlich, etwa Zitate aus ihrem Impressum und Auszüge aus ihrem Quelltext. Die Sprache dieser Texte ist nicht eigens gekennzeichnet, und wie verständlich sie sind, liegt nicht in unserer Hand.
+- Ohne JavaScript lässt sich keine Prüfung starten, weil Ihr Browser vor dem Start eine Sicherheitsaufgabe löst. Die Startseite und die Seite der Prüfung sagen das in einem Hinweis.
+- Die Sicherheitsaufgabe braucht auf langsamen Geräten einen Moment. Währenddessen steht „Prüfung wird gestartet“ unter dem Formular, und Screenreader sagen es an.
+- „Als PDF speichern“ nutzt die Druckfunktion Ihres Browsers. Ob das PDF für Screenreader aufbereitet ist, hängt vom Browser ab.
 - Es gibt keine Texte in Leichter Sprache und keine Videos in Gebärdensprache.
 
 ##### Barrieren melden
 
-Wenn Sie auf eine Barriere stoßen, schreiben Sie uns bitte eine E-Mail an {E-Mail}: welche Seite, was nicht funktioniert und, wenn Sie mögen, welches Hilfsmittel Sie nutzen. Wir antworten per E-Mail und beheben, was wir können.
+Wenn Sie auf eine Barriere stoßen, schreiben Sie uns bitte eine E-Mail an {E-Mail}: auf welcher Seite die Barriere auftritt, was nicht funktioniert und, wenn Sie mögen, welches Hilfsmittel Sie nutzen. Wir antworten per E-Mail und beheben, was wir können.
 
 Letzte Zeile: Stand: November 2026
 
@@ -1507,7 +1507,7 @@ The texts live in `web/lib/info-texts.ts`; a unit test (`web/test/info-pages.tes
 
 Wir prüfen zwei Seiten: Ihre Startseite und Ihr Impressum. Das Impressum öffnen wir nur, wenn Ihre Startseite darauf verlinkt. Andere Seiten Ihrer Website, etwa Unterseiten, Ihren Shop oder Ihre Datenschutzerklärung, öffnen wir nicht.
 
-Unser Browser ist ein Chromium und läuft in einem Rechenzentrum von Cloudflare. Er ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin, ein Fenster von 1440 × 900 Pixeln. Ihrer Seite gegenüber tritt er als Chrome unter Windows auf. Cookies von früheren Besuchen bringt er nicht mit.
+Unser Browser ist ein Chromium und läuft in einem Rechenzentrum von Cloudflare. Er ist eingestellt wie bei einem Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin, ein Fenster von 1440 × 900 Pixeln. Ihrer Seite gegenüber tritt er als Chrome unter Windows auf. Cookies von früheren Besuchen bringt er nicht mit.
 
 ##### Ohne Klick und ohne Einwilligung
 
@@ -1524,7 +1524,7 @@ Im Impressum lesen wir nur Text und Links. Fremde Dienste und Barrierefreiheit p
 ##### Was wir messen
 
 - Fremde Dienste: Jede Anfrage Ihrer Startseite an einen Server, der nicht zur Domain Ihrer Website gehört, ordnen wir einem Dienst zu. Unsere Liste kennt derzeit 97 Dienste.
-- Pflichtangaben: ob Ihre Startseite auf Impressum und Datenschutzerklärung verlinkt; im Impressum Anschrift, E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr; ob Ihre Startseite oder Ihr Impressum auf eine Erklärung zur Barrierefreiheit verlinkt.
+- Pflichtangaben: ob Ihre Startseite auf Impressum und Datenschutzerklärung verlinkt; im Impressum Anschrift, E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr.; ob Ihre Startseite oder Ihr Impressum auf eine Erklärung zur Barrierefreiheit verlinkt.
 - Barrierefreiheit: die sechs häufigsten Fehler auf Ihrer Startseite, also zu geringer Textkontrast, Bilder ohne Beschreibung, Formularfelder ohne Beschriftung, Links und Schaltflächen ohne Namen und eine fehlende oder ungültige Angabe der Sprache. Dafür nutzen wir sieben Regeln von axe-core 4.14.1.
 - Sicherheit: ob Ihre Startseite verschlüsselt ausgeliefert wird (https://), ob http:// auf https:// weiterleitet und ob die Startseite fünf Sicherheits-Header sendet: Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy und Permissions-Policy.
 - System: ob Ihre Website mit WordPress (auch mit WooCommerce), Shopify, Shopware, Wix oder Jimdo gebaut ist. Das erkennen wir an Merkmalen im Quelltext, in den HTTP-Headern und in den Anfragen. Bei den Anleitungen im Bericht ist dann dieses System ausgewählt.
@@ -1533,8 +1533,8 @@ Im Impressum lesen wir nur Text und Links. Fremde Dienste und Barrierefreiheit p
 
 Jeder Dienst unserer Liste ist eingestuft, und jede Einstufung hat eine Quelle: ein Gerichtsurteil, eine Orientierungshilfe der Datenschutzbehörden, den Gesetzestext oder die Dokumentation des Anbieters. Wo keine Quelle einen Dienst eindeutig einordnet, gilt er als Graubereich.
 
-- Google Fonts von Servern von Google: Dazu gibt es ein Urteil (Landgericht München I, 20.01.2022, 3 O 17493/20).
-- Einwilligung nötig: zum Beispiel Google Analytics, der Google Tag Manager, Werbedienste, Pixel sozialer Netzwerke und Aufzeichnungen von Besuchen wie Hotjar.
+- Google Fonts von Google-Servern: Dazu gibt es ein Urteil (Landgericht München I, 20.01.2022, 3 O 17493/20).
+- Einwilligung nötig: zum Beispiel Google Analytics, der Google Tag Manager, Werbedienste, Pixel sozialer Netzwerke und Dienste zur Aufzeichnung von Besuchen wie Hotjar.
 - Meist Einwilligung nötig: Karten, eingebettete Videos, Beiträge aus sozialen Netzwerken und die meisten Chat-Fenster.
 - Graubereich: etwa öffentliche Server für Programmdateien wie jsDelivr, unpkg oder cdnjs, Captchas, Zahlungsdienste, Bewertungs-Widgets und Statistikdienste wie Matomo Cloud. Das ist ein Hinweis, kein Fund mit Risiko.
 - Nicht markiert: Ihre eigenen Server und Ihr Einwilligungstool.
@@ -1543,7 +1543,7 @@ Einen Server, den unsere Liste nicht kennt, nennt der Bericht als unbekannten Di
 
 ##### Wenn wir unsicher sind
 
-Was die Prüfung nicht sicher feststellen kann, nennt der Bericht „bitte manuell prüfen“ und nie einen Fehler, meist in der Liste „Bitte selbst prüfen“. Das gilt etwa für eine E-Mail-Adresse, die als Bild im Impressum steht, oder für Text auf einem Foto, dessen Kontrast sich nicht messen lässt. Ein unsicherer Punkt mit Risiko, etwa ein Link zum Impressum, den wir nicht finden, steht weiter oben als eigene Karte.
+Was die Prüfung nicht sicher feststellen kann, kennzeichnet der Bericht mit „bitte manuell prüfen“ und nie als Fehler, meist in der Liste „Bitte selbst prüfen“. Das gilt etwa für eine E-Mail-Adresse, die als Bild im Impressum steht, oder für Text auf einem Foto, dessen Kontrast sich nicht messen lässt. Ein unsicherer Punkt mit Risiko, etwa ein Link zum Impressum, den wir nicht finden, steht weiter oben als eigene Karte.
 
 Der Bericht beschreibt technische Fakten und das allgemeine Risiko. Wir sagen Ihnen auch, wenn ein Gesetz für Sie nicht gilt, etwa im BFSG-Check. Der Bericht ist keine Rechtsberatung und kein vollständiges Audit.
 
@@ -1556,15 +1556,15 @@ Der Bericht beschreibt technische Fakten und das allgemeine Risiko. Wir sagen Ih
 - Inhalte, die erst ein Klick zeigt, etwa in Menüs, Reitern oder aufklappbaren Bereichen.
 - Ob Ihr Einwilligungsbanner eine Ablehnung richtig umsetzt. Dafür müssten wir klicken.
 - Eingebettete Bereiche (iframes), auch Ihre eigenen, bei der Barrierefreiheit: Diese Prüfung gilt nur für die Startseite selbst.
-- Alles, was ein vollständiges Audit der Barrierefreiheit ausmacht, etwa die Bedienung mit der Tastatur, die Arbeit mit einem Screenreader und verständliche Texte. Sechs Fehlerarten sind nur ein Ausschnitt.
+- Alles, was ein vollständiges Audit der Barrierefreiheit ausmacht, etwa die Bedienung mit der Tastatur, die Arbeit mit einem Screenreader und verständliche Texte. Sechs Fehlertypen sind nur ein Ausschnitt.
 
 Manche Websites lassen automatische Besuche nicht durch. Dann sagt der Bericht das und zeigt keine Funde.
 
 ##### Aus welchem Land wir prüfen
 
-Das Programm, das unsere Prüfungen steuert, läuft bei Cloudflare in der EU. In welchem Rechenzentrum der Browser startet, entscheidet Cloudflare bei jedem Start des Browsers; Prüfungen kurz nacheinander können sich einen Browser teilen. Bei unseren Messungen lag er in verschiedenen Ländern der EU, etwa in den Niederlanden, in Italien, in Österreich und in Schweden, nicht in Deutschland. Der Bericht nennt das Land unter „Aufgerufen aus“.
+Das Programm, das unsere Prüfungen steuert, läuft bei Cloudflare in der EU. In welchem Rechenzentrum der Browser startet, entscheidet Cloudflare bei jedem Start des Browsers; Prüfungen kurz nacheinander können sich einen Browser teilen. Bei unseren Messungen lief er in verschiedenen Ländern der EU, etwa in den Niederlanden, in Italien, in Österreich und in Schweden, nicht in Deutschland. Der Bericht nennt das Land unter „Aufgerufen aus“.
 
-Ihre Seite sieht also einen Besucher aus diesem Land, auch wenn Sprache und Zeitzone deutsch eingestellt sind. Manche Dienste verhalten sich je nach Land anders: Auf einer Website sendete ein Analysedienst bei unseren Prüfungen aus Italien meist Anfragen für Werbefunktionen, bei Besuchen von einem Rechner in Deutschland nicht. Ein Besucher aus Deutschland kann deshalb andere Anfragen auslösen als unser Browser.
+Ihre Seite sieht also einen Besucher aus diesem Land, auch wenn Sprache und Zeitzone deutsch eingestellt sind. Manche Dienste verhalten sich je nach Land anders: Auf einer Website sendete ein Statistikdienst bei unseren Prüfungen aus Italien meist Anfragen für Werbefunktionen, bei Besuchen von einem Rechner in Deutschland nicht. Ein Besucher aus Deutschland kann deshalb andere Anfragen auslösen als unser Browser.
 
 ##### Schnellprüfung ohne Browser
 
@@ -1682,7 +1682,7 @@ The texts live in `web/lib/lead-texts.ts` (and the line of the printed report in
 - Name not accepted: Der Name enthält Zeichen, die wir nicht annehmen können.
 - E-mail empty: Bitte geben Sie Ihre E-Mail-Adresse an, denn die Antwort kommt per E-Mail.
 - E-mail too long: Die E-Mail-Adresse ist zu lang (höchstens 254 Zeichen).
-- E-mail not of its form: Bitte prüfen Sie Ihre E-Mail-Adresse, zum Beispiel name@ihre-website.de.
+- E-mail not of its form: Bitte prüfen Sie Ihre E-Mail-Adresse. Beispiel: name@ihre-website.de.
 - Website too long: Die Adresse der Website ist zu lang (höchstens 300 Zeichen).
 - Website not accepted: Die Adresse der Website enthält Zeichen, die wir nicht annehmen können.
 - Message empty: Bitte schreiben Sie uns, wobei wir helfen sollen.
@@ -1706,7 +1706,7 @@ The texts live in `web/lib/lead-texts.ts` (and the line of the printed report in
 
 #### Datenschutzerklärung, "Anfragen über das Formular" (in place of the placeholder of C4)
 
-Über eine neue Anfrage benachrichtigt uns ein Bot des Messengers Telegram. Die Nachricht enthält nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit. Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website und Ihre Nachricht erhält Telegram nicht: Die Anfrage selbst lesen wir nur aus unserer Datenbank bei Cloudflare.
+Über eine neue Anfrage benachrichtigt uns ein Bot des Messengers Telegram. Die Benachrichtigung enthält nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit. Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website und Ihre Nachricht erhält Telegram nicht: Die Anfrage selbst lesen wir nur aus unserer Datenbank bei Cloudflare.
 
 #### The notification (not a text of the site; the whole message in Telegram)
 
@@ -1737,7 +1737,7 @@ The four changed places stand in the texts of session C4 above.
 ### The summary of the scan screen and the country of the visit
 
 - "Zu jedem gibt es eine Anleitung für {System}." only when every finding has steps of its own for the detected system (section "Summary under …" above); else "Zu {k} der {n} Funde gibt es eine Anleitung für {System}." or no sentence.
-- Findings that depend on the browser's country (backlog of A5): after the note of a browser outside Germany, "Manche Dienste und Cookie-Banner richten sich nach dem Land des Besuchers. Aus Deutschland aufgerufen kann das Ergebnis abweichen." (Google lets Google signals be switched per region; consent tools can consent by location). The country already stands next to every finding with data sent before consent.
+- Findings that depend on the browser's country (backlog of A5): after the note of a browser outside Germany, "Manche Dienste und Einwilligungsbanner richten sich nach dem Land des Besuchers. Bei einem Aufruf aus Deutschland kann das Ergebnis abweichen." (Google lets Google signals be switched per region; consent tools can consent by location). The country already stands next to every finding with data sent before consent.
 - Jimdo keeps the general text: no step for Jimdo could be verified (help.jimdo.com refuses automated reads, as in the session of the fix texts), so the tab "Jimdo" shows the general steps, and the summary names no instructions for Jimdo.
 - Status: Entwurf
 
@@ -1845,6 +1845,16 @@ No new German sentence. What changed in texts that visitors read:
 - "So prüfen wir" (`/methode`): the number of services in "Unsere Liste kennt derzeit 97 Dienste." is 97 instead of 95 (`METHOD_FACTS.services`, checked by a unit test against the rules data); the sentence is the draft of C6 above.
 - The row "Fremde Dienste vor der Einwilligung" shows "nicht ermittelt" and "bitte manuell prüfen" also for a known service that the Stückliste marks "bitte manuell prüfen" (Fedor's answer 3), the two texts of C10b.
 - The review package (`docs/review-package.md`) has a short block "One separate question before the review" at the start of part 1, in English for the reviewer (Fedor's answer 2); its texts are unchanged.
+
+## Session C11 (03.12.2026): part 1 of the review package proofread by AI
+
+There is no native speaker (Fedor's message of C11). The texts of part 1 of `docs/review-package.md` ("Vor dem Start": the legal pages, the lead form, "So prüfen wir", "Für Agenturen", the 404 page, the states of the scan screen and of the report without design) were proofread by AI in session C11, not by a native speaker. Every one of these texts REMAINS A DRAFT. A review by a person comes after the launch, if a native speaker is found (`docs/backlog.md`).
+
+- How it was read: the agent read all 679 texts of part 1 (450 drafts, 229 final texts of the reference) in their place on the page; a second reader (a helper on another model, who had not seen the agent's corrections) read the three legal pages by the same rules. The rules: spelling, grammar and punctuation by Duden; plain language for owners of small businesses, "Sie" everywhere; the same word for the same thing across the site and as in the final texts of the reference; the usual terms of DSGVO and DDG; none of the forbidden words of the brief; no change of legal meaning, facts, deadlines, names, amounts or links.
+- What changed: 42 corrections in drafts, 23 on the legal pages and 19 in the other texts of part 1. The corrected wording stands in place in the sections above (this file is compared word for word with the sources by the unit tests); the wording before, the kind and the reason of every correction are in `docs/review-c11.md`.
+- What did not change: no final text of the reference; no text of part 2; nothing in `design/`. Proposals that would change a meaning were not applied and are listed with a recommendation in `docs/review-c11.md`, for Fedor.
+- The question at the start of the package (the heading "Soll nach Gesetz und Richtlinie, Ist auf Ihrer Startseite" above the row "Sicherheits-Header · 5 von 5"): the answer is yes, a reader can take every target for a legal duty. Recommendation, not applied: "Soll nach Gesetz und Empfehlung, Ist auf Ihrer Startseite". The reasoning is in `docs/review-c11.md`; the decision is Fedor's ("Note for Fedor" at the end of this file).
+- Status of every text of part 1: Entwurf, proofread by AI (C11), not reviewed by a native speaker.
 
 ## Sources
 

@@ -66,7 +66,7 @@ const METHOD_SECTIONS: LegalSection[] = [
       },
       {
         p: [
-          `Unser Browser ist ein Chromium und läuft in einem Rechenzentrum von Cloudflare. Er ist eingestellt wie ein Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin, ein Fenster von ${F.viewport} Pixeln. Ihrer Seite gegenüber tritt er als Chrome unter Windows auf. Cookies von früheren Besuchen bringt er nicht mit.`,
+          `Unser Browser ist ein Chromium und läuft in einem Rechenzentrum von Cloudflare. Er ist eingestellt wie bei einem Besucher aus Deutschland: deutsche Sprache, Zeitzone Berlin, ein Fenster von ${F.viewport} Pixeln. Ihrer Seite gegenüber tritt er als Chrome unter Windows auf. Cookies von früheren Besuchen bringt er nicht mit.`,
         ],
       },
     ],
@@ -107,7 +107,7 @@ const METHOD_SECTIONS: LegalSection[] = [
             `Fremde Dienste: Jede Anfrage Ihrer Startseite an einen Server, der nicht zur Domain Ihrer Website gehört, ordnen wir einem Dienst zu. Unsere Liste kennt derzeit ${F.services} Dienste.`,
           ],
           [
-            'Pflichtangaben: ob Ihre Startseite auf Impressum und Datenschutzerklärung verlinkt; im Impressum Anschrift, E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr; ob Ihre Startseite oder Ihr Impressum auf eine Erklärung zur Barrierefreiheit verlinkt.',
+            'Pflichtangaben: ob Ihre Startseite auf Impressum und Datenschutzerklärung verlinkt; im Impressum Anschrift, E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr.; ob Ihre Startseite oder Ihr Impressum auf eine Erklärung zur Barrierefreiheit verlinkt.',
           ],
           [
             `Barrierefreiheit: die sechs häufigsten Fehler auf Ihrer Startseite, also zu geringer Textkontrast, Bilder ohne Beschreibung, Formularfelder ohne Beschriftung, Links und Schaltflächen ohne Namen und eine fehlende oder ungültige Angabe der Sprache. Dafür nutzen wir ${F.axeRules} Regeln von axe-core ${F.axeVersion}.`,
@@ -132,8 +132,8 @@ const METHOD_SECTIONS: LegalSection[] = [
       },
       {
         ul: [
-          ['Google Fonts von Servern von Google: Dazu gibt es ein Urteil (Landgericht München I, 20.01.2022, 3 O 17493/20).'],
-          ['Einwilligung nötig: zum Beispiel Google Analytics, der Google Tag Manager, Werbedienste, Pixel sozialer Netzwerke und Aufzeichnungen von Besuchen wie Hotjar.'],
+          ['Google Fonts von Google-Servern: Dazu gibt es ein Urteil (Landgericht München I, 20.01.2022, 3 O 17493/20).'],
+          ['Einwilligung nötig: zum Beispiel Google Analytics, der Google Tag Manager, Werbedienste, Pixel sozialer Netzwerke und Dienste zur Aufzeichnung von Besuchen wie Hotjar.'],
           ['Meist Einwilligung nötig: Karten, eingebettete Videos, Beiträge aus sozialen Netzwerken und die meisten Chat-Fenster.'],
           [
             'Graubereich: etwa öffentliche Server für Programmdateien wie jsDelivr, unpkg oder cdnjs, Captchas, Zahlungsdienste, Bewertungs-Widgets und Statistikdienste wie Matomo Cloud. Das ist ein Hinweis, kein Fund mit Risiko.',
@@ -149,7 +149,7 @@ const METHOD_SECTIONS: LegalSection[] = [
     blocks: [
       {
         p: [
-          'Was die Prüfung nicht sicher feststellen kann, nennt der Bericht „bitte manuell prüfen“ und nie einen Fehler, meist in der Liste „Bitte selbst prüfen“. Das gilt etwa für eine E-Mail-Adresse, die als Bild im Impressum steht, oder für Text auf einem Foto, dessen Kontrast sich nicht messen lässt. Ein unsicherer Punkt mit Risiko, etwa ein Link zum Impressum, den wir nicht finden, steht weiter oben als eigene Karte.',
+          'Was die Prüfung nicht sicher feststellen kann, kennzeichnet der Bericht mit „bitte manuell prüfen“ und nie als Fehler, meist in der Liste „Bitte selbst prüfen“. Das gilt etwa für eine E-Mail-Adresse, die als Bild im Impressum steht, oder für Text auf einem Foto, dessen Kontrast sich nicht messen lässt. Ein unsicherer Punkt mit Risiko, etwa ein Link zum Impressum, den wir nicht finden, steht weiter oben als eigene Karte.',
         ],
       },
       {
@@ -174,7 +174,7 @@ const METHOD_SECTIONS: LegalSection[] = [
           ['Ob Ihr Einwilligungsbanner eine Ablehnung richtig umsetzt. Dafür müssten wir klicken.'],
           ['Eingebettete Bereiche (iframes), auch Ihre eigenen, bei der Barrierefreiheit: Diese Prüfung gilt nur für die Startseite selbst.'],
           [
-            'Alles, was ein vollständiges Audit der Barrierefreiheit ausmacht, etwa die Bedienung mit der Tastatur, die Arbeit mit einem Screenreader und verständliche Texte. Sechs Fehlerarten sind nur ein Ausschnitt.',
+            'Alles, was ein vollständiges Audit der Barrierefreiheit ausmacht, etwa die Bedienung mit der Tastatur, die Arbeit mit einem Screenreader und verständliche Texte. Sechs Fehlertypen sind nur ein Ausschnitt.',
           ],
         ],
       },
@@ -186,12 +186,12 @@ const METHOD_SECTIONS: LegalSection[] = [
     blocks: [
       {
         p: [
-          'Das Programm, das unsere Prüfungen steuert, läuft bei Cloudflare in der EU. In welchem Rechenzentrum der Browser startet, entscheidet Cloudflare bei jedem Start des Browsers; Prüfungen kurz nacheinander können sich einen Browser teilen. Bei unseren Messungen lag er in verschiedenen Ländern der EU, etwa in den Niederlanden, in Italien, in Österreich und in Schweden, nicht in Deutschland. Der Bericht nennt das Land unter „Aufgerufen aus“.',
+          'Das Programm, das unsere Prüfungen steuert, läuft bei Cloudflare in der EU. In welchem Rechenzentrum der Browser startet, entscheidet Cloudflare bei jedem Start des Browsers; Prüfungen kurz nacheinander können sich einen Browser teilen. Bei unseren Messungen lief er in verschiedenen Ländern der EU, etwa in den Niederlanden, in Italien, in Österreich und in Schweden, nicht in Deutschland. Der Bericht nennt das Land unter „Aufgerufen aus“.',
         ],
       },
       {
         p: [
-          'Ihre Seite sieht also einen Besucher aus diesem Land, auch wenn Sprache und Zeitzone deutsch eingestellt sind. Manche Dienste verhalten sich je nach Land anders: Auf einer Website sendete ein Analysedienst bei unseren Prüfungen aus Italien meist Anfragen für Werbefunktionen, bei Besuchen von einem Rechner in Deutschland nicht. Ein Besucher aus Deutschland kann deshalb andere Anfragen auslösen als unser Browser.',
+          'Ihre Seite sieht also einen Besucher aus diesem Land, auch wenn Sprache und Zeitzone deutsch eingestellt sind. Manche Dienste verhalten sich je nach Land anders: Auf einer Website sendete ein Statistikdienst bei unseren Prüfungen aus Italien meist Anfragen für Werbefunktionen, bei Besuchen von einem Rechner in Deutschland nicht. Ein Besucher aus Deutschland kann deshalb andere Anfragen auslösen als unser Browser.',
         ],
       },
     ],

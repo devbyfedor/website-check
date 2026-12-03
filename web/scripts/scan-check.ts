@@ -516,7 +516,7 @@ interface FormState {
 
 const FORM_STATES: FormState[] = [
   { name: 'empty', value: '', answer: null, message: 'Bitte geben Sie die Adresse Ihrer Website ein, zum Beispiel ihre-website.de.', invalid: true },
-  { name: 'invalid-address', value: 'roesterei muster', answer: json(400, { error: 'invalid-address' }), message: 'Das ist keine Web-Adresse, die wir prüfen können. Bitte geben Sie sie so ein: ihre-website.de.', invalid: true },
+  { name: 'invalid-address', value: 'roesterei muster', answer: json(400, { error: 'invalid-address' }), message: 'Das ist keine Webadresse, die wir prüfen können. Bitte geben Sie sie so ein: ihre-website.de.', invalid: true },
   { name: 'address-not-found', value: 'roesterei-muster.dee', answer: json(400, { error: 'address-not-found' }), message: 'Zu dieser Adresse finden wir keinen Server. Bitte prüfen Sie die Schreibweise.', invalid: true },
   { name: 'address-not-allowed port', value: 'roesterei-muster.de:8080', answer: json(400, { error: 'address-not-allowed', reason: 'port' }), message: 'Wir prüfen nur Websites auf den üblichen Ports. Bitte geben Sie die Adresse ohne Portnummer ein.', invalid: true },
   { name: 'rate-limited hour', value: 'roesterei-muster.de', answer: json(429, { error: 'rate-limited', limit: 'hour', retryAfterSeconds: 1260 }, { 'retry-after': '1260' }), retryAfter: 1260, message: 'Sie haben in dieser Stunde so viele Prüfungen gestartet, wie wir einem Besucher erlauben. Die nächste ist {wann} möglich.', invalid: false },
