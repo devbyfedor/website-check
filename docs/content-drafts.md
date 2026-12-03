@@ -1097,10 +1097,10 @@ Fedor's decision: the manual checks and the hints get texts of their own in the 
 - `legal-impressum-no-link-empty-page`: Impressum-Link nicht gefunden. Die Seite zeigte bei unserem Besuch fast keinen Inhalt. Öffnen Sie Ihre Startseite in einem Browser und prüfen Sie, ob der Link „Impressum“ ohne weiteren Klick sichtbar ist.
 - `legal-impressum-no-link-links-cut`: Impressum-Link nicht gefunden. Wir haben nicht alle Links Ihrer Startseite gelesen. Ist der Link „Impressum“ ohne weiteren Klick sichtbar?
 - `legal-impressum-no-link-quick`: Impressum-Link im HTML-Quelltext nicht gefunden. Die Schnellprüfung sieht keine Links, die erst ein Skript im Browser aufbaut. Öffnen Sie Ihre Startseite in einem Browser und sehen Sie nach, ob der Link „Impressum“ ohne weiteren Klick sichtbar ist.
-- `legal-impressum-same-page`: Impressum auf der Startseite. Stehen im Abschnitt mit dem Impressum Ihre Anschrift, eine E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr?
-- `legal-impressum-pdf`: Impressum als PDF-Datei. Den Inhalt der Datei lesen wir nicht. Stehen darin Ihre Anschrift, eine E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr?
+- `legal-impressum-same-page`: Impressum auf der Startseite. Stehen im Abschnitt mit dem Impressum Ihre Anschrift, eine E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr.?
+- `legal-impressum-pdf`: Impressum als PDF-Datei. Den Inhalt der Datei lesen wir nicht. Stehen darin Ihre Anschrift, eine E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr.?
 - `legal-impressum-failed`: Impressum nicht lesbar. Öffnen Sie den Link „Impressum“ auf Ihrer Startseite und sehen Sie nach, ob er zu Ihrem Impressum führt.
-- `legal-field-not-found`: one field „{Angabe} im Impressum nicht gefunden“, several „Im Impressum nicht gefunden: {Angaben}“ (Anschrift, E-Mail-Adresse, Handelsregister, USt-IdNr). Text: Steht die Angabe als Text im Impressum? Sie kann zum Beispiel als Bild eingebunden oder ungewöhnlich geschrieben sein. Handelsregister und USt-IdNr gehören nur dann dorthin, wenn es sie für Ihr Unternehmen gibt. (Several: „Stehen diese Angaben … Sie können …“.)
+- `legal-field-not-found`: one field „{Angabe} im Impressum nicht gefunden“, several „Im Impressum nicht gefunden: {Angaben}“ (Anschrift, E-Mail-Adresse, Handelsregister, USt-IdNr.). Text: Steht die Angabe als Text im Impressum? Sie kann zum Beispiel als Bild eingebunden oder ungewöhnlich geschrieben sein. Handelsregister und USt-IdNr. gehören nur dann dorthin, wenn es sie für Ihr Unternehmen gibt. (Several: „Stehen diese Angaben … Sie können …“.)
 - `legal-datenschutz-no-link`: Link zur Datenschutzerklärung nicht gefunden. Ist ein Link „Datenschutz“ oder „Datenschutzerklärung“ ohne weiteren Klick sichtbar, etwa in der Fußzeile? Unsere Prüfung öffnet keine Menüs.
 - `legal-datenschutz-uncertain`: Link zum Datenschutz: Ziel unklar. Öffnen Sie den Link „Datenschutz“ auf Ihrer Startseite. Steht dort die Datenschutzerklärung Ihrer Website, ist nichts zu tun; wenn nicht, verlinken Sie sie gut sichtbar, zum Beispiel in der Fußzeile.
 - `legal-accessibility-statement-uncertain`: Link zur Barrierefreiheit gefunden. Öffnen Sie den Link und prüfen Sie, ob dort die Erklärung zur Barrierefreiheit steht und nicht etwa eine Leistungsseite.
@@ -1576,7 +1576,7 @@ Hat unser Browser dieselbe Adresse in den letzten 24 Stunden geprüft, zeigen wi
 
 Ihren Bericht kann jeder lesen, der seinen Link kennt. Suchmaschinen bitten wir, ihn nicht aufzunehmen. Nach 30 Tagen löschen wir ihn. Mehr dazu steht in der [Datenschutzerklärung](/datenschutz).
 
-Last line: Stand: November 2026
+Last line: Stand: Dezember 2026 (since 03.12.2026, Fedor, end of session C11; before: Stand: November 2026)
 
 #### Page /agenturen
 
@@ -1877,6 +1877,12 @@ The corrected wording stands in place in section "Session C4" above (compared wo
 - Entry 42 ("Angaben aus geprüften Websites"). Was: "… von Selbstständigen und kleinen Unternehmen." Now: "… von Selbstständigen und von Personen, die im Impressum kleiner Unternehmen genannt sind." (A company is no data subject.)
 - Entry 70 ("Empfänger"). Was: "Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter." Now: "Cloudflare verarbeitet die Daten des Dienstes in unserem Auftrag; E-Mails an uns verarbeitet unser E-Mail-Anbieter." The e-mail provider is not called a processor on our behalf. No other place of the three legal pages calls it one ("Das Wichtigste in Kürze": "E-Mails an uns bei unserem E-Mail-Anbieter"; "E-Mails an uns": "Unsere E-Mails liegen bei unserem E-Mail-Anbieter").
 - Status: Entwurf (decided by Fedor, proofread by AI).
+
+### Two small changes (Fedor, end of C11)
+
+- "So prüfen wir": the last line reads "Stand: Dezember 2026" (`METHOD_UPDATED`, `web/lib/info-texts.ts`); the page changed on 03.12.2026 (C10c, C11). "Für Agenturen" keeps "Stand: November 2026".
+- "USt-IdNr." with the full stop of the abbreviation also in the five texts of part 2 that wrote "USt-IdNr" (`web/lib/report-checks-texts.ts`: the name of the field and the texts of `legal-impressum-same-page`, `legal-impressum-pdf` and `legal-field-not-found`, one and several), as part 1 since C11. At the end of a question the full stop of the abbreviation stays before the question mark ("… Handelsregister und USt-IdNr.?"). The section "The list of manual checks and hints" above holds the new wording. The older drafts of the same text ids (section "Session texts-fix" above: "Fix: Bitte manuell prüfen: …") are not shown on the site and were not changed.
+- Status: Entwurf.
 
 ## Sources
 

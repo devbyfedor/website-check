@@ -25,6 +25,9 @@ export interface InfoPage extends TextPage {
 }
 
 const UPDATED = 'Stand: November 2026';
+// Session C11 (Fedor, 03.12.2026): "So prüfen wir" changed on 03.12.2026 (the number of services in C10c, eight wordings
+// in C11), so its date is December; "Für Agenturen" keeps November.
+const METHOD_UPDATED = 'Stand: Dezember 2026';
 
 /** The box under the text of every page of this session: the button of bfsg.html, the duration of start.html. */
 export const CHECK_BOX: CheckBoxTexts = {
@@ -234,7 +237,7 @@ export const METHODE: InfoPage = {
   heading: 'So prüfen wir',
   lead: 'Ein echter Browser besucht Ihre Startseite und Ihr Impressum wie jemand, der zum ersten Mal auf Ihre Seite kommt. Er klickt nichts an. Was dabei geschieht, halten wir fest und werten es aus.',
   sections: METHOD_SECTIONS,
-  updated: UPDATED,
+  updated: METHOD_UPDATED,
   check: CHECK_BOX,
 };
 
