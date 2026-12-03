@@ -438,6 +438,56 @@ describe('the help block', () => {
     r.priorities = [];
     expect(helpView(r)).toEqual({ heading: 'Sie möchten Ihre Website genauer prüfen lassen?', text: 'Unsere automatische Prüfung sieht nur die Startseite und das Impressum. Ich sehe mir Ihre Website gern genauer an. Antwort per E-Mail.' });
   });
+
+  // Session P1 (Fedor, 03.12.2026): the missing redirect from http:// to https:// is "Weiterleitung auf HTTPS
+  // einrichten" when the site has HTTPS; without HTTPS both findings stay "HTTPS einrichten", once, as before.
+  const securityFinding = (id: string, kind: Finding['kind'], textId: TextId, risk: Finding['risk']): Finding => ({
+    id,
+    area: 'security',
+    kind,
+    risk,
+    textId,
+    params: {},
+    field: null,
+    serviceKey: null,
+    beforeConsent: false,
+    evidence: [],
+    fixTextId: null,
+  });
+  const redirect = securityFinding('security:http-redirect', 'finding', 'security-http-no-redirect', 'medium');
+  const noHttps = securityFinding('security:https', 'finding', 'security-https-missing', 'high');
+  const a11y = EXAMPLE.priorities.filter((id) => id.startsWith('a11y'));
+
+  it('with HTTPS, a missing redirect is "Weiterleitung auf HTTPS einrichten"', () => {
+    const r = clone();
+    r.security = { ...r.security!, https: 'pass', httpRedirect: 'fail' };
+    r.findings.push(redirect);
+    r.priorities = [redirect.id];
+    expect(helpView(r).text).toBe('Ich behebe die Funde für Sie: Weiterleitung auf HTTPS einrichten. Antwort per E-Mail.');
+    r.priorities = [...a11y, redirect.id];
+    expect(helpView(r).text).toBe('Ich behebe die Funde für Sie: Barrieren entfernen, Weiterleitung auf HTTPS einrichten. Antwort per E-Mail.');
+  });
+
+  it('when HTTPS is to be checked by hand, a missing redirect names the redirect too', () => {
+    const r = clone();
+    r.security = { ...r.security!, https: 'manual', httpRedirect: 'fail' };
+    r.findings.push(securityFinding('security:https', 'manual', 'security-https-manual', null), redirect);
+    r.priorities = [redirect.id];
+    expect(helpView(r).text).toBe('Ich behebe die Funde für Sie: Weiterleitung auf HTTPS einrichten. Antwort per E-Mail.');
+  });
+
+  it('without HTTPS, both findings are "HTTPS einrichten", once, as before', () => {
+    const r = clone();
+    r.security = { ...r.security!, https: 'fail', httpRedirect: 'fail' };
+    r.findings.push(noHttps, redirect);
+    r.priorities = [noHttps.id, redirect.id];
+    expect(helpView(r).text).toBe('Ich behebe die Funde für Sie: HTTPS einrichten. Antwort per E-Mail.');
+    // The finding without HTTPS outside "Drei Dinge": the redirect still is part of setting HTTPS up.
+    r.priorities = [...a11y, redirect.id];
+    expect(helpView(r).text).toBe('Ich behebe die Funde für Sie: Barrieren entfernen, HTTPS einrichten. Antwort per E-Mail.');
+    r.priorities = [noHttps.id];
+    expect(helpView(r).text).toBe('Ich behebe die Funde für Sie: HTTPS einrichten. Antwort per E-Mail.');
+  });
 });
 
 describe('the country next to a finding about data sent before consent', () => {

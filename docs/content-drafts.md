@@ -1884,6 +1884,15 @@ The corrected wording stands in place in section "Session C4" above (compared wo
 - "USt-IdNr." with the full stop of the abbreviation also in the five texts of part 2 that wrote "USt-IdNr" (`web/lib/report-checks-texts.ts`: the name of the field and the texts of `legal-impressum-same-page`, `legal-impressum-pdf` and `legal-field-not-found`, one and several), as part 1 since C11. At the end of a question the full stop of the abbreviation stays before the question mark ("… Handelsregister und USt-IdNr.?"). The section "The list of manual checks and hints" above holds the new wording. The older drafts of the same text ids (section "Session texts-fix" above: "Fix: Bitte manuell prüfen: …") are not shown on the site and were not changed.
 - Status: Entwurf.
 
+## Session P1 (03.12.2026): the help block with a missing redirect
+
+Fedor's message of session P1, after his check of the live site from a phone. **A draft**, not reviewed by a native speaker.
+
+- The help block of the report ("Ich behebe die Funde für Sie: {Aufgaben}. Antwort per E-Mail.", section "Session B4 part 2" above) names the finding "Keine Weiterleitung von http:// auf https://" (`security-http-no-redirect`) now with its own task: "Weiterleitung auf HTTPS einrichten" (`HELP_TASKS.redirect`, `web/lib/report-detail-texts.ts`). Before it was "HTTPS einrichten", which a visitor whose site has HTTPS reads as wrong. Example: "Ich behebe die Funde für Sie: Weiterleitung auf HTTPS einrichten, Sicherheits-Header setzen. Antwort per E-Mail."
+- When the report finds the site without HTTPS (`security-https-missing`), both findings stay "HTTPS einrichten", once, as before: setting HTTPS up includes the redirect (its fix text ends with "Leiten Sie danach alle Aufrufe von http:// dauerhaft auf https:// weiter."). When HTTPS is "bitte manuell prüfen", the missing redirect is "Weiterleitung auf HTTPS einrichten", because the line names only what the finding says.
+- The line stands on no page that `npm run visual` compares with the reference (the example report names Google Fonts, Google Analytics and the contrast), so no decided text in the reference.
+- Status: Entwurf.
+
 ## Sources
 
 - W3C, Web Content Accessibility Guidelines (WCAG) 2.2: https://www.w3.org/TR/WCAG22/
