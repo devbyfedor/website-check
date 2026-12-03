@@ -317,6 +317,19 @@ const quote = (text: string): string => `«${text.replace(/\|/g, '\\|')}»`;
 /** Session C8: how the status of an entry is written. A final text of the design reference needs no review. */
 export const STATUS_LABELS = { reference: 'reference: final, no review needed', draft: 'draft: please review' } as const;
 
+/**
+ * Session C10c (Fedor's answer 2 of 03.12.2026): one separate question to the reviewer, in a short block at the start
+ * of part 1, about a line that the package marks as final text of the reference, so that the owner can send the file as
+ * it is. The block quotes the line and names its entry; it changes no text of the package. The package is not written
+ * when the line is no longer one of its entries.
+ */
+export const SEPARATE_QUESTION = {
+  title: 'One separate question before the review',
+  text: 'Soll nach Gesetz und Richtlinie, Ist auf Ihrer Startseite',
+  body: (entry: number): string =>
+    `Entry ${entry}, "Soll nach Gesetz und Richtlinie, Ist auf Ihrer Startseite", stands next to the heading "Prüfmaße" of every report, above the table of measures with a target ("Soll") and the value found on the site ("Ist"). It is final copy of the design reference, so the list marks it as needing no review; we ask about this one line anyway. "Richtlinie" is meant as recommendations and technical guidelines (the table also holds "Sicherheits-Header 5 von 5", which no law requires), not as an EU directive. **Question:** does the line say that to a German reader, or does it suggest that every target in the table is a legal duty? If the latter, which wording would you propose?`,
+} as const;
+
 /** The number of texts of each part, with the final texts of the reference among them (they need no review). */
 export interface PartCount {
   part: PartNumber;
@@ -371,9 +384,14 @@ export function buildPackage(): { text: string; parts: PartCount[] } {
     'Please mark corrections next to the number of the entry. Wording rules of the product: no text accuses the owner of a site of breaking the law, none promises legal safety or compliance, none warns of fines or warning letters; when something is unsure, the text says "bitte manuell prüfen", never "fehlt".',
     '',
   ];
+  // The numbers of the entries in the order they are written, for the separate question (session C10c).
+  const ordered = PARTS.flatMap((p) => GROUPS.filter((g) => g.part === p.part).flatMap((g) => merged.filter((m) => m.entry.group === g.key)));
+  const questionEntry = ordered.findIndex((m) => m.entry.text === SEPARATE_QUESTION.text) + 1;
+  if (questionEntry === 0) throw new Error(`The line of the separate question is not an entry of the package: ${SEPARATE_QUESTION.text}`);
   let number = 0;
   for (const [i, p] of PARTS.entries()) {
     out.push(`## ${p.title}`, '', `${p.note} (${partLine(parts[i]!)})`, '');
+    if (p.part === 1) out.push(`### ${SEPARATE_QUESTION.title}`, '', SEPARATE_QUESTION.body(questionEntry), '');
     for (const g of GROUPS.filter((x) => x.part === p.part)) {
       const items = merged.filter((m) => m.entry.group === g.key);
       if (items.length === 0) continue;
