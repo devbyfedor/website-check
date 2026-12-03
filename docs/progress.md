@@ -2074,7 +2074,7 @@ Session C10c, outside the list of the brief of stage C (Fedor's message), on 03.
 
 ## C11: part 1 of the review package proofread by AI, the second read of the sources of C10c (03.12.2026)
 
-Session C11 of the brief of stage C, with one replacement by Fedor's message: there is no native speaker, so the agent proofread part 1 of `docs/review-package.md` itself. On 03.12.2026 from 04:18 to about 05:40 (about 1 hour 20 minutes). Branch `c11-review`, **not merged into `main`**: Fedor looks first, the working copy stays on the branch. Nothing deployed, nothing pushed, no Cloudflare, no listed site opened. Two helpers (Sonnet, read only), both before the final run: one read the Shopify and Jimdo sources again, one read the legal pages as a second reader without seeing the agent's corrections. No helper and no other job during the final run.
+Session C11 of the brief of stage C, with one replacement by Fedor's message: there is no native speaker, so the agent proofread part 1 of `docs/review-package.md` itself. On 03.12.2026 from 04:18 to about 05:35 (about 1 hour 15 minutes). Branch `c11-review`, **not merged into `main`**: Fedor looks first, the working copy stays on the branch. Nothing deployed, nothing pushed, no Cloudflare, no listed site opened. Two helpers (Sonnet, read only), both before the final run: one read the Shopify and Jimdo sources again, one read the legal pages as a second reader without seeing the agent's corrections. No helper and no other job during the final run.
 
 ### Fedor's message of C11
 
