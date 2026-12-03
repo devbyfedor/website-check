@@ -177,7 +177,7 @@ const text = (html: string): string =>
 describe('the page', () => {
   const page = (state: BfsgState = BFSG_START): string => renderToStaticMarkup(<BfsgScreen initial={state} />);
 
-  it('has every text of the reference in its order, with the three decided texts of C7', () => {
+  it('has every text of the reference in its order, with the decided texts of C7 and C11', () => {
     let decided = reference;
     for (const t of BFSG_DECIDED_TEXTS) {
       // Each text of the reference stands once in its markup, and the page shows the decided text instead.

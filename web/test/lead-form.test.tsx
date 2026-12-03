@@ -25,7 +25,7 @@ const ZONE = 'Europe/Berlin';
 describe('the messages of the lead form', () => {
   it('names every field with a problem, in the order of the form, and marks those fields', () => {
     const refusal = { kind: 'fields' as const, problems: [{ field: 'message' as const, problem: 'empty' as const }, { field: 'name' as const, problem: 'empty' as const }, { field: 'email' as const, problem: 'invalid' as const }] };
-    expect(leadMessage({ refusal, at: AT }, ZONE)).toBe('Bitte geben Sie Ihren Namen an. Bitte prüfen Sie Ihre E-Mail-Adresse, zum Beispiel name@ihre-website.de. Bitte schreiben Sie uns, wobei wir helfen sollen.');
+    expect(leadMessage({ refusal, at: AT }, ZONE)).toBe('Bitte geben Sie Ihren Namen an. Bitte prüfen Sie Ihre E-Mail-Adresse. Beispiel: name@ihre-website.de. Bitte schreiben Sie uns, wobei wir helfen sollen.');
     expect(invalidFields(refusal)).toEqual(['name', 'email', 'message']);
   });
 

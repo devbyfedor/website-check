@@ -1,9 +1,10 @@
 import type { OwnerField } from './owner-check';
 
 // Session C4: the texts of the three legal pages of our own site (Impressum, Datenschutzerklärung, Erklärung zur
-// Barrierefreiheit). Every text here is a DRAFT (docs/content-drafts.md, "Session C4"), not legal advice; the native
-// speaker and Fedor review it before the launch. What the Datenschutzerklärung says is taken from the code and the docs
-// (the sources of each statement are listed in docs/content-drafts.md).
+// Barrierefreiheit). Every text here is a DRAFT (docs/content-drafts.md, "Session C4"), not legal advice. Session C11
+// (03.12.2026): reviewed by AI, not by a native speaker (docs/review-c11.md); the texts stay drafts. What the
+// Datenschutzerklärung says is taken from the code and the docs (the sources of each statement are listed in
+// docs/content-drafts.md).
 //
 // The owner's values come from web/content/owner.json (`{ owner: … }`); a line, paragraph or list item that names an
 // optional field left empty (phone, USt-IdNr.) is left out, and a section without anything left is left out. A
@@ -94,7 +95,7 @@ export const DATENSCHUTZ: LegalPage = {
       blocks: [
         { p: ['Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website ist:'] },
         { lines: [[{ owner: 'name' }], [{ owner: 'street' }], [{ owner: 'postalCode' }, ' ', { owner: 'city' }], ['E-Mail: ', { owner: 'email', as: 'mailto' }]] },
-        { p: ['Für Fragen zum Datenschutz und für Ihre Rechte genügt eine E-Mail an diese Adresse.'] },
+        { p: ['Für Fragen zum Datenschutz und zur Ausübung Ihrer Rechte genügt eine E-Mail an diese Adresse.'] },
       ],
     },
     {
@@ -127,7 +128,7 @@ export const DATENSCHUTZ: LegalPage = {
         },
         {
           p: [
-            'Aus den Daten des Netzverkehrs erstellt Cloudflare außerdem eigene Daten, etwa Statistiken über Aufrufe und Fehler und Bewertungen von IP-Adressen nach ihrem Risiko. Diese darf Cloudflare nach seinen Vertragsbedingungen selbst nutzen, um seine Dienste bereitzustellen, zu pflegen, weiterzuentwickeln und zu verbessern; dafür gelten die Datenschutzbestimmungen von Cloudflare.',
+            'Aus den Daten des Netzverkehrs erstellt Cloudflare außerdem eigene Daten, etwa Statistiken über Aufrufe und Fehler sowie Bewertungen von IP-Adressen nach ihrem Risiko. Diese eigenen Daten darf Cloudflare nach seinen Vertragsbedingungen selbst nutzen, um seine Dienste bereitzustellen, zu pflegen, weiterzuentwickeln und zu verbessern; dafür gelten die Datenschutzbestimmungen von Cloudflare.',
           ],
         },
         { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist eine sichere und schnelle Auslieferung der Website.'] },
@@ -138,12 +139,12 @@ export const DATENSCHUTZ: LegalPage = {
       blocks: [
         {
           p: [
-            'Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie es verlinkt, das Impressum der Website. Er klickt nichts an und stimmt keinem Cookie-Banner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare. Vorher fragt unser Programm den öffentlichen DNS-Dienst von Cloudflare (1.1.1.1) nach den Servern dieser Adresse, um interne Netze als Ziel auszuschließen. Der DNS-Dienst erhält dabei nur den Domainnamen aus der eingegebenen Adresse, nicht Ihre IP-Adresse. Für diesen öffentlichen Dienst gelten die Datenschutzbestimmungen von Cloudflare; nach seinen Angaben speichert Cloudflare dort die IP-Adresse des Absenders nur gekürzt und löscht sie innerhalb von 25 Stunden.',
+            'Wenn Sie eine Adresse eingeben und „Website prüfen“ drücken, verarbeiten wir diese Adresse und starten die Prüfung. Ein Browser bei Cloudflare (Browser Run) öffnet die Startseite und, wenn sie darauf verlinkt, das Impressum der Website. Er klickt nichts an und stimmt in keinem Einwilligungsbanner zu. Die geprüfte Website sieht dabei nicht Ihre IP-Adresse, sondern die des Browsers bei Cloudflare. Vorher fragt unser Programm den öffentlichen DNS-Dienst von Cloudflare (1.1.1.1) nach den Servern dieser Adresse, um interne Netze als Ziel auszuschließen. Der DNS-Dienst erhält dabei nur den Domainnamen aus der eingegebenen Adresse, nicht Ihre IP-Adresse. Für diesen öffentlichen Dienst gelten die Datenschutzbestimmungen von Cloudflare; nach eigenen Angaben speichert Cloudflare dort die IP-Adresse des Absenders nur gekürzt und löscht sie innerhalb von 25 Stunden.',
           ],
         },
         {
           p: [
-            'Die Prüfungen steuert ein Programm bei Cloudflare, das auf Rechenzentren in der EU beschränkt ist (ein Durable Object im Rechtsraum „EU“). Der Browser läuft in Rechenzentren von Cloudflare; bei unseren Messungen lagen sie in verschiedenen Ländern der EU. Das Land kann wechseln; bei einer Prüfung mit Browser nennt der Bericht es. Ist der Browser für den Tag ausgelastet, lädt eine Schnellprüfung ohne Browser nur den Quelltext und die Kopfzeilen dieser Seiten.',
+            'Die Prüfungen steuert ein Programm, das bei Cloudflare läuft und auf Rechenzentren in der EU beschränkt ist (ein Durable Object im Rechtsraum „EU“). Der Browser läuft in Rechenzentren von Cloudflare; bei unseren Messungen lagen sie in verschiedenen Ländern der EU. Das Land kann wechseln; bei einer Prüfung mit Browser nennt es der Bericht. Ist der Browser für den Tag ausgelastet, lädt eine Schnellprüfung ohne Browser nur den Quelltext und die HTTP-Header von Startseite und Impressum.',
           ],
         },
         { p: ['Solange eine Prüfung wartet oder läuft, liegt die Adresse mit dem Schlüssel zum Abbrechen in der Warteschlange dieses Programms. Ist die Prüfung fertig, wird beides dort gelöscht.'] },
@@ -154,7 +155,7 @@ export const DATENSCHUTZ: LegalPage = {
         },
         {
           p: [
-            'Jeder Bericht hat eine zufällige Adresse, die sich nicht erraten lässt. Wer diesen Link hat, kann den Bericht lesen. Wir veröffentlichen Berichte nicht und verlinken sie nirgends, und Suchmaschinen sollen sie nicht aufnehmen. Wer dieselbe Website innerhalb von 24 Stunden noch einmal prüft, bekommt den vorhandenen Bericht einer vollständigen Prüfung und sieht, wann er erstellt wurde; wer die erste Prüfung gestartet hat, wird nirgends festgehalten.',
+            'Jeder Bericht hat einen zufälligen Link, der sich nicht erraten lässt. Wer diesen Link hat, kann den Bericht lesen. Wir veröffentlichen Berichte nicht und verlinken sie nirgends, und Suchmaschinen sollen sie nicht aufnehmen. Wer dieselbe Website innerhalb von 24 Stunden noch einmal prüft, bekommt den vorhandenen Bericht einer vollständigen Prüfung und sieht, wann er erstellt wurde; wer die erste Prüfung gestartet hat, wird nirgends festgehalten.',
           ],
         },
         { p: ['Jeder Bericht wird nach 30 Tagen automatisch gelöscht. Die Löschung läuft einmal am Tag (um 2:30 Uhr UTC), ein Bericht ist also höchstens 31 Tage abrufbar.'] },
@@ -166,7 +167,7 @@ export const DATENSCHUTZ: LegalPage = {
       blocks: [
         {
           p: [
-            'Ein Bericht enthält Angaben, die auf der geprüften Website öffentlich stehen: wörtliche Zitate aus ihrem Impressum (Anschrift, E-Mail-Adresse, Handelsregister und Umsatzsteuer-Identifikationsnummer), die Texte und Adressen der Links zu Impressum, Datenschutzerklärung und Erklärung zur Barrierefreiheit, die Adressen der Dienste, die die Seite lädt, und kurze Auszüge aus ihrem Quelltext. Das können personenbezogene Daten der Menschen hinter der Website sein, etwa Namen, Anschriften und E-Mail-Adressen von Selbstständigen und kleinen Unternehmen.',
+            'Ein Bericht enthält Angaben, die auf der geprüften Website öffentlich stehen: wörtliche Zitate aus ihrem Impressum (Anschrift, E-Mail-Adresse, Handelsregister und Umsatzsteuer-Identifikationsnummer), die Texte und Adressen der Links zu Impressum, Datenschutzerklärung und Erklärung zur Barrierefreiheit, die Adressen der Dienste, die die Seite lädt, und kurze Auszüge aus ihrem Quelltext. Das können personenbezogene Daten der Menschen hinter der Website sein, etwa Namen, Anschriften und E-Mail-Adressen von Selbstständigen und von Personen, die im Impressum kleiner Unternehmen genannt sind.',
           ],
         },
         { p: ['Quelle sind die öffentlich erreichbare Startseite und das Impressum der geprüften Website (Art. 14 Abs. 2 lit. f DSGVO).'] },
@@ -190,7 +191,7 @@ export const DATENSCHUTZ: LegalPage = {
         { p: ['Damit der kostenlose Dienst für alle erreichbar bleibt, begrenzen wir, wie viele Prüfungen ein Besucher je Stunde und je Tag starten und wie viele Anfragen er über das Formular senden kann.'] },
         {
           p: [
-            'Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert (HMAC-SHA-256) mit einem geheimen Schlüssel und einem Zufallswert, den wir jeden Tag um 0 Uhr Weltzeit (UTC) erneuern. In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts und Anfragen der letzten Stunde und ihrer Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.',
+            'Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Hashwert (HMAC-SHA-256) mit einem geheimen Schlüssel und einem Zufallswert, den wir jeden Tag um 0 Uhr Weltzeit (UTC) erneuern. In unserer Datenbank stehen nur dieser Hashwert, der Tag und ein verschlüsselter Zählerstand mit den Zeiten Ihrer Starts und Anfragen in der letzten Stunde und deren Zahl an diesem Tag. Ihre IP-Adresse selbst speichern wir nicht.',
           ],
         },
         {
@@ -200,7 +201,7 @@ export const DATENSCHUTZ: LegalPage = {
         },
         {
           p: [
-            'Außerdem zählt das Programm, das Ihre Aufrufe entgegennimmt, in seinem Arbeitsspeicher die Aufrufe je IP-Adresse (bei IPv6 nach den ersten 56 Bit der Adresse), damit eine Flut von Aufrufen den Dienst nicht lahmlegt. Dieser Zähler wird nicht gespeichert. Eine Minute nach Ihrem letzten Aufruf hat er keine Wirkung mehr und wird beim nächsten Aufruf eines Besuchers verworfen, spätestens wenn Cloudflare das Programm beendet.',
+            'Außerdem zählt das Programm, das Ihre Aufrufe entgegennimmt, in seinem Arbeitsspeicher die Aufrufe je IP-Adresse (bei IPv6 nach den ersten 56 Bit der Adresse), damit eine Flut von Aufrufen den Dienst nicht lahmlegt. Dieser Zähler steht nur im Arbeitsspeicher und wird nicht in der Datenbank gespeichert. Eine Minute nach Ihrem letzten Aufruf hat er keine Wirkung mehr und wird beim nächsten Aufruf eines Besuchers verworfen, spätestens wenn Cloudflare das Programm beendet.',
           ],
         },
         { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz des Dienstes vor Überlastung und Missbrauch.'] },
@@ -211,7 +212,7 @@ export const DATENSCHUTZ: LegalPage = {
       blocks: [
         {
           p: [
-            'Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Sie sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.',
+            'Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Die Kennung sagt nichts über Sie aus und wird gelöscht, wenn nach Ablauf ihrer Gültigkeit (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.',
           ],
         },
         { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz vor automatisierten Massenanfragen.'] },
@@ -222,7 +223,7 @@ export const DATENSCHUTZ: LegalPage = {
       blocks: [
         {
           p: [
-            'Während eine Prüfung läuft, merkt sich der Prüfbildschirm im Speicher Ihres Browsers für diesen Tab (sessionStorage) den Namen der geprüften Website für die Überschrift und einen zufälligen Schlüssel, mit dem Sie die Prüfung abbrechen können. Der Eintrag wird gelöscht, wenn die Prüfung endet, spätestens wenn Sie den Tab schließen. Er dient nur der Prüfung, die Sie gestartet haben (§ 25 Abs. 2 Nr. 2 TDDDG). Andere Daten legen unsere Seiten in Ihrem Browser nicht ab.',
+            'Während eine Prüfung läuft, merkt sich die Seite der Prüfung im Speicher Ihres Browsers für diesen Tab (sessionStorage) den Namen der geprüften Website für die Überschrift und einen zufälligen Schlüssel, mit dem Sie die Prüfung abbrechen können. Der Eintrag wird gelöscht, wenn die Prüfung endet, spätestens wenn Sie den Tab schließen. Er dient nur der Prüfung, die Sie gestartet haben (§ 25 Abs. 2 Nr. 2 TDDDG). Andere Daten legen unsere Seiten in Ihrem Browser nicht ab.',
           ],
         },
       ],
@@ -237,7 +238,7 @@ export const DATENSCHUTZ: LegalPage = {
         },
         { p: ['Unsere E-Mails liegen bei unserem E-Mail-Anbieter: ', { owner: 'emailProvider' }, '.'] },
         { p: ['Wir bewahren sie auf, solange es für Ihr Anliegen nötig ist oder gesetzliche Aufbewahrungspflichten es verlangen.'] },
-        { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, Ihnen zu antworten. Geht es um einen Auftrag, ist es Art. 6 Abs. 1 lit. b DSGVO.'] },
+        { p: ['Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist, Ihnen zu antworten. Geht es um einen Auftrag, ist die Rechtsgrundlage Art. 6 Abs. 1 lit. b DSGVO.'] },
       ],
     },
     {
@@ -245,10 +246,10 @@ export const DATENSCHUTZ: LegalPage = {
       blocks: [
         {
           p: [
-            'Über das Formular „Hilfe bei der Umsetzung anfragen“ können Sie uns schreiben. Wir verarbeiten dabei Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website, Ihre Nachricht und, wenn Sie von einem Bericht kommen, den Link zu diesem Bericht, um Ihre Anfrage zu beantworten. Die Antwort kommt per E-Mail. Auch das Formular schützt die Sicherheitsaufgabe.',
+            'Über das Formular „Hilfe bei der Umsetzung anfragen“ können Sie uns schreiben. Wir verarbeiten dabei Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website, Ihre Nachricht und, wenn Sie von einem Bericht kommen, den Link zu diesem Bericht, um Ihre Anfrage zu beantworten. Die Antwort kommt per E-Mail. Auch das Formular ist durch die Sicherheitsaufgabe geschützt.',
           ],
         },
-        { p: ['Über eine neue Anfrage benachrichtigt uns ein Bot des Messengers Telegram. Die Nachricht enthält nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit. Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website und Ihre Nachricht erhält Telegram nicht: Die Anfrage selbst lesen wir nur aus unserer Datenbank bei Cloudflare.'] },
+        { p: ['Über eine neue Anfrage benachrichtigt uns ein Bot des Messengers Telegram. Die Benachrichtigung enthält nur die Worte „Neue Anfrage“, die laufende Nummer der Anfrage und die Uhrzeit. Ihren Namen, Ihre E-Mail-Adresse, die Adresse Ihrer Website und Ihre Nachricht erhält Telegram nicht: Die Anfrage selbst lesen wir nur aus unserer Datenbank bei Cloudflare.'] },
         {
           p: [
             'Die Anfrage speichern wir in unserer Datenbank bei Cloudflare und löschen sie dort nach 30 Tagen automatisch, spätestens am 31. Tag. Für den E-Mail-Verlauf mit Ihnen gilt der Abschnitt „E-Mails an uns“.',
@@ -262,7 +263,7 @@ export const DATENSCHUTZ: LegalPage = {
       blocks: [
         {
           p: [
-            'Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter. Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“). Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.',
+            'Cloudflare verarbeitet die Daten des Dienstes in unserem Auftrag; E-Mails an uns verarbeitet unser E-Mail-Anbieter. Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“). Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.',
           ],
         },
       ],
@@ -278,14 +279,14 @@ export const DATENSCHUTZ: LegalPage = {
             ['Anfrage über das Formular: 30 Tage in unserer Datenbank, spätestens bis zur täglichen Löschung am 31. Tag.'],
             ['Pseudonymer Hashwert gegen Missbrauch: bis zur ersten Stunde des nächsten Tages.'],
             ['Zähler im Arbeitsspeicher: ohne Wirkung eine Minute nach Ihrem letzten Aufruf, verworfen beim nächsten Aufruf eines Besuchers.'],
-            ['Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung oder Anfrage nach ihrem Ablauf (fünf Minuten).'],
+            ['Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung oder Anfrage nach Ablauf ihrer Gültigkeit (fünf Minuten).'],
             ['Eintrag im Speicher Ihres Browsers: bis die Prüfung endet, spätestens bis Sie den Tab schließen.'],
             ['E-Mails an uns: solange es für Ihr Anliegen nötig ist oder gesetzliche Aufbewahrungspflichten es verlangen.'],
           ],
         },
         {
           p: [
-            'Gelöschte Daten kann Cloudflare noch bis zu 7 Tage lang aus der Sicherung der Datenbank wiederherstellen (Time Travel). Wir nutzen das nur, um die Datenbank nach einem Fehler wiederherzustellen.',
+            'Gelöschte Daten kann Cloudflare noch bis zu sieben Tage lang aus der Sicherung der Datenbank wiederherstellen (Time Travel). Wir nutzen das nur, um die Datenbank nach einem Fehler wiederherzustellen.',
           ],
         },
       ],
@@ -356,10 +357,10 @@ export const BARRIEREFREIHEIT: LegalPage = {
       blocks: [
         {
           ul: [
-            ['Berichte zeigen Texte der geprüften Website wörtlich, etwa Zitate aus ihrem Impressum und Auszüge aus ihrem Quelltext. Die Sprache dieser Texte ist nicht eigens ausgezeichnet, und wie verständlich sie sind, liegt nicht bei uns.'],
-            ['Ohne JavaScript lässt sich keine Prüfung starten, weil Ihr Browser vor dem Start eine Sicherheitsaufgabe löst. Die Startseite und der Prüfbildschirm sagen das in einem Hinweis.'],
-            ['Die Sicherheitsaufgabe braucht auf langsamen Geräten einen Moment. Währenddessen steht „Prüfung wird gestartet.“ unter dem Formular, und Screenreader sagen es an.'],
-            ['„Als PDF speichern“ nutzt die Druckfunktion Ihres Browsers. Ob das PDF für Screenreader ausgezeichnet ist, hängt vom Browser ab.'],
+            ['Berichte zeigen Texte der geprüften Website wörtlich, etwa Zitate aus ihrem Impressum und Auszüge aus ihrem Quelltext. Die Sprache dieser Texte ist nicht eigens gekennzeichnet, und wie verständlich sie sind, liegt nicht in unserer Hand.'],
+            ['Ohne JavaScript lässt sich keine Prüfung starten, weil Ihr Browser vor dem Start eine Sicherheitsaufgabe löst. Die Startseite und die Seite der Prüfung sagen das in einem Hinweis.'],
+            ['Die Sicherheitsaufgabe braucht auf langsamen Geräten einen Moment. Währenddessen steht „Prüfung wird gestartet“ unter dem Formular, und Screenreader sagen es an.'],
+            ['„Als PDF speichern“ nutzt die Druckfunktion Ihres Browsers. Ob das PDF für Screenreader aufbereitet ist, hängt vom Browser ab.'],
             ['Es gibt keine Texte in Leichter Sprache und keine Videos in Gebärdensprache.'],
           ],
         },
@@ -372,7 +373,7 @@ export const BARRIEREFREIHEIT: LegalPage = {
           p: [
             'Wenn Sie auf eine Barriere stoßen, schreiben Sie uns bitte eine E-Mail an ',
             { owner: 'email', as: 'mailto' },
-            ': welche Seite, was nicht funktioniert und, wenn Sie mögen, welches Hilfsmittel Sie nutzen. Wir antworten per E-Mail und beheben, was wir können.',
+            ': auf welcher Seite die Barriere auftritt, was nicht funktioniert und, wenn Sie mögen, welches Hilfsmittel Sie nutzen. Wir antworten per E-Mail und beheben, was wir können.',
           ],
         },
       ],

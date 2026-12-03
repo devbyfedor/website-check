@@ -28,7 +28,7 @@ export const FIELD_NAMES: Readonly<Record<string, string>> = {
   address: 'Anschrift',
   email: 'E-Mail-Adresse',
   handelsregister: 'Handelsregister',
-  ustId: 'USt-IdNr',
+  ustId: 'USt-IdNr.', // with the full stop of the abbreviation since the end of C11 (Fedor, 03.12.2026), as in part 1
 };
 
 /** The German names of the accessibility checks (`params.check`), as `{check}` of docs/content-drafts.md. */
@@ -72,11 +72,11 @@ export const CHECK_TEXTS: Partial<Record<TextId, CheckText>> = {
   },
   'legal-impressum-same-page': {
     title: 'Impressum auf der Startseite',
-    text: 'Stehen im Abschnitt mit dem Impressum Ihre Anschrift, eine E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr?',
+    text: 'Stehen im Abschnitt mit dem Impressum Ihre Anschrift, eine E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr.?',
   },
   'legal-impressum-pdf': {
     title: 'Impressum als PDF-Datei',
-    text: 'Den Inhalt der Datei lesen wir nicht. Stehen darin Ihre Anschrift, eine E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr?',
+    text: 'Den Inhalt der Datei lesen wir nicht. Stehen darin Ihre Anschrift, eine E-Mail-Adresse und, wenn es sie für Ihr Unternehmen gibt, Handelsregister und USt-IdNr.?',
   },
   'legal-impressum-failed': {
     title: 'Impressum nicht lesbar',
@@ -84,10 +84,10 @@ export const CHECK_TEXTS: Partial<Record<TextId, CheckText>> = {
   },
   'legal-field-not-found': {
     title: '{names} im Impressum nicht gefunden',
-    text: 'Steht die Angabe als Text im Impressum? Sie kann zum Beispiel als Bild eingebunden oder ungewöhnlich geschrieben sein. Handelsregister und USt-IdNr gehören nur dann dorthin, wenn es sie für Ihr Unternehmen gibt.',
+    text: 'Steht die Angabe als Text im Impressum? Sie kann zum Beispiel als Bild eingebunden oder ungewöhnlich geschrieben sein. Handelsregister und USt-IdNr. gehören nur dann dorthin, wenn es sie für Ihr Unternehmen gibt.',
     group: {
       title: 'Im Impressum nicht gefunden: {names}',
-      text: 'Stehen diese Angaben als Text im Impressum? Sie können zum Beispiel als Bild eingebunden oder ungewöhnlich geschrieben sein. Handelsregister und USt-IdNr gehören nur dann dorthin, wenn es sie für Ihr Unternehmen gibt.',
+      text: 'Stehen diese Angaben als Text im Impressum? Sie können zum Beispiel als Bild eingebunden oder ungewöhnlich geschrieben sein. Handelsregister und USt-IdNr. gehören nur dann dorthin, wenn es sie für Ihr Unternehmen gibt.',
     },
   },
   'legal-datenschutz-no-link': {

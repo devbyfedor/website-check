@@ -32,7 +32,7 @@ export const LEAD_TEXTS = {
     email: {
       empty: 'Bitte geben Sie Ihre E-Mail-Adresse an, denn die Antwort kommt per E-Mail.',
       'too-long': 'Die E-Mail-Adresse ist zu lang (höchstens 254 Zeichen).',
-      invalid: 'Bitte prüfen Sie Ihre E-Mail-Adresse, zum Beispiel name@ihre-website.de.',
+      invalid: 'Bitte prüfen Sie Ihre E-Mail-Adresse. Beispiel: name@ihre-website.de.',
     },
     website: { empty: '', 'too-long': 'Die Adresse der Website ist zu lang (höchstens 300 Zeichen).', invalid: 'Die Adresse der Website enthält Zeichen, die wir nicht annehmen können.' },
     message: {

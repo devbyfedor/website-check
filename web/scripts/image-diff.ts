@@ -143,7 +143,8 @@ export function decidedDimming(css: string): number {
 // what the law says more exactly (docs/rules-sources.md, "BFSG page"). npm run visual, motion and a11y put them into
 // the reference together with the dimmed cards (the file in design/ stays as it is; visual prints the number against
 // the unchanged reference too), and the unit test of the page compares its text with the reference so changed. Session
-// C9a (Fedor, 02.12.2026, draft): the hint of question 2 also says that apprentices are not counted.
+// C9a (Fedor, 02.12.2026, draft): the hint of question 2 also says that apprentices are not counted. Session C11 (Fedor,
+// 03.12.2026): a fourth, the text of exit 4, in another word order (the same statement).
 export const BFSG_DECIDED_TEXTS = [
   {
     reference: 'Gezählt werden alle Beschäftigten, auch in Teilzeit.',
@@ -157,6 +158,11 @@ export const BFSG_DECIDED_TEXTS = [
     reference: 'Stellen Sie selbst Produkte her, etwa Geräte mit Bildschirm oder E-Book-Reader, gelten zusätzliche Regeln.',
     decided:
       'Stellen Sie selbst Produkte her, die das Gesetz abschließend aufzählt, etwa Computer und Smartphones für Verbraucher, Selbstbedienungsterminals oder E-Book-Lesegeräte, gelten zusätzliche Regeln.',
+  },
+  // Session C11 (Fedor, 03.12.2026): the text of exit 4 starts with "Für Sie als Kleinstunternehmen" (web/lib/bfsg-view.ts).
+  {
+    reference: 'Als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht für Sie. Datenschutz und Impressum betreffen Sie trotzdem.',
+    decided: 'Für Sie als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht. Datenschutz und Impressum betreffen Sie trotzdem.',
   },
 ] as const;
 
@@ -196,18 +202,34 @@ export function decidedBfsgWording(texts: readonly { reference: string; decided:
 // stays as it is, and npm run visual prints the difference against the unchanged reference too. Returns the places changed.
 // Session B5 part 2 (Fedor: the three WordPress steps of Google Fonts by the rules of the session of the fix texts): the
 // first step in the narrower wording the second check confirmed ("Oft … in den Theme-Einstellungen" had no source;
-// the label „Typografie“ is the German WordPress core's, docs/content-drafts.md), so 2 places (DECIDED_CHANGES). The step is an
-// argument (WORDPRESS_FONTS_STEP_1), because the function runs in the page.
-export const DECIDED_CHANGES = 2;
+// the label „Typografie“ is the German WordPress core's, docs/content-drafts.md). Session C11 (Fedor, 03.12.2026): the
+// line next to the heading "Prüfmaße" says "Empfehlung" for "Richtlinie" (REPORT_DECIDED_TEXTS, web/lib/report-texts.ts),
+// so 3 places (DECIDED_CHANGES). The step and the texts are an argument (REPORT_DECIDED), because the function runs in the page.
+export const DECIDED_CHANGES = 3;
 export const WORDPRESS_FONTS_STEP_1 = {
   reference: 'Finden Sie heraus, ob Ihr Theme oder ein Plugin die Schrift einbindet. Oft steht es in den Theme-Einstellungen unter „Typografie“.',
   decided: 'Finden Sie heraus, ob Ihr Theme oder ein Plugin die Schrift einbindet. Bei Block-Themes stehen die Schriften in den Stilen des Website-Editors unter „Typografie“.',
 } as const;
-export function decidedWording(step: { reference: string; decided: string }): number {
+export const REPORT_DECIDED_TEXTS = [
+  {
+    reference: 'Soll nach Gesetz und Richtlinie, Ist auf Ihrer Startseite',
+    decided: 'Soll nach Gesetz und Empfehlung, Ist auf Ihrer Startseite',
+  },
+] as const;
+export const REPORT_DECIDED = { step: WORDPRESS_FONTS_STEP_1, texts: REPORT_DECIDED_TEXTS } as const;
+export function decidedWording(decided: { step: { reference: string; decided: string }; texts: readonly { reference: string; decided: string }[] }): number {
   let changed = 0;
+  const { step } = decided;
   for (const li of Array.from(document.querySelectorAll('ol.steps li'))) {
     if (li.textContent !== step.reference) continue;
     li.textContent = step.decided;
+    changed += 1;
+  }
+  // The line next to the heading of a section (`.sech`, "Prüfmaße"), a span of its own.
+  for (const span of Array.from(document.querySelectorAll('.sech span'))) {
+    const text = decided.texts.find((t) => span.textContent === t.reference);
+    if (text === undefined) continue;
+    span.textContent = text.decided;
     changed += 1;
   }
   for (const tr of Array.from(document.querySelectorAll('table.mt tbody tr'))) {

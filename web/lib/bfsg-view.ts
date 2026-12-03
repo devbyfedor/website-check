@@ -125,7 +125,10 @@ export const BFSG_EXITS: [{ title: string; text: string }, { title: string; text
   { title: 'Das BFSG gilt für Sie', text: 'Sie liegen über beiden Schwellen für Kleinstunternehmen.' },
   {
     title: 'Sie sind ausgenommen',
-    text: 'Als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht für Sie. Datenschutz und Impressum betreffen Sie trotzdem.',
+    // Session C11 (Fedor, 03.12.2026, a decided text): the first sentence starts with "Für Sie", so that "als
+    // Kleinstunternehmen" stands next to the word it belongs to. The reference: "Als Kleinstunternehmen gelten die Pflichten
+    // für Dienstleistungen nicht für Sie." (web/scripts/image-diff.ts, BFSG_DECIDED_TEXTS).
+    text: 'Für Sie als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht. Datenschutz und Impressum betreffen Sie trotzdem.',
   },
 ];
 
