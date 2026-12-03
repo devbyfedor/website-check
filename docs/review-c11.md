@@ -423,3 +423,24 @@ Tool: the example build of `main`'s texts and of the branch's texts, 23 pages at
 - No corrected text stands on a page state that `npm run visual` compares with the reference (home page, example scan screen, example report, BFSG page), so the reference needs no new decided text.
 
 To look at the pages: `npm run preview:examples`, then `http://127.0.0.1:3000/datenschutz`, `/barrierefreiheit`, `/methode`, `/beispiel/formular/ungueltig`, `/beispiel/anfrage/angaben-pruefen`, `/bericht/beispiel/land`, `/bericht/beispiel/fast-leer`, `/bericht/beispiel/gekuerzt`.
+
+## 8. Fedor's answers (end of session C11, 03.12.2026)
+
+Fedor read this file and answered in the message that ends session C11. Every text stays a draft (`docs/content-drafts.md`, "Session C11, end"); the decisions are in `docs/decisions.md`.
+
+- Answer 1, two decided texts in place of final texts of the reference (sections 3 and 5): the line of the Prüfmaße «Soll nach Gesetz und Empfehlung, Ist auf Ihrer Startseite» (entry 474) and exit 4 of the BFSG page «Für Sie als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht.» (entry 588). `design/` is unchanged; `npm run visual`, `motion` and `a11y` put both into the reference (`web/scripts/image-diff.ts`). The separate question of the package is gone.
+- Answer 2, four of the ten points of section 2.1 applied; the other six stay:
+  - entry 52: «Dieser Zähler steht nur im Arbeitsspeicher und wird nicht in der Datenbank gespeichert.» Checked in the code: the counter is the `VisitorLimiter` of the API Worker (`worker/src/api/visitor-limits.ts`), one object in the memory of the isolate (`const LIMITER = new VisitorLimiter()` in `worker/src/app.ts`); its key is kept nowhere else, not in D1, a log or an answer. The statement holds;
+  - entries 55 and 78: «nach Ablauf ihrer Gültigkeit (fünf Minuten)». Checked in the code: a challenge expires `ttlSeconds` = 300 s after it was created (`ALTCHA_SETTINGS`, `worker/src/queue/altcha.ts`), a solution of an expired challenge is refused, and the identifier of an accepted solution is kept with that time and deleted with the next accepted solution after it. So the five minutes are the validity of the task, counted from its creation (when the browser fetches it), not from the solution;
+  - entry 42: «… von Selbstständigen und von Personen, die im Impressum kleiner Unternehmen genannt sind.»;
+  - entry 70: «Cloudflare verarbeitet die Daten des Dienstes in unserem Auftrag; E-Mails an uns verarbeitet unser E-Mail-Anbieter.» The e-mail provider is not called a processor on our behalf. Checked: no other place of the three legal pages calls it one («Die Programme und Daten des Dienstes liegen bei Cloudflare, E-Mails an uns bei unserem E-Mail-Anbieter.», «Unsere E-Mails liegen bei unserem E-Mail-Anbieter: …»); «in unserem Auftrag» stands elsewhere only for Cloudflare («Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO) …»).
+- Answer 3: the quotes of `shopify-dev-shop-pay-csp` and `shopify-help-pos-network` in `docs/rules-sources.md` are corrected as section 6 describes; `storage.e.jimdo.com` stays in "Graubereich", a second source in `docs/backlog.md`.
+- Also: "Stand: Dezember 2026" on "So prüfen wir" ("Für Agenturen" keeps November); «USt-IdNr.» with the full stop in the five texts of part 2 (`web/lib/report-checks-texts.ts`); decision 3 of C11 in `docs/decisions.md` keeps its rule with the reason corrected.
+
+The pages before and after (`local/tools/pages-blocks-c11e.ts` and `pages-diff-c11.ts`; the example build of 82fbda5, the start of this part, against the branch after the answers; 20 pages at 1440 and 390 px with reduced motion, `local/c11e/`, not committed):
+
+- 40 pairs compared. In 16 no text changed and 0 pixels differ (home page, Impressum, Erklärung zur Barrierefreiheit, "Für Agenturen", the 404 page, the lead form, the example scan screen, a report page without a report).
+- In 24 a text changed: 36 text blocks in all, each of them a changed text (the line of the Prüfmaße on nine report pages, «USt-IdNr.» on two of them, exit 4, the date of "So prüfen wir", the five texts of the Datenschutzerklärung). No unchanged text got another size or number of lines.
+- Text outside the window or cut: 0. Pages that scroll sideways: 0. Requests to other hosts: 0.
+- Heights: the Datenschutzerklärung grew by 48 px at 1440 and by 72 px at 390 (entries 42 and 52 are longer); every other page kept its height.
+- The changed blocks at 390 px were looked at in the cut images: no word breaks badly, «USt-IdNr.?» stays on one line.
