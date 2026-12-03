@@ -130,6 +130,14 @@ Postponed work, split for the brief of stage C ("launch readiness") into three s
 
 ## After the launch
 
+### A check of the live site on a phone (Fedor, 03.12.2026, recorded in P1)
+
+One real website of a small business, checked on the live site on a phone, and its report printed as a PDF on the phone. The name and the address of that site stay out of git. Nothing below was reproduced or changed in P1.
+
+- (P1) **A candidate for the first work after the launch.** The site runs on the website builder of STRATO: its pages load from the hosts `strato-editor.com` and `cm4all.net`, its fonts from `fonts.cm4all.net`. The report showed the system "unbekannt" and both hosts as "unbekannter Dienst". STRATO's builder is common with small businesses in Germany. The work: detect the system (signals with a source in `docs/cms-fingerprints.md`) and enter the hosts of the platform in the rules data, each with a source of STRATO, as C10c did for the five systems (`docs/rules-sources.md`, "Hosts of the platforms"). Whether STRATO becomes a sixth system with its own fix steps is Fedor's decision; the general steps would apply until then. As unknown services before consent the two hosts can also make the row "Fremde Dienste vor der Einwilligung" "bitte manuell prüfen" (C10b).
+- (P1) **Print: a finding card split across two pages.** In the PDF the card of finding 3 broke between pages: its heading at the bottom of one page, its text on the next. The print styles are in `web/components/report/report.module.css` and `web/app/globals.css`; `npm run check:report` emulates the print media but does not look at page breaks.
+- (P1) **Print: the label of the Zeitschnitt A–A cut at the right edge.** In the PDF the label "Einwilligungsbanner erscheint nach …" next to the mark A is cut off at the right edge of the page (`REPORT_TEXTS.bannerAfter` and `bannerLater`, `web/lib/report-texts.ts`).
+
 ### Moved from before the launch (C10b, 03.12.2026)
 
 Fedor's decision 2 of the session message of C10b: every item of "Before the launch" is done, decided, or moved here with its reason. The texts are as they stood; "Why it was before the launch" is the old reason, "Moved because" the new one.
@@ -290,6 +298,7 @@ Fedor's decision 2 of the session message of C10b: every item of "Before the lau
 
 ### Local development and tests
 
+- (P1) The two pictures of `README.md` (`docs/readme/`) were made by a local script that is not in git (`docs/decisions.md`, P1). When the home page or the report changes, the pictures are old: a command of the project that makes them again (the example build, 1440 px, reduced motion, the button of stage D hidden, palette PNG under 300 KB) would keep them current.
 - Done in C9 (01.12.2026, Fedor's answer 1: the pin raised to 26.13.1, `engines` `>=26.13.1 <27`, `engine-strict` kept, a clean `npm ci`). Left as it was: `@types/node` 24.19.2 (the types of Node 24, a subset of 26 for what the tools use; raise with the next change of the tools). (C8) The laptop has Node 26.13.1 since 29.11.2026; the project pins Node 24.15 (`.nvmrc`, `engines`, `engine-strict=true`), so `npm install` refuses until the version matches. It is the only Node on the PATH, so C6, C5 and C7 probably ran their tests and checks on it too, and C8 did; C8 installed `@pa11y/html_codesniffer` once with `--engine-strict=false` (a browser script, no native part). Fedor decides: Node 24.15 back (nvm-windows) or the pin raised to 26 after a full run of the checks.
 - (Review of fix-a2) Two local captures that share one browser at the same time need one shared guard against windows (`popupGuard`), otherwise each closes the other's tab; `npm run scan:local` runs one site at a time.
 - (Review of fix-a5) Local Playwright adapter (development only, no browser minutes): a page that loops over large `data:` fetches is not seen by Playwright and ran 27 to 35 s in fix-a4; the Cloudflare adapter ends the same page by the request limit. Four scans in one browser, three of them floods, can still time out the fourth; the queue runs at most three.

@@ -113,6 +113,9 @@ export function copyListText(report: Report, timeZone = REPORT_TIME_ZONE): strin
 export function helpView(report: Report): { heading: string; text: string } {
   if (!measured(report) || report.priorities.length === 0) return { heading: T.helpHeadingNone, text: T.helpTextNone };
   const byId = new Map(report.findings.map((f) => [f.id, f]));
+  // Session P1: without HTTPS the redirect is part of setting HTTPS up ("HTTPS einrichten"); with HTTPS, or when it is
+  // not sure ("bitte manuell prüfen"), the task names only what the finding says is missing: the redirect.
+  const withoutHttps = report.findings.some((f) => f.kind === 'finding' && f.textId === 'security-https-missing');
   const tasks: string[] = [];
   for (const id of report.priorities.slice(0, 3)) {
     const f = byId.get(id);
@@ -122,7 +125,8 @@ export function helpView(report: Report): { heading: string; text: string } {
     const task =
       f.area === 'privacy' && f.textId.startsWith('third-party-') ? (f.params.category === 'fonts' ? HELP_TASKS.fonts : HELP_TASKS.consent)
       : f.area === 'accessibility' ? HELP_TASKS.barriers
-      : f.textId === 'security-https-missing' || f.textId === 'security-http-no-redirect' ? HELP_TASKS.https
+      : f.textId === 'security-https-missing' ? HELP_TASKS.https
+      : f.textId === 'security-http-no-redirect' ? (withoutHttps ? HELP_TASKS.https : HELP_TASKS.redirect)
       : f.textId === 'security-headers' ? HELP_TASKS.headers
       : f.textId === 'legal-impressum-no-link' ? HELP_TASKS.impressum
       : null;

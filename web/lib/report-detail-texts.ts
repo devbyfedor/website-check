@@ -84,12 +84,15 @@ export const DETAIL_TEXTS = {
  * What the help block offers to do, by the priorities of the report, in their order (session B4 part 2): "Schriften
  * lokal einbinden", "die Einwilligung richtig einstellen" and "Barrieren entfernen" are the reference's (its priorities
  * are Google Fonts, Google Analytics and the contrast); the others are drafts. A priority of another kind adds nothing.
+ * Session P1 (Fedor, 03.12.2026): the missing redirect from http:// to https:// is "Weiterleitung auf HTTPS einrichten"
+ * (draft), unless the report finds the site without HTTPS: then both findings are "HTTPS einrichten", as before.
  */
 export const HELP_TASKS = {
   fonts: 'Schriften lokal einbinden',
   consent: 'die Einwilligung richtig einstellen',
   barriers: 'Barrieren entfernen',
   https: 'HTTPS einrichten',
+  redirect: 'Weiterleitung auf HTTPS einrichten',
   headers: 'Sicherheits-Header setzen',
   impressum: 'den Link zum Impressum setzen',
 } as const;
