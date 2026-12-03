@@ -144,7 +144,7 @@ Drafts by the developer, not legal advice. Values in braces come from the owner 
 41. «Angaben aus geprüften Websites»  
    `web/lib/legal-texts.ts:166 (DATENSCHUTZ.sections[4].heading)` · draft: please review
 
-42. «Ein Bericht enthält Angaben, die auf der geprüften Website öffentlich stehen: wörtliche Zitate aus ihrem Impressum (Anschrift, E-Mail-Adresse, Handelsregister und Umsatzsteuer-Identifikationsnummer), die Texte und Adressen der Links zu Impressum, Datenschutzerklärung und Erklärung zur Barrierefreiheit, die Adressen der Dienste, die die Seite lädt, und kurze Auszüge aus ihrem Quelltext. Das können personenbezogene Daten der Menschen hinter der Website sein, etwa Namen, Anschriften und E-Mail-Adressen von Selbstständigen und kleinen Unternehmen.»  
+42. «Ein Bericht enthält Angaben, die auf der geprüften Website öffentlich stehen: wörtliche Zitate aus ihrem Impressum (Anschrift, E-Mail-Adresse, Handelsregister und Umsatzsteuer-Identifikationsnummer), die Texte und Adressen der Links zu Impressum, Datenschutzerklärung und Erklärung zur Barrierefreiheit, die Adressen der Dienste, die die Seite lädt, und kurze Auszüge aus ihrem Quelltext. Das können personenbezogene Daten der Menschen hinter der Website sein, etwa Namen, Anschriften und E-Mail-Adressen von Selbstständigen und von Personen, die im Impressum kleiner Unternehmen genannt sind.»  
    `web/lib/legal-texts.ts:170 (DATENSCHUTZ.sections[4].blocks[0].p[0])` · draft: please review
 
 43. «Quelle sind die öffentlich erreichbare Startseite und das Impressum der geprüften Website (Art. 14 Abs. 2 lit. f DSGVO).»  
@@ -174,7 +174,7 @@ Drafts by the developer, not legal advice. Values in braces come from the owner 
 51. «Der Hashwert ist ein pseudonymes Datum: Wer den Schlüssel und den Zufallswert des Tages kennt, könnte prüfen, ob eine bestimmte IP-Adresse an diesem Tag den Dienst genutzt hat. Den Zufallswert und alle Hashwerte eines Tages löschen wir in der ersten Stunde des nächsten Tages.»  
    `web/lib/legal-texts.ts:199 (DATENSCHUTZ.sections[5].blocks[2].p[0])` · draft: please review
 
-52. «Außerdem zählt das Programm, das Ihre Aufrufe entgegennimmt, in seinem Arbeitsspeicher die Aufrufe je IP-Adresse (bei IPv6 nach den ersten 56 Bit der Adresse), damit eine Flut von Aufrufen den Dienst nicht lahmlegt. Dieser Zähler wird nicht gespeichert. Eine Minute nach Ihrem letzten Aufruf hat er keine Wirkung mehr und wird beim nächsten Aufruf eines Besuchers verworfen, spätestens wenn Cloudflare das Programm beendet.»  
+52. «Außerdem zählt das Programm, das Ihre Aufrufe entgegennimmt, in seinem Arbeitsspeicher die Aufrufe je IP-Adresse (bei IPv6 nach den ersten 56 Bit der Adresse), damit eine Flut von Aufrufen den Dienst nicht lahmlegt. Dieser Zähler steht nur im Arbeitsspeicher und wird nicht in der Datenbank gespeichert. Eine Minute nach Ihrem letzten Aufruf hat er keine Wirkung mehr und wird beim nächsten Aufruf eines Besuchers verworfen, spätestens wenn Cloudflare das Programm beendet.»  
    `web/lib/legal-texts.ts:204 (DATENSCHUTZ.sections[5].blocks[3].p[0])` · draft: please review
 
 53. «Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz des Dienstes vor Überlastung und Missbrauch.»  
@@ -183,7 +183,7 @@ Drafts by the developer, not legal advice. Values in braces come from the owner 
 54. «Sicherheitsaufgabe bei Prüfung und Anfrage»  
    `web/lib/legal-texts.ts:211 (DATENSCHUTZ.sections[6].heading)` · draft: please review
 
-55. «Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Die Kennung sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.»  
+55. «Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Die Kennung sagt nichts über Sie aus und wird gelöscht, wenn nach Ablauf ihrer Gültigkeit (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.»  
    `web/lib/legal-texts.ts:215 (DATENSCHUTZ.sections[6].blocks[0].p[0])` · draft: please review
 
 56. «Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz vor automatisierten Massenanfragen.»  
@@ -228,7 +228,7 @@ Drafts by the developer, not legal advice. Values in braces come from the owner 
 69. «Empfänger»  
    `web/lib/legal-texts.ts:262 (DATENSCHUTZ.sections[10].heading)` · draft: please review
 
-70. «Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter. Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“). Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.»  
+70. «Cloudflare verarbeitet die Daten des Dienstes in unserem Auftrag; E-Mails an uns verarbeitet unser E-Mail-Anbieter. Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“). Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.»  
    `web/lib/legal-texts.ts:266 (DATENSCHUTZ.sections[10].blocks[0].p[0])` · draft: please review
 
 71. «Wie lange wir Daten speichern»  
@@ -252,7 +252,7 @@ Drafts by the developer, not legal advice. Values in braces come from the owner 
 77. «Zähler im Arbeitsspeicher: ohne Wirkung eine Minute nach Ihrem letzten Aufruf, verworfen beim nächsten Aufruf eines Besuchers.»  
    `web/lib/legal-texts.ts:281 (DATENSCHUTZ.sections[11].blocks[0].ul[5][0])` · draft: please review
 
-78. «Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung oder Anfrage nach ihrem Ablauf (fünf Minuten).»  
+78. «Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung oder Anfrage nach Ablauf ihrer Gültigkeit (fünf Minuten).»  
    `web/lib/legal-texts.ts:282 (DATENSCHUTZ.sections[11].blocks[0].ul[6][0])` · draft: please review
 
 79. «Eintrag im Speicher Ihres Browsers: bis die Prüfung endet, spätestens bis Sie den Tab schließen.»  

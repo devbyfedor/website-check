@@ -1323,7 +1323,7 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO: Die Prüfung ist die Leistung, d
 
 ##### Angaben aus geprüften Websites
 
-Ein Bericht enthält Angaben, die auf der geprüften Website öffentlich stehen: wörtliche Zitate aus ihrem Impressum (Anschrift, E-Mail-Adresse, Handelsregister und Umsatzsteuer-Identifikationsnummer), die Texte und Adressen der Links zu Impressum, Datenschutzerklärung und Erklärung zur Barrierefreiheit, die Adressen der Dienste, die die Seite lädt, und kurze Auszüge aus ihrem Quelltext. Das können personenbezogene Daten der Menschen hinter der Website sein, etwa Namen, Anschriften und E-Mail-Adressen von Selbstständigen und kleinen Unternehmen.
+Ein Bericht enthält Angaben, die auf der geprüften Website öffentlich stehen: wörtliche Zitate aus ihrem Impressum (Anschrift, E-Mail-Adresse, Handelsregister und Umsatzsteuer-Identifikationsnummer), die Texte und Adressen der Links zu Impressum, Datenschutzerklärung und Erklärung zur Barrierefreiheit, die Adressen der Dienste, die die Seite lädt, und kurze Auszüge aus ihrem Quelltext. Das können personenbezogene Daten der Menschen hinter der Website sein, etwa Namen, Anschriften und E-Mail-Adressen von Selbstständigen und von Personen, die im Impressum kleiner Unternehmen genannt sind.
 
 Quelle sind die öffentlich erreichbare Startseite und das Impressum der geprüften Website (Art. 14 Abs. 2 lit. f DSGVO).
 
@@ -1343,13 +1343,13 @@ Dazu bilden wir aus Ihrer IP-Adresse (bei IPv6 aus ihren ersten 56 Bit) einen Ha
 
 Der Hashwert ist ein pseudonymes Datum: Wer den Schlüssel und den Zufallswert des Tages kennt, könnte prüfen, ob eine bestimmte IP-Adresse an diesem Tag den Dienst genutzt hat. Den Zufallswert und alle Hashwerte eines Tages löschen wir in der ersten Stunde des nächsten Tages.
 
-Außerdem zählt das Programm, das Ihre Aufrufe entgegennimmt, in seinem Arbeitsspeicher die Aufrufe je IP-Adresse (bei IPv6 nach den ersten 56 Bit der Adresse), damit eine Flut von Aufrufen den Dienst nicht lahmlegt. Dieser Zähler wird nicht gespeichert. Eine Minute nach Ihrem letzten Aufruf hat er keine Wirkung mehr und wird beim nächsten Aufruf eines Besuchers verworfen, spätestens wenn Cloudflare das Programm beendet.
+Außerdem zählt das Programm, das Ihre Aufrufe entgegennimmt, in seinem Arbeitsspeicher die Aufrufe je IP-Adresse (bei IPv6 nach den ersten 56 Bit der Adresse), damit eine Flut von Aufrufen den Dienst nicht lahmlegt. Dieser Zähler steht nur im Arbeitsspeicher und wird nicht in der Datenbank gespeichert. Eine Minute nach Ihrem letzten Aufruf hat er keine Wirkung mehr und wird beim nächsten Aufruf eines Besuchers verworfen, spätestens wenn Cloudflare das Programm beendet.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz des Dienstes vor Überlastung und Missbrauch.
 
 ##### Sicherheitsaufgabe bei Prüfung und Anfrage
 
-Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Die Kennung sagt nichts über Sie aus und wird gelöscht, wenn nach ihrem Ablauf (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.
+Bevor eine Prüfung startet und bevor das Formular eine Anfrage sendet, löst Ihr Browser eine kleine Rechenaufgabe (ALTCHA, quelloffen). Die Aufgabe stellt und prüft unser eigener Server. Es ist kein fremder Dienst beteiligt, es werden keine Cookies gesetzt, und die Aufgabe enthält keine Angaben über Sie. Damit eine gelöste Aufgabe nicht zweimal verwendet wird, merken wir uns ihre zufällige Kennung. Die Kennung sagt nichts über Sie aus und wird gelöscht, wenn nach Ablauf ihrer Gültigkeit (fünf Minuten) die nächste Prüfung startet oder die nächste Anfrage eingeht.
 
 Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO. Unser berechtigtes Interesse ist der Schutz vor automatisierten Massenanfragen.
 
@@ -1379,7 +1379,7 @@ Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage einen Auftra
 
 ##### Empfänger
 
-Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter. Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“). Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.
+Cloudflare verarbeitet die Daten des Dienstes in unserem Auftrag; E-Mails an uns verarbeitet unser E-Mail-Anbieter. Ausgenommen sind die eigenen Daten, die Cloudflare aus dem Netzverkehr erstellt, und der öffentliche DNS-Dienst von Cloudflare: Dafür ist Cloudflare nach seinen Datenschutzbestimmungen selbst verantwortlich (Abschnitte „Aufruf der Website“ und „Prüfung einer Website“). Weitere Empfänger gibt es nur, wo diese Erklärung sie nennt. Wir verkaufen keine Daten und nutzen sie nicht für Werbung.
 
 ##### Wie lange wir Daten speichern
 
@@ -1389,7 +1389,7 @@ Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns
 - Anfrage über das Formular: 30 Tage in unserer Datenbank, spätestens bis zur täglichen Löschung am 31. Tag.
 - Pseudonymer Hashwert gegen Missbrauch: bis zur ersten Stunde des nächsten Tages.
 - Zähler im Arbeitsspeicher: ohne Wirkung eine Minute nach Ihrem letzten Aufruf, verworfen beim nächsten Aufruf eines Besuchers.
-- Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung oder Anfrage nach ihrem Ablauf (fünf Minuten).
+- Kennung einer gelösten Sicherheitsaufgabe: bis zur nächsten Prüfung oder Anfrage nach Ablauf ihrer Gültigkeit (fünf Minuten).
 - Eintrag im Speicher Ihres Browsers: bis die Prüfung endet, spätestens bis Sie den Tab schließen.
 - E-Mails an uns: solange es für Ihr Anliegen nötig ist oder gesetzliche Aufbewahrungspflichten es verlangen.
 
@@ -1866,6 +1866,16 @@ Fedor's message at the end of session C11. **Every text here is a draft**, proof
 
 - The line next to the heading "Prüfmaße" of every report (`REPORT_TEXTS.measuresLead`, `web/lib/report-texts.ts`). Reference (final, `design/reference/bericht.html`): "Soll nach Gesetz und Richtlinie, Ist auf Ihrer Startseite". Now (Fedor: decided): "Soll nach Gesetz und Empfehlung, Ist auf Ihrer Startseite". Reason: next to "Gesetz" a German reader takes "Richtlinie" for a legal act, and the table also holds rows that no law names ("Sicherheits-Header").
 - Exit 4 of the BFSG page (`BFSG_EXITS[3].text`, `web/lib/bfsg-view.ts`). Reference (final, `design/reference/bfsg.html`): "Als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht für Sie. Datenschutz und Impressum betreffen Sie trotzdem." Now (Fedor: decided): "Für Sie als Kleinstunternehmen gelten die Pflichten für Dienstleistungen nicht. Datenschutz und Impressum betreffen Sie trotzdem." The same statement (§ 3 Abs. 3 BFSG, `docs/rules-sources.md`, "BFSG page"); only the word order of the first sentence changed.
+- Status: Entwurf (decided by Fedor, proofread by AI).
+
+### Four corrections of the Datenschutzerklärung (Fedor's answer 2: four of the ten points of `docs/review-c11.md`, section 2.1)
+
+The corrected wording stands in place in section "Session C4" above (compared word for word with `web/lib/legal-texts.ts`); the other six points stay as they are.
+
+- Entry 52 ("Schutz vor Missbrauch"). Was: "Dieser Zähler wird nicht gespeichert." Now: "Dieser Zähler steht nur im Arbeitsspeicher und wird nicht in der Datenbank gespeichert." Checked in the code on 03.12.2026: the counter is the `VisitorLimiter` of the API Worker (`worker/src/api/visitor-limits.ts`), one object in the memory of the isolate (`worker/src/app.ts`); the visitor key is kept nowhere else (no D1, no log, no answer).
+- Entries 55 ("Sicherheitsaufgabe bei Prüfung und Anfrage") and 78 ("Wie lange wir Daten speichern"). Was: "nach ihrem Ablauf (fünf Minuten)". Now: "nach Ablauf ihrer Gültigkeit (fünf Minuten)". Checked in the code on 03.12.2026: a challenge expires 300 seconds after it was created (`ALTCHA_SETTINGS.ttlSeconds`, `worker/src/queue/altcha.ts`); the identifier of a solved challenge is kept until that time and deleted with the next accepted solution after it.
+- Entry 42 ("Angaben aus geprüften Websites"). Was: "… von Selbstständigen und kleinen Unternehmen." Now: "… von Selbstständigen und von Personen, die im Impressum kleiner Unternehmen genannt sind." (A company is no data subject.)
+- Entry 70 ("Empfänger"). Was: "Die Daten des Dienstes verarbeitet Cloudflare in unserem Auftrag, E-Mails an uns unser E-Mail-Anbieter." Now: "Cloudflare verarbeitet die Daten des Dienstes in unserem Auftrag; E-Mails an uns verarbeitet unser E-Mail-Anbieter." The e-mail provider is not called a processor on our behalf. No other place of the three legal pages calls it one ("Das Wichtigste in Kürze": "E-Mails an uns bei unserem E-Mail-Anbieter"; "E-Mails an uns": "Unsere E-Mails liegen bei unserem E-Mail-Anbieter").
 - Status: Entwurf (decided by Fedor, proofread by AI).
 
 ## Sources
