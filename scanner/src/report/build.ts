@@ -792,7 +792,14 @@ function buildMeasures(analysis: CaptureAnalysis, sections: Record<SectionId, Se
   const measures: Measure[] = [];
 
   const findings = tp === null ? null : tp.services.filter((s) => s.severity === 'finding').length;
-  measures.push({ id: 'third-party-before-consent', result: findings === null ? 'not-checked' : findings > 0 ? 'fail' : 'pass', target: { type: 'count', count: 0 }, actual: findings === null ? null : { type: 'count', count: findings } });
+  // Session C10b (Fedor's decision 1 of 03.12.2026, product rule 3): an unknown service that reached its server before
+  // consent ("unbekannter Dienst" with "Graubereich" in the Stückliste) may need consent; nobody knows, so the row is not
+  // "erfüllt" but "bitte manuell prüfen", without a count ("nicht ermittelt"). A known service with a finding still
+  // makes it "nicht erfüllt" with the count; public CDNs (known services of the grey zone) do not change the row.
+  const unknownBeforeConsent = tp !== null && tp.services.some((s) => !s.known && consentOf(s, false) === 'grey-zone');
+  const tpResult: Measure['result'] = findings === null ? 'not-checked' : findings > 0 ? 'fail' : unknownBeforeConsent ? 'manual' : 'pass';
+  const tpActual: Measure['actual'] = findings === null || tpResult === 'manual' ? null : { type: 'count', count: findings };
+  measures.push({ id: 'third-party-before-consent', result: tpResult, target: { type: 'count', count: 0 }, actual: tpActual });
 
   if (legal === null || !legal.homepageRead || legal.impressum.state === 'not-captured') {
     measures.push({ id: 'impressum-fields', result: 'not-checked', target: { type: 'of', count: 4, total: 4 }, actual: null });
