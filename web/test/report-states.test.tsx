@@ -6,6 +6,7 @@ import { EXAMPLE_REPORT_STATES } from '../components/report/example-report-state
 import { ReportPageStateView } from '../components/report/report-page-state';
 import { ReportScreen } from '../components/report/report-screen';
 import { PAGE_TEXTS, STATE_DRAFTS as D } from '../lib/report-texts';
+import { serviceRows } from '../lib/report-detail-view';
 import { countryName, headFacts, measured, measureRows, noticeLines, prioritiesHeading, priorityItems, timelineView } from '../lib/report-view';
 
 // The states of the upper part of the report that the design does not show (session B3 part 2), each from a report the
@@ -125,6 +126,19 @@ describe('Prüfmaße', () => {
     expect(rows['lowest-contrast']).toMatchObject({ actual: 'nicht geprüft', result: { label: 'nicht geprüft', tone: 'mid' } });
     expect(rows['impressum-fields']).toMatchObject({ actual: 'nicht ermittelt', result: { label: 'bitte manuell prüfen', tone: 'mid' } });
     for (const row of measureRows(reportOf('fast-leer'))) expect(['bitte manuell prüfen', 'nicht geprüft'], row.id).toContain(row.result.label);
+  });
+
+  it('an unknown service before consent: "nicht ermittelt", "bitte manuell prüfen" (session C10b), every other row "erfüllt"', () => {
+    const r = reportOf('unbekannter-dienst');
+    const rows = Object.fromEntries(measureRows(r).map((m) => [m.id, m]));
+    expect(rows['third-party-before-consent']).toEqual({ id: 'third-party-before-consent', name: 'Fremde Dienste vor der Einwilligung', target: '0', actual: 'nicht ermittelt', bad: false, result: { label: 'bitte manuell prüfen', tone: 'mid' } });
+    for (const row of measureRows(r).filter((m) => m.id !== 'third-party-before-consent')) expect(row.result.label, row.id).toBe('erfüllt');
+    // The Stückliste beside it: the unknown service and the public CDN in the grey zone, the consent tool not needed.
+    const services = serviceRows(r).map((s) => [typeof s.name === 'string' ? s.name : s.name.map((p) => (typeof p === 'string' ? p : p.page)).join(''), s.small, s.provider, s.tag.text]);
+    expect(services.find((s) => s[0] === 'termin-muster.example')).toEqual(['termin-muster.example', 'unbekannter Dienst', 'unbekannt', 'Graubereich']);
+    expect(services.find((s) => s[0] === 'jsDelivr')?.[3]).toBe('Graubereich');
+    expect(services.find((s) => s[0] === 'Cookiebot')?.[3]).toBe('nicht nötig');
+    expect(services).toHaveLength(3);
   });
 
   it('no table when the homepage did not load', () => {

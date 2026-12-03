@@ -127,6 +127,35 @@ const STATE_REPORTS = {
         { consentBanner: { ...BANNER(1400), toolId: 'cookiebot', selector: '#CybotCookiebotDialog', toolsInDom: ['cookiebot'] } },
       ),
     ),
+  /**
+   * Session C10b (Fedor's decision 1 of 03.12.2026): an unknown service starts before consent and answers ("unbekannter
+   * Dienst", "Graubereich"), and no known service that needs consent does: the row "Fremde Dienste vor der Einwilligung"
+   * is "bitte manuell prüfen" with "nicht ermittelt". Beside it the consent tool ("nicht nötig") and a public CDN
+   * ("Graubereich", which does not change the row). Every header, the contrast measured, every image described and the
+   * statement linked, so every other row is "erfüllt".
+   */
+  unknownService: () => {
+    const run = axe();
+    run.images = { described: 10, decorative: 0 }; // the 10 images that pass image-alt of the example run
+    (run as unknown as { lowestContrast: unknown }).lowestContrast = { violation: null, pass: { ratio: 7.4, expected: '4.5:1', fgColor: '#1b2433', bgColor: '#ffffff', fontSize: '12.0pt (16px)', fontWeight: 'normal', messageKey: null } };
+    return report(
+      capture(
+        [
+          DOCUMENT,
+          { url: 'https://consent.cookiebot.com/uc.js', resourceType: 'script', startMs: 120, endMs: 260, initiator: { type: 'parser', url: SHOP } },
+          own('wp-content/themes/roesterei/style.css', 'stylesheet', 300, 420),
+          { url: 'https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js', resourceType: 'script', startMs: 500, endMs: 620, initiator: { type: 'parser', url: SHOP } },
+          { url: 'https://cdn.termin-muster.example/embed.js', resourceType: 'script', startMs: 720, endMs: 860, initiator: { type: 'parser', url: SHOP } },
+        ],
+        {
+          mainDocument: { status: 200, headers: ALL_HEADERS, redirectChain: [] },
+          page: page([...LEGAL_LINKS, { href: `${SHOP}erklaerung-barrierefreiheit/`, text: 'Erklärung zur Barrierefreiheit', footer: true }]),
+          axe: run,
+          consentBanner: { ...BANNER(1400), toolId: 'cookiebot', selector: '#CybotCookiebotDialog', toolsInDom: ['cookiebot'] },
+        },
+      ),
+    );
+  },
   /** Session B4 part 2: finding details with the general steps only, no system tabs (contrast and images). */
   generalSteps: () => report(capture([DOCUMENT], { mainDocument: { status: 200, headers: ALL_HEADERS, redirectChain: [] }, axe: axe({ contrast: 14, alt: 3 }) })),
   /**
@@ -263,6 +292,7 @@ export const EXAMPLE_REPORT_STATES: readonly ExampleReportState[] = [
   { slug: 'buchstaben', what: 'Domain mit polnischen Buchstaben: Barlow latin-ext wird nur hier geladen', show: r(extReport) },
   { slug: 'gekuerzt', what: 'gekürzte Listen und Texte, Seite lud nach 15 s noch; Stückliste mit 80 von 85 Diensten', show: r(STATE_REPORTS.truncated) },
   { slug: 'dienste-markierungen', what: 'Stückliste: fehlt, bitte manuell prüfen, keine Antwort, Graubereich, nicht nötig; ein langer Name', show: r(STATE_REPORTS.serviceTags) },
+  { slug: 'unbekannter-dienst', what: 'Prüfmaße: ein unbekannter Dienst vor der Einwilligung (Graubereich): bitte manuell prüfen, nicht ermittelt; daneben ein öffentliches CDN', show: r(STATE_REPORTS.unknownService) },
   { slug: 'fund-ohne-systeme', what: 'Fund-Details nur mit allgemeinen Schritten, ohne Systemreiter', show: r(STATE_REPORTS.generalSteps) },
   { slug: 'pruefen-und-hinweise', what: 'Liste „Bitte selbst prüfen“: manuelle Prüfungen und Hinweise, gleiche Hinweise zusammengefasst', show: r(STATE_REPORTS.checksAndHints) },
   { slug: 'weitere-funde', what: 'Weitere Punkte mit Risiko: sechs volle Karten nach den drei vorrangigen, mit Systemreitern, allgemeinen Schritten und einer manuellen Prüfung', show: r(STATE_REPORTS.moreFindings) },
